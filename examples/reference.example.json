@@ -1,0 +1,11 @@
+{
+  "id": "rc_001",
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "graph": null,
+  "assumptions": [],
+  "expected_findings": [],
+  "measurements": [],
+  "acceptable_alternatives": [],
+  "note": "Template only; not a reviewed ground truth case."
+}

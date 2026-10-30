@@ -1,0 +1,7 @@
+{
+  "id": "rc_001",
+  "split": "dev",
+  "image": "images/dev/rc_001.png",
+  "task": "Explain the filter response and estimate its cutoff.",
+  "provenance": "real_hand_drawn_photo"
+}
