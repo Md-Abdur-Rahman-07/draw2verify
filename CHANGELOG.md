@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-31 — milestone 5, step 1: report v2 and deterministic verification
+Reports are now v2 (separate original/alternatives goal states, alternatives
+with graph versions and sims, no single outcome) and submit_report records
+evidence hashes. New verification service snapshots artifacts, runs the
+structure/simulation/checklist deterministic checks (image/claims report
+not_run until step 2), and saves immutable verification/vN.json with
+verified/failed/inconclusive statuses. The Verify button runs it as a
+background job with checks/issues display and a separate goal summary.
+164/164 offline tests pass with crafted artifacts.
+
 ## 2026-10-31 — Milestone 4 complete
 Agentic investigation loop done: one-tool-per-turn run_agent/resume_run with
 idempotent calls, draft-only submit_report, background worker with live UI

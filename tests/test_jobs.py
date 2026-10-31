@@ -216,10 +216,10 @@ class InvestigateTests(JobsCase):
         self.assertEqual(self.post(root + '/continue', json={}).status_code,
                          400)
 
-    def test_verify_live_stays_not_implemented(self):
+    def test_verify_live_needs_draft_first(self):
         case, _ctx = self.make_live_case()
         response = self.post('/api/cases/%s/verify' % case['id'], json={})
-        self.assertEqual(response.status_code, 501)
+        self.assertEqual(response.status_code, 400)
 
 
 class ClarificationRouteTests(JobsCase):
@@ -288,7 +288,8 @@ class CaseViewTests(JobsCase):
             self.assertNotIn(banned, blob)
         self.assertNotIn('path', body['report'])
         self.assertEqual(body['report'],
-                         {'id': 'r1', 'graph_version': 1})
+                         {'id': 'r1', 'graph_version': 1,
+                          'analysis_status': 'complete'})
         summary = body['report_summary']
         self.assertEqual(summary['label'], 'draft: not independently verified')
         self.assertEqual(summary['findings'][0]['evidence_ids'], ['E1'])

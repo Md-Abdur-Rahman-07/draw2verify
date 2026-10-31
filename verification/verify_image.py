@@ -1,3 +1,9 @@
-"""Blind second reading; do not expose Spark graph before independent extraction. Compare graphs allowing node renaming. See handbook/04_VERIFICATION.md."""
-def run_verification(ctx, work):
-    return {'status': 'NOT_IMPLEMENTED', 'passed': False, 'issues': [{'check': 'verify_image', 'message': 'Implement this check before live verification.'}]}
+"""Blind second image reading (step 2). Not run in this step."""
+
+CHECK_ID = 'image'
+NOT_RUN_MESSAGE = 'Blind second image reading runs in step 2.'
+
+
+def run(ctx, report, case):
+    return {'check_id': CHECK_ID, 'status': 'not_run', 'issues': [],
+            'notes': [NOT_RUN_MESSAGE]}

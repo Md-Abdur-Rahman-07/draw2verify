@@ -48,9 +48,12 @@ class ScaffoldTests(unittest.TestCase):
     def test_evaluation_has_no_fabricated_scores(self):
         self.assertIsNone(self.client.get('/api/evaluation').json['scores'])
         self.assertEqual(self.post('/api/evaluation/run',json={}).status_code,501)
-    def test_verification_stubs_fail_closed(self):
-        from verification.verify_claims import run_verification
-        self.assertFalse(run_verification({}, {})['passed'])
+    def test_verification_step2_checks_not_run(self):
+        from verification import verify_claims, verify_image
+        for module in (verify_claims, verify_image):
+            result = module.run(None, {}, {})
+            self.assertEqual(result['status'], 'not_run')
+            self.assertNotEqual(result['status'], 'pass')
     def test_pages(self):
         for path in ('/','/evaluation','/static/app.js','/static/style.css'):
             with self.client.get(path) as response:

@@ -3,7 +3,7 @@
 runtime/runs/<uuid>/case.json, original.png, events.jsonl, evidence/E<n>.json,
 evidence/crops/<sha256>.png, graphs/vN.json,
 simulations/<sim_id>/netlist.cir + ngspice.log + output.raw + samples.json + result.json,
-reports/vN.json, verification/vN.json, exports/ plus agent-run state:
+reports/rN.json, verification/vN.json, exports/ plus agent-run state:
 conversation.json (model input items), calls/<call_id>.json (tool outputs),
 reports/r<N>.json (immutable draft reports).
 All paths are server-owned and resolved under this case via ToolContext.resolve;
@@ -19,10 +19,12 @@ POST /api/cases/<id>/select {selected: original|proposal}.
 POST /api/transcribe (audio); GET /api/evaluation; POST /api/evaluation/run.
 Live investigate/continue/answer start a background job and return 202 at
 once (never run the loop inside a request); a second job for a running case
-returns 409. Live verify returns 501 until Milestone 5. Demo actions stay
+returns 409. Live verify (draft_ready only, else 400) starts a background
+verification job and returns 202. Demo actions stay
 synchronous with 200. GET /api/cases/<id> returns the case plus
-report_summary (id, label, summary, outcome, findings, assumptions,
-unresolved) when a report exists; responses never contain conversation.json
+report_summary (id, label, summary, analysis_status, original,
+alternatives, findings, assumptions, unresolved) when a report exists;
+responses never contain conversation.json
 content, base64 image data, or filesystem paths (report.path is stripped).
 One worker thread per app process (ui/jobs.py, injectable executor for
 tests); job exceptions are logged without secrets and a case left "running"
@@ -35,7 +37,9 @@ Never route an uploaded live case through demo functions.
 Case: id, mode, task, status, revision, selected, versions (int list),
 current_version, stale_versions, checklist, pending_question
 {id, question, options, checklist_ids, created_at}, question_counter, findings,
-events, verification, correction_count, report {id, path, graph_version},
+events, verification {id, report_id, overall, graph_version, stale,
+created_at, goal_summary, checks [{check_id, status, issues}]},
+correction_count, report {id, path, graph_version, analysis_status},
 last_answer {question_id, evidence_id, answer, created_at} (consumed on
 resume), turns [{turn, tool, call_id, ok, usage, request_id}],
 budget {segment, limit, used}, pause_reason, created_at, updated_at.
@@ -112,9 +116,33 @@ agent_kit/tools/schemas.py; failures raise model-facing ToolError(code,
 message). Unknown tools raise ValueError; unimplemented tools raise
 FeatureNotImplemented. Every dispatch appends to events.jsonl (tool, call_id,
 argument/result summaries, timestamp, ok); past lines are never rewritten.
-Report findings require evidence IDs and graph version; simulation result requires graph version,
+Report v2 (no single outcome, no per-finding version): summary,
+analysis_status (complete|unsupported), original {graph_version, goal_status
+(met|not_met|not_applicable|undetermined), sim_ids}, alternatives [{id (A1..),
+graph_version, description, goal_status, sim_ids}], findings [{id, claim,
+kind, evidence_ids, sim_ids, checklist_ids}], assumptions, unresolved.
+Original version exists and is not stale; alternatives are created_by
+"alternative" versions whose parent chain reaches the original; every sim is
+completed, not stale, and of a reported version (block sims match their
+block); met/not_met needs a sim or a calculated finding with evidence; no
+open checklist items; every item cited or excused; measured needs a sim.
+Stored reports/rN.json adds id, label, evidence_sha256 and created_at.
+Simulation result requires graph version,
 analysis/settings/model hashes, units, actual artifact references, assumptions and completion status.
-Verification: status + per-check outcomes + issues + graph/report versions; absent checks fail closed.
+Verification: immutable verification/vN.json {id, report_id, snapshot
+(report/graph/sim/evidence sha256), snapshot_changed, checks, overall
+(passed|failed|inconclusive), goal_summary (copied original/alternatives
+goal states, separate from overall), created_at}; case status becomes
+verified | verification_failed | verification_inconclusive. Required checks
+structure, simulation, checklist, image, claims return {check_id, status
+(pass|fail|inconclusive|not_run), issues [{issue_id, check_id, severity
+(error|warning), location, message, evidence, requested_action}]}; overall
+passed needs every check pass, any fail means failed, else inconclusive
+(including a changed re-taken snapshot or a check exception, which never
+pass). Model-based image/claims checks report not_run until step 2, so step
+1 can never overall-pass. Verification never edits agent artifacts, never
+reads the agent transcript or per-call records, and never imports the agent
+loop or scoring references; absent checks fail closed.
 Goal status and verification status are separate. Simulation can precede independent verification.
 
 ## UI integration

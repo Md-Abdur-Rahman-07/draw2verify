@@ -130,18 +130,47 @@ ANALYSIS_SCHEMA = {
 }
 
 
+REPORT_GOAL_STATUS = ['met', 'not_met', 'not_applicable', 'undetermined']
+
+REPORT_SIM_LIST = {'type': 'array', 'items': {'type': 'string', 'minLength': 1}}
+
+REPORT_ORIGINAL_SCHEMA = {
+    'type': 'object',
+    'additionalProperties': False,
+    'required': ['graph_version', 'goal_status', 'sim_ids'],
+    'properties': {
+        'graph_version': {'type': 'integer', 'minimum': 1},
+        'goal_status': {'enum': REPORT_GOAL_STATUS},
+        'sim_ids': REPORT_SIM_LIST,
+    },
+}
+
+REPORT_ALTERNATIVE_SCHEMA = {
+    'type': 'object',
+    'additionalProperties': False,
+    'required': ['id', 'graph_version', 'description', 'goal_status',
+                 'sim_ids'],
+    'properties': {
+        'id': {'description': 'Alternative id such as A1.',
+               'type': 'string', 'pattern': r'^A[0-9]+$'},
+        'graph_version': {'type': 'integer', 'minimum': 1},
+        'description': {'type': 'string', 'minLength': 1},
+        'goal_status': {'enum': REPORT_GOAL_STATUS},
+        'sim_ids': REPORT_SIM_LIST,
+    },
+}
+
 REPORT_FINDING_SCHEMA = {
     'type': 'object',
     'additionalProperties': False,
     'required': ['id', 'claim', 'kind', 'evidence_ids', 'sim_ids',
-                 'graph_version', 'checklist_ids'],
+                 'checklist_ids'],
     'properties': {
         'id': {'type': 'string', 'minLength': 1},
         'claim': {'type': 'string', 'minLength': 1},
         'kind': {'enum': ['observed', 'measured', 'calculated', 'assumption']},
         'evidence_ids': {'type': 'array', 'items': {'type': 'string'}},
         'sim_ids': {'type': 'array', 'items': {'type': 'string'}},
-        'graph_version': {'type': 'integer', 'minimum': 1},
         'checklist_ids': {'type': 'array', 'items': {'type': 'string'}},
     },
 }
@@ -159,13 +188,14 @@ REPORT_UNRESOLVED_SCHEMA = {
 REPORT_SCHEMA = {
     'type': 'object',
     'additionalProperties': False,
-    'required': ['summary', 'graph_version', 'outcome', 'findings',
-                 'assumptions', 'unresolved'],
+    'required': ['summary', 'analysis_status', 'original', 'alternatives',
+                 'findings', 'assumptions', 'unresolved'],
     'properties': {
         'summary': {'type': 'string', 'minLength': 1},
-        'graph_version': {'type': 'integer', 'minimum': 1},
-        'outcome': {'enum': ['goal_met', 'goal_not_met', 'explanation_only',
-                             'unsupported']},
+        'analysis_status': {'enum': ['complete', 'unsupported']},
+        'original': REPORT_ORIGINAL_SCHEMA,
+        'alternatives': {'type': 'array',
+                         'items': REPORT_ALTERNATIVE_SCHEMA},
         'findings': {'type': 'array', 'minItems': 1,
                      'items': REPORT_FINDING_SCHEMA},
         'assumptions': {'type': 'array', 'items': {'type': 'string'}},

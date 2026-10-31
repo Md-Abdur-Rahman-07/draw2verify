@@ -10,7 +10,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 2 | Seed dataset | prepared and locally validated (10 dev / 20 heldout) |
 | 3 | Model adapters and tools | done (2026-10-31) |
 | 4 | Agentic investigation loop | done (2026-10-31) |
-| 5 | Independent verification | pending |
+| 5 | Independent verification | IN PROGRESS (step 1: report v2 + deterministic checks) |
 | 6 | Feedback and tested alternatives | pending |
 | 7 | Complete user experience | pending |
 | 8 | Evaluation and submission | pending |
@@ -219,3 +219,26 @@ b. The proposal's sim ID could not be cited (submit_report only accepts
    graph_version and sim_ids (Milestone 6); the verifier must flag IDs
    cited only in prose (Milestone 5).
 Next: Milestone 5, independent verification.
+
+2026-10-31: milestone 5, step 1 (report v2 + deterministic checks)
+implemented. No network calls; crafted artifacts only.
+Weaknesses a and b from the D01 live run are addressed: reports now carry
+separate original/alternatives goal states with an alternatives section
+holding graph versions and sims, and the verifier flags IDs cited only in
+prose. Model-based image/claims checks are step 2 (not_run).
+Files: agent_kit/tools/schemas.py (REPORT_SCHEMA v2), submit_report.py (v2
+rules, evidence hashes in the record), agent/system_instruction.md
+(original vs proposals), verification/service.py (snapshot, aggregate,
+immutable vN files, verified/failed/inconclusive statuses),
+verification/verify_{structure,simulation,checklist,image,claims}.py,
+ui/jobs.py (start_verify), ui/app.py (202 verify route, v2 summary),
+ui/templates/index.html + ui/static/app.js (verify for live drafts, checks
+and issues display, goal summary separate), tests/test_verification.py;
+stale assertions updated (v1 report shape, live verify 501 to 202/400).
+Tests: 164 passed (145 pre-existing + 19 new),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+Limitations: overall "passed" is impossible until step 2 (image/claims
+not_run, checklist inconclusive); measured-number matching covers V/A
+units only; Continue after failed/inconclusive verification waits for
+Milestone 6.
+Next: Milestone 5, step 2 (model-based checks).

@@ -23,3 +23,13 @@ with record_evidence, and use inspect_image for small labels or unclear
 crossings. Build the graph with update_graph. Ask with request_clarification
 when something cannot be determined. Run run_simulation only when blockers are
 empty. Cite evidence and simulation IDs. Finish with submit_report.
+
+## Reporting the original vs proposals
+Report the drawn circuit and any proposal separately: save each proposal with
+update_graph created_by "alternative" (it parents the latest version), then in
+submit_report put the drawn circuit under "original" with its own goal_status
+and each proposal under "alternatives" with its description, graph version,
+goal_status and sims. A goal_status of "met" or "not_met" needs a sim_id or a
+calculated finding with evidence; explanation-only tasks use "not_applicable".
+Cite evidence, simulation, checklist and alternative IDs only in the report's
+ID fields, never only inside prose text.

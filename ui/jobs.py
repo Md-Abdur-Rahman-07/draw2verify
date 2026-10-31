@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from agent import loop as agent_loop
 from agent_kit import progress
+from verification import service as verification_service
 
 log = logging.getLogger(__name__)
 
@@ -125,6 +126,11 @@ def start_investigate(case_id):
 def start_resume(case_id, feedback=''):
     """Start a resume_run job for a live case."""
     return _submit(case_id, agent_loop.resume_run, case_id, feedback)
+
+
+def start_verify(case_id):
+    """Start a verify_case job for a live case."""
+    return _submit(case_id, verification_service.verify_case, case_id)
 
 
 def recover_interrupted():

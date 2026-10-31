@@ -7,7 +7,7 @@ from agent_kit.progress import create, save, load, list_cases, directory, answer
 from agent_kit.errors import FeatureNotImplemented
 from agent_kit.tools.context import ToolContext, ToolError
 from ui.demo import transition
-from ui.jobs import start_investigate, start_resume, recover_interrupted, is_active, JobConflict
+from ui.jobs import start_investigate, start_resume, start_verify, recover_interrupted, is_active, JobConflict
 app = Flask(__name__, template_folder='templates', static_folder='static')
 app.config['MAX_CONTENT_LENGTH'] = 12 * 1024 * 1024
 LOCK = RLock()
@@ -71,9 +71,12 @@ def _report_summary(case_id, report):
     findings = record.get('findings') if isinstance(record.get('findings'), list) else []
     assumptions = record.get('assumptions') if isinstance(record.get('assumptions'), list) else []
     unresolved = record.get('unresolved') if isinstance(record.get('unresolved'), list) else []
+    original = record.get('original') if isinstance(record.get('original'), dict) else None
+    alternatives = record.get('alternatives') if isinstance(record.get('alternatives'), list) else []
     return {'id': record.get('id'), 'label': record.get('label'), 'summary': record.get('summary'),
-        'outcome': record.get('outcome'), 'graph_version': record.get('graph_version'),
-        'findings': findings, 'assumptions': assumptions, 'unresolved': unresolved}
+        'analysis_status': record.get('analysis_status'), 'original': original,
+        'alternatives': alternatives, 'findings': findings,
+        'assumptions': assumptions, 'unresolved': unresolved}
 
 def public_case(case):
     """Case JSON safe for the browser: no file paths, no conversation, no image data."""
@@ -127,7 +130,10 @@ def act(case_id,action):
         if not c['task']: raise ValueError('Describe what you want to learn or change first')
         if c['mode']=='demo': return jsonify(transition(c,action))
         if action=='verify':
-            raise FeatureNotImplemented('Independent verification arrives in Milestone 5')
+            if c['status']!='draft_ready' or not isinstance(c.get('report'), dict):
+                raise ValueError('Verify needs a submitted draft report first')
+            start_verify(case_id)
+            return jsonify(public_case(load(case_id))),202
         if c['status']=='running':
             raise JobConflict('an agent job is already running for this case')
         if action=='investigate':

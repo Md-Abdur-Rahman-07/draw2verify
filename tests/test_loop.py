@@ -83,12 +83,13 @@ def checklist_supported(eid='E1'):
 def report_v1():
     return {
         'summary': 'R1 is a 1k resistor to ground.',
-        'graph_version': 1,
-        'outcome': 'explanation_only',
+        'analysis_status': 'complete',
+        'original': {'graph_version': 1, 'goal_status': 'not_applicable',
+                     'sim_ids': []},
+        'alternatives': [],
         'findings': [{'id': 'F1', 'claim': 'R1 is 1k to ground.',
                       'kind': 'observed', 'evidence_ids': ['E1'],
-                      'sim_ids': [], 'graph_version': 1,
-                      'checklist_ids': ['C1']}],
+                      'sim_ids': [], 'checklist_ids': ['C1']}],
         'assumptions': [],
         'unresolved': [],
     }
@@ -581,7 +582,7 @@ class SubmitReportTests(ReportCase):
         report['findings'][0]['sim_ids'] = ['othersim03']
         with self.assertRaises(ToolError) as raised:
             self.submit(report)
-        self.assertIn('another graph version', str(raised.exception))
+        self.assertIn('outside this report', str(raised.exception))
 
     def test_rejects_measured_without_sim(self):
         self.setup_valid()
@@ -619,7 +620,7 @@ class SubmitReportTests(ReportCase):
             self.submit(report_v1())
         self.assertIn('stale', str(raised.exception))
         report = report_v1()
-        report['graph_version'] = 99
+        report['original']['graph_version'] = 99
         with self.assertRaises(ToolError) as raised:
             self.submit(report)
         self.assertIn('not saved', str(raised.exception))
@@ -653,7 +654,7 @@ class SubmitReportTests(ReportCase):
         case = progress.load(self.case['id'])
         self.assertEqual(case['report'],
                          {'id': 'r1', 'path': 'reports/r1.json',
-                          'graph_version': 1})
+                          'graph_version': 1, 'analysis_status': 'complete'})
         self.assertEqual(case['findings'], ['R1 is 1k to ground.'])
         self.assertEqual(case['status'], 'draft_ready')
         self.assertIsNone(case.get('verification'))
