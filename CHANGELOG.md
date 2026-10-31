@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-31 — Milestone 4 complete
+Agentic investigation loop done: one-tool-per-turn run_agent/resume_run with
+idempotent calls, draft-only submit_report, background worker with live UI
+routes and polling, and turn records carrying model, duration_s and running
+usage_total. First live run D01 (dev) reached draft_ready within budget; its
+two report-shape weaknesses are recorded for Milestones 5 and 6. 145/145
+offline tests pass.
+
 ## 2026-10-31 — milestone 4, step 2: UI background worker and live routes
 Live continuation probe succeeded (muse-spark-1.3): turn-1 messages plus
 output_items and a function_call_output with a JSON-string "output" return a

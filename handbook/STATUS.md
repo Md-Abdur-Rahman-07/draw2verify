@@ -9,7 +9,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 1 | Repository and handbook | foundation prepared |
 | 2 | Seed dataset | prepared and locally validated (10 dev / 20 heldout) |
 | 3 | Model adapters and tools | done (2026-10-31) |
-| 4 | Agentic investigation loop | IN PROGRESS (steps 1-2 done: loop + submit_report + UI worker) |
+| 4 | Agentic investigation loop | done (2026-10-31) |
 | 5 | Independent verification | pending |
 | 6 | Feedback and tested alternatives | pending |
 | 7 | Complete user experience | pending |
@@ -63,6 +63,21 @@ unknown; TRANSCRIBE_MODEL stays blank.
 
 The preserved legacy scripts are optional references, NOT wired into this starter's live backend.
 Do not publish demo values as evaluation scores or verified results.
+
+## Milestone 7 UI requirements (from the owner)
+* Neutral theme only: black, white, greys; light and dark variants; no
+  "AI" accent colours.
+* Simpler layout for a first-time user: one clear path upload -> investigate
+  -> verify -> choose -> download; technical details collapsed.
+* Live status line above the action buttons while work runs: which Meta model
+  is working (e.g. "Muse Spark investigating", "Muse Wonder verifying"),
+  turn number, tokens used this turn.
+* When the case is finished: total time and total tokens.
+* Better image input (drag-and-drop with preview).
+* Mic icon inside the task text box: record voice, transcribe with Muse
+  Transcribe, show editable text, never auto-start. Needs the transcription
+  model ID and API format.
+* More requirements to come from the owner.
 
 ## Progress log
 2026-10-31: scaffold created. Append milestone, files, tests, limitations, and next task here.
@@ -181,4 +196,26 @@ Tests: 143 passed (126 pre-existing + 17 new),
 Limitations: single worker (one live run at a time); pre-conversation
 failures (missing image/task) surface as execution_failed; drawn
 schematics wait for Milestone 7; test_alternative stays for Milestone 6.
+Next: Milestone 5, independent verification.
+
+2026-10-31: Milestone 4 complete. Turn records now carry model and
+duration_s plus a running usage_total (data for the Milestone 7 live
+status and totals). Loop, submit_report, background worker and live UI
+routes all done and tested.
+
+2026-10-31: First live run: D01 (dev). muse-spark-1.3 read the drawing
+correctly (R1 10k from +12 V to OUT; R2 10k, RL 10k, C1 100 nF from OUT
+to GND), found OUT = 4 V because RL parallels R2, proposed R1 = 5 kOhm
+as a separate graph version and simulated it (6 V). Status draft_ready
+within the 15-turn budget. This is one development case, not an
+evaluation score.
+Known weaknesses found in that run (to fix):
+a. Report has one "outcome" field, so it said goal_met although the
+   ORIGINAL misses the goal and only the proposal meets it. Needs
+   separate original vs proposal goal status (Milestone 6).
+b. The proposal's sim ID could not be cited (submit_report only accepts
+   sims of the report's graph version), so the agent put it in prose.
+   Reports need a proper "alternatives" section with their own
+   graph_version and sim_ids (Milestone 6); the verifier must flag IDs
+   cited only in prose (Milestone 5).
 Next: Milestone 5, independent verification.

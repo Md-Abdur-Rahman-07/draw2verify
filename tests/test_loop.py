@@ -164,6 +164,30 @@ class LoopTests(LoopCase):
         self.assertIn('Explain the divider', opening['content'][0]['text'])
         self.assertIn('Limits:', opening['content'][2]['text'])
 
+    def test_turn_records_carry_model_duration_and_usage_totals(self):
+        first = make_response(
+            [('call_1', 'record_evidence', {'evidence': evidence_obs()})],
+            usage={'input_tokens': 10, 'output_tokens': 5,
+                   'total_tokens': 15})
+        first.duration_s = 1.5
+        second = make_response(
+            [('call_2', 'request_clarification', {'question': 'Help?'})],
+            usage={'input_tokens': 20, 'output_tokens': 7,
+                   'total_tokens': 27})
+        second.duration_s = 2.5
+        self.fake.script = [first, second]
+        case = agent_loop.run_agent(self.case['id'])
+        self.assertEqual(case['status'], 'needs_input')
+        self.assertEqual(case['turns'][0]['model'], 'fake-model')
+        self.assertEqual(case['turns'][0]['duration_s'], 1.5)
+        self.assertEqual(case['turns'][1]['duration_s'], 2.5)
+        total = case['usage_total']
+        self.assertEqual(total['input_tokens'], 30)
+        self.assertEqual(total['output_tokens'], 12)
+        self.assertEqual(total['total_tokens'], 42)
+        self.assertEqual(total['turns'], 2)
+        self.assertAlmostEqual(total['duration_s'], 4.0)
+
     def test_clarification_pause_and_resume(self):
         registry.dispatch('record_evidence', self.ctx,
                           {'evidence': evidence_obs()})
