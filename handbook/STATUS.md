@@ -11,7 +11,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 3 | Model adapters and tools | done (2026-10-31) |
 | 4 | Agentic investigation loop | done (2026-10-31) |
 | 5 | Independent verification | done (2026-10-31) |
-| 6 | Feedback and tested alternatives | IN PROGRESS (step 1: feedback loop + test_alternative + selection) |
+| 6 | Feedback and tested alternatives | done (2026-10-31) |
 | 7 | Complete user experience | pending |
 | 8 | Evaluation and submission | pending |
 
@@ -84,7 +84,18 @@ Do not publish demo values as evaluation scores or verified results.
 * Saved investigations list: hide or clearly separate demo cases; show date
   and status.
 * Show token and time totals (data in case["usage_total"]).
+* Show verification notes.
+* Show correction history (each round: report id, verification result,
+  issues, REPEATED markers).
 * More requirements to come from the owner.
+
+## Known cost issue (to address before Milestone 8)
+Each agent turn re-sends the whole conversation including the base64 image
+(D10 used about 303k tokens over 27 turns, mostly input). Options to
+evaluate: send the full image only in the first user message and rely on
+crops after; trim old tool outputs; check whether the API supports
+server-side conversation state (e.g. previous_response_id) - confirm
+before use, never guess.
 
 ## Progress log
 2026-10-31: scaffold created. Append milestone, files, tests, limitations, and next task here.
@@ -329,4 +340,19 @@ and user_answer evidence is cited; origin clarified in the agent
 instruction and graph schema; repeated issues marked "REPEATED from
 previous round" in feedback and the UI; Verify allowed again from
 needs_human_review when the report is unchanged (no correction round).
-Next: Milestone 6, step 2 (TBD by owner) or Milestone 7 UI.
+
+2026-10-31: Milestone 6 complete. Feedback continuation with correction
+rounds, test_alternative tool, re-verification linkage, design selection,
+repeated-issue markers and re-verify from human review are all done and
+tested; the UI now shows each verification check's notes.
+
+2026-10-31: D10 re-verified after the graph_compare fix: overall passed,
+all five checks pass, blind reading reused (only the claims judge was
+called). Feedback recovery confirmed live in D10 round 1 (claims judge
+flagged a C1 value finding citing only image evidence; the agent cited
+the user answer in r2). test_alternative is tested offline only; no live
+run used it yet (planned during Milestone 8 runs, e.g. D07).
+
+Development runs so far: D01 verified, D04 verified, D10 verified after
+verifier fix. Three development cases; not an evaluation score.
+Next: Milestone 7, complete user experience.

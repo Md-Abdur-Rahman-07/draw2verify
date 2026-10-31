@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-31 — Milestone 6 complete
+Feedback continuation with correction rounds, the test_alternative tool,
+re-verification linkage, design selection, repeated-issue markers and
+re-verify from human review are done and tested; the UI now shows each
+verification check's notes. D10 re-verified after the graph_compare fix
+(overall passed, blind reading reused). Three development cases verified;
+not an evaluation score. 226/226 offline tests pass.
+
 ## 2026-10-31 — D10 fixes: graph_compare origin bug, repeated markers, re-verify
 Image check no longer drops user-valued parts: graph_compare ignores only
 undrawn components (assumed; user_supplied sources) and skips the value

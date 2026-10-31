@@ -292,6 +292,16 @@ class VerificationTests(VerifyCase):
         self.assertIn('graphs', stored['snapshot'])
         self.assertFalse(summary['stale'])
 
+    def test_case_summary_checks_carry_notes(self):
+        self.setup_clean_draft()
+        case = verification_service.verify_case(self.case['id'])
+        checks = case['verification']['checks']
+        self.assertEqual(len(checks), 5)
+        for check in checks:
+            self.assertIsInstance(check.get('notes'), list)
+            self.assertTrue(all(isinstance(note, str)
+                                for note in check['notes']))
+
     def test_wrong_measured_value_fails(self):
         self.setup_evidence_checklist()
         self.setup_graphs()

@@ -420,7 +420,8 @@ def verify_case(case_id: str) -> dict:
         'checks': [{'check_id': result['check_id'],
                     'status': result['status'],
                     'issues': [_mark_repeated(issue, repeated)
-                               for issue in result['issues']]}
+                               for issue in result['issues']],
+                    'notes': list(result.get('notes') or [])}
                    for result in results],
     }
     case['status'] = OVERALL_STATUS[overall]

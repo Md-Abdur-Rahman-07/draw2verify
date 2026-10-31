@@ -237,6 +237,13 @@ class InvestigateTests(JobsCase):
                      "['draft_ready','needs_human_review']"):
             self.assertIn(text, script)
 
+    def test_check_notes_rendered_under_each_check(self):
+        with self.client.get('/static/app.js') as response:
+            script = response.text
+        for text in ('renderChecks', 'k.notes',
+                     's.textContent=n'):
+            self.assertIn(text, script)
+
 
 class ClarificationRouteTests(JobsCase):
     def test_answer_then_resume_continues(self):

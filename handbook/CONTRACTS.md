@@ -42,7 +42,7 @@ alternative), alternative_id, graph_version}, versions (int list),
 current_version, stale_versions, checklist, pending_question
 {id, question, options, checklist_ids, created_at}, question_counter, findings,
 events, verification {id, report_id, overall, graph_version, stale,
-created_at, goal_summary, checks [{check_id, status, issues}]},
+created_at, goal_summary, checks [{check_id, status, issues, notes}]},
 correction_count (limit MAX_CORRECTION_RESUBMISSIONS=3, then status
 needs_human_review), report {id, path, graph_version, analysis_status,
 stale},
