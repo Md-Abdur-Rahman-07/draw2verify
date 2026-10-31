@@ -22,10 +22,35 @@ def create(task='', mode='live', scenario='proposal'):
     return save(dict(id=uuid.uuid4().hex, mode=mode, scenario=scenario,
         task=task, status='new' if task.strip() else 'needs_input', created_at=now(),
         events=[], checklist=[], findings=[], verification=None, versions=[],
-        selected='original', revision=0, correction_count=0))
+        selected='original', revision=0, correction_count=0, pending_question=None,
+        current_version=None, stale_versions=[], question_counter=0))
 
 def load(case_id):
     return json.loads((directory(case_id) / 'case.json').read_text(encoding='utf-8'))
+
+def answer_clarification(case_id, question_id, answer):
+    """Store a user answer as user_answer evidence and clear the question.
+
+    Does not resume anything: status and loop control stay untouched.
+    """
+    from agent_kit.tools.context import ToolContext, write_evidence
+    case = load(case_id)
+    pending = case.get('pending_question')
+    if not pending or pending.get('id') != question_id:
+        raise ValueError('No matching pending question')
+    if not isinstance(answer, str) or not answer.strip():
+        raise ValueError('Answer must be non-empty text')
+    ctx = ToolContext(case_id)
+    evidence_id, sha256 = write_evidence(
+        ctx.case_dir, kind='user_answer', source_image='original', region=None,
+        observation=answer, confidence='high', uncertainty=None,
+        extra={'question_id': question_id, 'question': pending.get('question')})
+    case['pending_question'] = None
+    save(case)
+    ctx.log_event(tool='answer_clarification', call_id=None,
+                  arguments={'question_id': question_id},
+                  result={'evidence_id': evidence_id}, ok=True)
+    return {'question_id': question_id, 'evidence_id': evidence_id, 'sha256': sha256}
 
 def list_cases():
     if not RUNS.exists(): return []

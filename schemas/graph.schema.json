@@ -1,30 +1,74 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Draw2Verify circuit graph v2",
+  "description": "Stored shape of graphs/vN.json. Structural shape only: uniqueness, referential integrity, finite values, and unit validity are checked in code (agent_kit/graph.py). Polarity rule: for diode/led, nodes[0] is the anode and nodes[1] the cathode; for voltage_source/current_source, nodes[0] is the positive terminal. A null terminal means the connection is unresolved and blocks simulation.",
   "type": "object",
   "required": [
     "version",
-    "components",
+    "parent_version",
+    "created_by",
+    "note",
     "nodes",
+    "ground_node",
+    "components",
+    "assumptions",
     "uncertainties"
   ],
   "additionalProperties": false,
   "properties": {
     "version": {
+      "description": "Server-assigned: latest + 1. Any model-sent value is ignored.",
       "type": "integer",
       "minimum": 1
+    },
+    "parent_version": {
+      "description": "Previous latest version, or null for v1.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "created_by": {
+      "enum": [
+        "agent",
+        "user",
+        "alternative"
+      ]
+    },
+    "note": {
+      "type": "string"
     },
     "nodes": {
       "type": "array",
       "items": {
-        "type": "string"
-      },
-      "uniqueItems": true
-    },
-    "uncertainties": {
-      "type": "array",
-      "items": {
-        "type": "string"
+        "type": "object",
+        "required": [
+          "id",
+          "labels"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "labels": {
+            "description": "Visible net labels such as '+5 V', 'OUT', 'GND'.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       }
+    },
+    "ground_node": {
+      "description": "Declared node id used as ground reference, or null when not yet chosen (blocks simulation).",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "components": {
       "type": "array",
@@ -36,12 +80,16 @@
           "value",
           "unit",
           "nodes",
-          "evidence_ids"
+          "evidence_ids",
+          "origin",
+          "model",
+          "notes"
         ],
         "additionalProperties": false,
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "type": {
             "enum": [
@@ -49,26 +97,109 @@
               "capacitor",
               "inductor",
               "diode",
+              "led",
               "voltage_source",
               "current_source"
             ]
           },
           "value": {
+            "description": "Scalar in unit; null when unreadable (blocks simulation for resistor/capacitor/inductor/sources) or not applicable (diode/led, which must use null).",
             "type": [
               "number",
               "null"
             ]
           },
           "unit": {
+            "description": "Must match the type: ohm/Ω (resistor), F (capacitor), H (inductor), V (voltage_source), A (current_source); SI prefixes p n u/µ m k/K M G allowed. Diode/led must use the empty string.",
             "type": "string"
           },
           "nodes": {
+            "description": "Exactly two terminals; each a declared node id or null when unresolved. Polarity: diode/led nodes[0]=anode, nodes[1]=cathode; sources nodes[0]=positive.",
             "type": "array",
             "minItems": 2,
             "maxItems": 2,
             "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
               "type": "string"
             }
+          },
+          "origin": {
+            "description": "'assumed' components must be referenced by an entry in assumptions.",
+            "enum": [
+              "drawn",
+              "assumed",
+              "user_supplied"
+            ]
+          },
+          "model": {
+            "description": "Explicit device model such as '1N4148', or null.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "component_ids"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string"
+          },
+          "component_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "uncertainties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "blocks_simulation",
+          "evidence_ids"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string"
+          },
+          "blocks_simulation": {
+            "type": "boolean"
           },
           "evidence_ids": {
             "type": "array",

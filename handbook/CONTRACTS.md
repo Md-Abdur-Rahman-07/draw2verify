@@ -1,9 +1,10 @@
 # Implementation contracts
 ## Runtime layout (ignored by Git)
-runtime/runs/<uuid>/case.json, original.png, evidence/, graphs/vN.json,
-simulations/<id>/netlist.cir + result.json + samples.json + logs,
+runtime/runs/<uuid>/case.json, original.png, events.jsonl, evidence/E<n>.json,
+graphs/vN.json, simulations/<id>/netlist.cir + result.json + samples.json + logs,
 reports/vN.json, verification/vN.json, exports/.
-All paths are server-owned and resolved under this case; do not accept arbitrary client paths.
+All paths are server-owned and resolved under this case via ToolContext.resolve;
+escapes are rejected, so tools can never reach ground_truth/ or evaluation/.
 
 ## UI API
 GET /api/cases; POST /api/cases (multipart image, task); GET /api/cases/<id>.
@@ -15,9 +16,39 @@ Current live service calls return 501 with not_implemented. Replace with backgro
 Never route an uploaded live case through demo functions.
 
 ## Stored data
-Case: id, mode, task, status, revision, selected, versions, checklist, findings, events,
-verification, correction_count, created_at, updated_at. Add migrations when changing shape.
-Graph schema in schemas/graph.schema.json; examples are not evaluation answer keys.
+Case: id, mode, task, status, revision, selected, versions (int list),
+current_version, stale_versions, checklist, pending_question
+{id, question, options, checklist_ids, created_at}, question_counter, findings,
+events, verification, correction_count, created_at, updated_at.
+Old cases without the new fields are read defensively (.get defaults).
+Evidence E<n>.json: id, kind (image_reading|user_answer|calculation_note),
+source_image ("original"), region ([x0,y0,x1,y1] 0..1 or null), observation,
+confidence (high|medium|low), uncertainty, created_at. Files are immutable and
+never overwritten; SHA-256 covers the exact bytes written.
+Checklist item: id (stable, e.g. C1), question, status
+(open|supported|unresolved|needs_user), evidence_ids, note. "supported"
+requires at least one evidence_id.
+Graph schema v2 in schemas/graph.schema.json: version (server-assigned,
+model-sent values ignored), parent_version, created_by (agent|user|alternative),
+note, nodes [{id, labels}], ground_node (id or null), components [{id, type,
+value (number|null), unit, nodes [2 terminals, null = unresolved], evidence_ids,
+origin (drawn|assumed|user_supplied), model, notes}], assumptions
+[{id, text, component_ids}], uncertainties
+[{id, text, blocks_simulation, evidence_ids}]. Types: resistor, capacitor,
+inductor, diode, led, voltage_source, current_source. Polarity: diode/led
+nodes[0]=anode, nodes[1]=cathode; sources nodes[0]=positive. Diode/led take no
+scalar value (null value, empty unit). Units: ohm/Ω, F, H, V, A with SI
+prefixes, normalized to base-unit numerics in code. Assumed components must be
+covered by an assumption. Examples are not evaluation answer keys.
+New graph versions mark older-version simulation/verification records stale
+(stale flag on entries carrying graph_version, plus stale_versions list);
+files are never deleted.
+Tool registry: definitions() lists the 4 implemented tools only, in
+client.build_function_tools shape. dispatch validates arguments against
+agent_kit/tools/schemas.py; failures raise model-facing ToolError(code,
+message). Unknown tools raise ValueError; unimplemented tools raise
+FeatureNotImplemented. Every dispatch appends to events.jsonl (tool, call_id,
+argument/result summaries, timestamp, ok); past lines are never rewritten.
 Report findings require evidence IDs and graph version; simulation result requires graph version,
 analysis/settings/model hashes, units, actual artifact references, assumptions and completion status.
 Verification: status + per-check outcomes + issues + graph/report versions; absent checks fail closed.

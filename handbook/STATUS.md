@@ -8,7 +8,7 @@ are detailed implementation guides for their topics, not the schedule.
 |---|-----------|-------|
 | 1 | Repository and handbook | foundation prepared |
 | 2 | Seed dataset | prepared and locally validated (10 dev / 20 heldout) |
-| 3 | Model adapters and tools | IN PROGRESS (step 1 adapter done; live probe confirmed 2026-10-31) |
+| 3 | Model adapters and tools | IN PROGRESS (steps 1–2 done: adapter probed; 4 tools live) |
 | 4 | Agentic investigation loop | pending |
 | 5 | Independent verification | pending |
 | 6 | Feedback and tested alternatives | pending |
@@ -17,6 +17,9 @@ are detailed implementation guides for their topics, not the schedule.
 
 ## Working now
 - Meta model API adapter: text/image requests, bounded retries, safe records.
+- Four case tools (record_evidence, update_graph, set_checklist,
+  request_clarification) with exact argument schemas, case-scoped context,
+  append-only event log, graph schema v2, and clarification answers.
 - Two UI pages: investigation and evaluation; responsive plain HTML/CSS/JS.
 - Local image upload validation, case creation/history, task clarification, event display.
 - Explicit demo draft → failed review → feedback → revised draft → demo pass.
@@ -44,7 +47,8 @@ unknown; TRANSCRIBE_MODEL stays blank.
 - Continuation round-trip (function_call_output): parsed but not yet verified
   against the real API; scheduled for Milestone 4.
 - Voice transcription; agent-selected tool loop and resume.
-- Live graph editing, evidence tools, ngspice integration and interactive simulation plots.
+- Remaining tools (inspect_image, run_simulation, test_alternative,
+  submit_report); ngspice integration and interactive simulation plots.
 - Independent verifier and retry policy; ground-truth scorer and suite runner.
 - Production schematic/BOM/simulation exports; deployment/authentication/multi-user isolation.
 
@@ -78,3 +82,18 @@ Sanitized response saved to tests/fixtures/live_tool_call_response.json; new
 offline test parses it (get_answer tool call, usage tokens).
 Limitations: function_call_output continuation still UNCONFIRMED (Milestone 4).
 Next: milestone 3 continues with tool schemas.
+
+2026-10-31: milestone 3, step 2 (case tools) implemented, no network calls.
+Files: agent_kit/tools/context.py (ToolContext, ToolError, events.jsonl,
+immutable evidence store), agent_kit/graph.py (code checks, blockers, SI
+normalization), schemas/graph.schema.json v2, agent_kit/tools/schemas.py
+(exact argument schemas), registry definitions()/validated dispatch, the 4
+tool modules, progress.answer_clarification + new case fields,
+tests/test_tools.py.
+Tests: 49 offline tests passed (33 pre-existing + 16 new),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+Limitations: 4 of 8 tools still raise FeatureNotImplemented; no agent loop
+calls these tools yet; stale-marking covers simulations/verification records
+that carry graph_version; old cases without the new fields are read
+defensively (no stored data to migrate).
+Next: milestone 3 step 3 (inspect_image) or Milestone 4 loop design.

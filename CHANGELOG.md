@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-31 — milestone 3, step 2: case tools
+Added ToolContext/ToolError with append-only events.jsonl and immutable hashed
+evidence; graph schema v2 with code checks, simulation blockers, and SI unit
+normalization; working record_evidence, update_graph, set_checklist, and
+request_clarification tools with exact argument schemas and validated dispatch;
+progress.answer_clarification. 49/49 offline tests pass. Inspect_image,
+run_simulation, test_alternative, and submit_report still raise
+FeatureNotImplemented; no agent loop calls the tools yet.
+
 ## 2026-10-31 — milestone 3, step 1: live probe confirmed
 One live probe call to muse-spark-1.3 succeeded; sanitized response saved to
 tests/fixtures/live_tool_call_response.json with an offline parsing test. Confirmed:
