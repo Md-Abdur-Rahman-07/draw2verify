@@ -1,0 +1,128 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "E06",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "e9a595174a4b0c05e58b16e955d8dfa305cea4d0169a2df742c5b10118be4e7d",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "AUX",
+      "B",
+      "OUT",
+      "S"
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 3300.0,
+        "unit": "ohm",
+        "nodes": [
+          "S",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "E06:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 6800.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E06:image"
+        ]
+      },
+      {
+        "id": "R3",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "AUX",
+          "B"
+        ],
+        "evidence_ids": [
+          "E06:image"
+        ]
+      },
+      {
+        "id": "R4",
+        "type": "resistor",
+        "value": 2200.0,
+        "unit": "ohm",
+        "nodes": [
+          "B",
+          "0"
+        ],
+        "evidence_ids": [
+          "E06:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "S": 5,
+    "AUX": null
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "connectivity",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "Hop indicates OUT and B are not connected.",
+    "Ground is shared; AUX voltage is unspecified but unnecessary for the requested wiring description."
+  ],
+  "required_clarifications": [],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "E06:image",
+      "image": "images/heldout/eval_06_wire_bridge.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [],
+  "terminal_labels": {
+    "AUX": "AUX",
+    "B": "B",
+    "OUT": "OUT",
+    "S": "+5 V"
+  },
+  "reference_results": {},
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

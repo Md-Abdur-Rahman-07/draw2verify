@@ -1,0 +1,267 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "E12",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "67efab00bee332b29da81d0ab65599a86cc2d31a22f48579a2d7771de7736000",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "A",
+      "B",
+      "OM",
+      "OP",
+      "S"
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 2200.0,
+        "unit": "ohm",
+        "nodes": [
+          "S",
+          "A"
+        ],
+        "evidence_ids": [
+          "E12:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 3300.0,
+        "unit": "ohm",
+        "nodes": [
+          "A",
+          "0"
+        ],
+        "evidence_ids": [
+          "E12:image"
+        ]
+      },
+      {
+        "id": "R3",
+        "type": "resistor",
+        "value": 3300.0,
+        "unit": "ohm",
+        "nodes": [
+          "S",
+          "B"
+        ],
+        "evidence_ids": [
+          "E12:image"
+        ]
+      },
+      {
+        "id": "R4",
+        "type": "resistor",
+        "value": 2200.0,
+        "unit": "ohm",
+        "nodes": [
+          "B",
+          "0"
+        ],
+        "evidence_ids": [
+          "E12:image"
+        ]
+      },
+      {
+        "id": "R5",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "A",
+          "B"
+        ],
+        "evidence_ids": [
+          "E12:image"
+        ]
+      },
+      {
+        "id": "R6",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "A",
+          "OP"
+        ],
+        "evidence_ids": [
+          "E12:image"
+        ]
+      },
+      {
+        "id": "R7",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "B",
+          "OM"
+        ],
+        "evidence_ids": [
+          "E12:image"
+        ]
+      },
+      {
+        "id": "RL",
+        "type": "resistor",
+        "value": 22000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OP",
+          "OM"
+        ],
+        "evidence_ids": [
+          "E12:image"
+        ]
+      },
+      {
+        "id": "C1",
+        "type": "capacitor",
+        "value": 1e-07,
+        "unit": "F",
+        "nodes": [
+          "OP",
+          "0"
+        ],
+        "evidence_ids": [
+          "E12:image"
+        ]
+      },
+      {
+        "id": "C2",
+        "type": "capacitor",
+        "value": 1e-07,
+        "unit": "F",
+        "nodes": [
+          "OM",
+          "0"
+        ],
+        "evidence_ids": [
+          "E12:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "S": 5
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "dc",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "OP means OUT+ and OM means OUT-.",
+    "RL loads the bridge through R6 and R7.",
+    "The wire hop above R3 does not connect A to the supply."
+  ],
+  "required_clarifications": [],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [
+    {
+      "name": "Remove only RL",
+      "changes": {
+        "remove": [
+          "RL"
+        ]
+      },
+      "dc": {
+        "node_voltages_v": {
+          "0": 0.0,
+          "S": 5.0,
+          "A": 2.895569620253165,
+          "B": 2.1044303797468356,
+          "OM": 2.1044303797468356,
+          "OP": 2.895569620253164
+        },
+        "resistor_currents_a": {
+          "R1": 0.0009565592635212887,
+          "R2": 0.000877445339470656,
+          "R3": 0.0008774453394706559,
+          "R4": 0.0009565592635212889,
+          "R5": 7.911392405063294e-05,
+          "R6": 8.881784197001253e-19,
+          "R7": 0.0
+        },
+        "current_direction": "from nodes[0] to nodes[1]",
+        "max_kcl_residual_a": 1.3010426069826053e-18,
+        "differential_v": 0.7911392405063284
+      }
+    }
+  ],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "E12:image",
+      "image": "images/heldout/eval_12_loaded_sensor_bridge.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [],
+  "terminal_labels": {
+    "A": "A",
+    "B": "B",
+    "OM": "OUT-",
+    "OP": "OUT+",
+    "S": "+5 V"
+  },
+  "reference_results": {
+    "dc": {
+      "node_voltages_v": {
+        "0": 0.0,
+        "S": 5.0,
+        "A": 2.8639010189228538,
+        "B": 2.1360989810771476,
+        "OM": 2.1664240659873855,
+        "OP": 2.8335759340126154
+      },
+      "resistor_currents_a": {
+        "R1": 0.0009709540823077937,
+        "R2": 0.000867848793612986,
+        "R3": 0.0008678487936129856,
+        "R4": 0.0009709540823077944,
+        "R5": 7.278020378457062e-05,
+        "R6": 3.032508491023833e-05,
+        "R7": -3.0325084910237887e-05,
+        "RL": 3.0325084910237724e-05
+      },
+      "current_direction": "from nodes[0] to nodes[1]",
+      "max_kcl_residual_a": 1.3010426069826053e-18,
+      "differential_v": 0.66715186802523,
+      "differential_nodes": [
+        "OP",
+        "OM"
+      ]
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "D01",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "7644aeb362d6098010c2f8de872bf5438b062ae3cbda15e496e871a0723a4087",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "OUT",
+      "S"
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "S",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "D01:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "D01:image"
+        ]
+      },
+      {
+        "id": "RL",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "D01:image"
+        ]
+      },
+      {
+        "id": "C1",
+        "type": "capacitor",
+        "value": 1e-07,
+        "unit": "F",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "D01:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "S": 12
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "dc",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "R2 and RL are parallel; their equivalent is 5 kohm.",
+    "Original OUT is 4 V. An ideal R1=5 kohm proposal gives 6 V."
+  ],
+  "required_clarifications": [],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [
+    {
+      "name": "R1-only exact 6 V proposal",
+      "changes": {
+        "R1": 5000
+      },
+      "dc": {
+        "node_voltages_v": {
+          "0": 0.0,
+          "S": 12.0,
+          "OUT": 6.000000000000001
+        },
+        "resistor_currents_a": {
+          "R1": 0.0012,
+          "R2": 0.0006000000000000002,
+          "RL": 0.0006000000000000002
+        },
+        "current_direction": "from nodes[0] to nodes[1]",
+        "max_kcl_residual_a": 4.336808689942018e-19
+      }
+    }
+  ],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "D01:image",
+      "image": "images/dev/dev_01_loaded_divider.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [],
+  "terminal_labels": {
+    "OUT": "OUT",
+    "S": "+12 V"
+  },
+  "reference_results": {
+    "dc": {
+      "node_voltages_v": {
+        "0": 0.0,
+        "S": 12.0,
+        "OUT": 4.0
+      },
+      "resistor_currents_a": {
+        "R1": 0.0008,
+        "R2": 0.0004,
+        "RL": 0.0004
+      },
+      "current_direction": "from nodes[0] to nodes[1]",
+      "max_kcl_residual_a": 0.0
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

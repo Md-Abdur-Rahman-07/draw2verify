@@ -1,0 +1,176 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "E05",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "59b922db86ac857bb23576cab3d19e1a9ebf440dd0ed369a5f804c5bfd54e0c5",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "OUT",
+      "S"
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 3300.0,
+        "unit": "ohm",
+        "nodes": [
+          "S",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "E05:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 6800.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E05:image"
+        ]
+      },
+      {
+        "id": "RL1",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E05:image"
+        ]
+      },
+      {
+        "id": "RL2",
+        "type": "resistor",
+        "value": 22000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E05:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "S": 9
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "dc",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "All three lower resistors are parallel.",
+    "For exactly half supply, R1 must equal their parallel resistance.",
+    "Original OUT=4.579467 V already meets 4.5 +/-0.1 V. No correction is required."
+  ],
+  "required_clarifications": [],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [
+    {
+      "name": "R1-only exact 4.5 V proposal",
+      "required": false,
+      "note": "Optional exact-target alternative, not a necessary correction.",
+      "changes": {
+        "R1": 3418.6471663619745
+      },
+      "dc": {
+        "node_voltages_v": {
+          "0": 0.0,
+          "S": 9.0,
+          "OUT": 4.5
+        },
+        "resistor_currents_a": {
+          "R1": 0.0013163101604278075,
+          "R2": 0.0006617647058823529,
+          "RL1": 0.00045000000000000004,
+          "RL2": 0.00020454545454545454
+        },
+        "current_direction": "from nodes[0] to nodes[1]",
+        "max_kcl_residual_a": 0.0
+      }
+    }
+  ],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "E05:image",
+      "image": "images/heldout/eval_05_two_loads.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [],
+  "goal": {
+    "node": "OUT",
+    "target_v": 4.5,
+    "tolerance_v": 0.1
+  },
+  "terminal_labels": {
+    "OUT": "OUT",
+    "S": "+9 V"
+  },
+  "reference_results": {
+    "dc": {
+      "node_voltages_v": {
+        "0": 0.0,
+        "S": 9.0,
+        "OUT": 4.579467225381623
+      },
+      "resistor_currents_a": {
+        "R1": 0.001339555386247993,
+        "R2": 0.0006734510625561209,
+        "RL1": 0.0004579467225381623,
+        "RL2": 0.0002081576011537101
+      },
+      "current_direction": "from nodes[0] to nodes[1]",
+      "max_kcl_residual_a": 0.0
+    },
+    "goal": {
+      "node": "OUT",
+      "target_v": 4.5,
+      "tolerance_v": 0.1,
+      "actual_v": 4.579467225381623,
+      "verdict": "GOAL_MET"
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

@@ -1,0 +1,561 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "E09",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "12fb99695de131a50923b5f817b0592c20886ca880779dbd91a4b5b4ba22b82b",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "OUT",
+      "VIN"
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 47000.0,
+        "unit": "ohm",
+        "nodes": [
+          "VIN",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "E09:image"
+        ]
+      },
+      {
+        "id": "C1",
+        "type": "capacitor",
+        "value": 1e-05,
+        "unit": "F",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E09:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 100000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E09:image"
+        ]
+      },
+      {
+        "id": "R3",
+        "type": "resistor",
+        "value": 1000000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E09:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "VIN": 5
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "transient",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "R2 and R3 are parallel leakage/load paths.",
+    "Final OUT is below 5 V."
+  ],
+  "required_clarifications": [],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "E09:image",
+      "image": "images/heldout/eval_09_rc_leakage.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [],
+  "transient": {
+    "input": "VIN",
+    "initial_v": 0,
+    "final_v": 5,
+    "duration_s": 3,
+    "initial_capacitor_voltages_v": 0
+  },
+  "terminal_labels": {
+    "OUT": "OUT",
+    "VIN": "VIN"
+  },
+  "reference_results": {
+    "dc": {
+      "node_voltages_v": {
+        "0": 0.0,
+        "VIN": 5.0,
+        "OUT": 3.295978905735004
+      },
+      "resistor_currents_a": {
+        "R1": 3.625576796308502e-05,
+        "R2": 3.2959789057350045e-05,
+        "R3": 3.295978905735004e-06
+      },
+      "current_direction": "from nodes[0] to nodes[1]",
+      "max_kcl_residual_a": 1.3552527156068805e-20
+    },
+    "transient": {
+      "samples": [
+        {
+          "time_s": 0.0,
+          "OUT": 0.0
+        },
+        {
+          "time_s": 0.03,
+          "OUT": 0.3041842554412817
+        },
+        {
+          "time_s": 0.06,
+          "OUT": 0.5802954970967749
+        },
+        {
+          "time_s": 0.09,
+          "OUT": 0.8309245694593139
+        },
+        {
+          "time_s": 0.12,
+          "OUT": 1.0584232092708787
+        },
+        {
+          "time_s": 0.15,
+          "OUT": 1.2649261126581073
+        },
+        {
+          "time_s": 0.18,
+          "OUT": 1.4523709657028385
+        },
+        {
+          "time_s": 0.21,
+          "OUT": 1.6225166264012525
+        },
+        {
+          "time_s": 0.24,
+          "OUT": 1.7769596286190386
+        },
+        {
+          "time_s": 0.27,
+          "OUT": 1.9171491629047364
+        },
+        {
+          "time_s": 0.3,
+          "OUT": 2.0444006747312624
+        },
+        {
+          "time_s": 0.32999999999999996,
+          "OUT": 2.1599082077624825
+        },
+        {
+          "time_s": 0.36,
+          "OUT": 2.2647556079658417
+        },
+        {
+          "time_s": 0.39,
+          "OUT": 2.3599266937030134
+        },
+        {
+          "time_s": 0.42,
+          "OUT": 2.44631448722793
+        },
+        {
+          "time_s": 0.44999999999999996,
+          "OUT": 2.52472959421445
+        },
+        {
+          "time_s": 0.48,
+          "OUT": 2.5959078099415818
+        },
+        {
+          "time_s": 0.51,
+          "OUT": 2.6605170235076487
+        },
+        {
+          "time_s": 0.54,
+          "OUT": 2.7191634848579644
+        },
+        {
+          "time_s": 0.57,
+          "OUT": 2.772397493431634
+        },
+        {
+          "time_s": 0.6,
+          "OUT": 2.8207185618059714
+        },
+        {
+          "time_s": 0.63,
+          "OUT": 2.8645801027907374
+        },
+        {
+          "time_s": 0.6599999999999999,
+          "OUT": 2.9043936839527804
+        },
+        {
+          "time_s": 0.69,
+          "OUT": 2.9405328894927116
+        },
+        {
+          "time_s": 0.72,
+          "OUT": 2.9733368257109016
+        },
+        {
+          "time_s": 0.75,
+          "OUT": 3.003113302955762
+        },
+        {
+          "time_s": 0.78,
+          "OUT": 3.0301417239115995
+        },
+        {
+          "time_s": 0.8099999999999999,
+          "OUT": 3.054675705327821
+        },
+        {
+          "time_s": 0.84,
+          "OUT": 3.0769454577900532
+        },
+        {
+          "time_s": 0.87,
+          "OUT": 3.0971599458633663
+        },
+        {
+          "time_s": 0.8999999999999999,
+          "OUT": 3.1155088488769542
+        },
+        {
+          "time_s": 0.9299999999999999,
+          "OUT": 3.1321643407489725
+        },
+        {
+          "time_s": 0.96,
+          "OUT": 3.147282705552221
+        },
+        {
+          "time_s": 0.99,
+          "OUT": 3.1610058039800797
+        },
+        {
+          "time_s": 1.02,
+          "OUT": 3.173462404473027
+        },
+        {
+          "time_s": 1.05,
+          "OUT": 3.1847693914961535
+        },
+        {
+          "time_s": 1.08,
+          "OUT": 3.195032862305348
+        },
+        {
+          "time_s": 1.1099999999999999,
+          "OUT": 3.204349122493471
+        },
+        {
+          "time_s": 1.14,
+          "OUT": 3.212805589658074
+        },
+        {
+          "time_s": 1.17,
+          "OUT": 3.2204816136700667
+        },
+        {
+          "time_s": 1.2,
+          "OUT": 3.227449221240202
+        },
+        {
+          "time_s": 1.23,
+          "OUT": 3.233773791769888
+        },
+        {
+          "time_s": 1.26,
+          "OUT": 3.239514670828062
+        },
+        {
+          "time_s": 1.29,
+          "OUT": 3.2447257270105956
+        },
+        {
+          "time_s": 1.3199999999999998,
+          "OUT": 3.249455857407412
+        },
+        {
+          "time_s": 1.3499999999999999,
+          "OUT": 3.2537494464203043
+        },
+        {
+          "time_s": 1.38,
+          "OUT": 3.2576467822366766
+        },
+        {
+          "time_s": 1.41,
+          "OUT": 3.2611844348671393
+        },
+        {
+          "time_s": 1.44,
+          "OUT": 3.264395599294193
+        },
+        {
+          "time_s": 1.47,
+          "OUT": 3.267310406951898
+        },
+        {
+          "time_s": 1.5,
+          "OUT": 3.2699562084592393
+        },
+        {
+          "time_s": 1.53,
+          "OUT": 3.2723578302601646
+        },
+        {
+          "time_s": 1.56,
+          "OUT": 3.274537807578446
+        },
+        {
+          "time_s": 1.5899999999999999,
+          "OUT": 3.276516595873252
+        },
+        {
+          "time_s": 1.6199999999999999,
+          "OUT": 3.2783127627795885
+        },
+        {
+          "time_s": 1.65,
+          "OUT": 3.279943162334653
+        },
+        {
+          "time_s": 1.68,
+          "OUT": 3.281423093124925
+        },
+        {
+          "time_s": 1.71,
+          "OUT": 3.2827664418379383
+        },
+        {
+          "time_s": 1.74,
+          "OUT": 3.283985813565737
+        },
+        {
+          "time_s": 1.77,
+          "OUT": 3.285092650082682
+        },
+        {
+          "time_s": 1.7999999999999998,
+          "OUT": 3.286097337207464
+        },
+        {
+          "time_s": 1.8299999999999998,
+          "OUT": 3.287009302256728
+        },
+        {
+          "time_s": 1.8599999999999999,
+          "OUT": 3.28783710250475
+        },
+        {
+          "time_s": 1.89,
+          "OUT": 3.288588505479215
+        },
+        {
+          "time_s": 1.92,
+          "OUT": 3.2892705618465388
+        },
+        {
+          "time_s": 1.95,
+          "OUT": 3.289889671570635
+        },
+        {
+          "time_s": 1.98,
+          "OUT": 3.2904516439659295
+        },
+        {
+          "time_s": 2.01,
+          "OUT": 3.290961752208106
+        },
+        {
+          "time_s": 2.04,
+          "OUT": 3.2914247828140843
+        },
+        {
+          "time_s": 2.07,
+          "OUT": 3.2918450805555164
+        },
+        {
+          "time_s": 2.1,
+          "OUT": 3.292226589227237
+        },
+        {
+          "time_s": 2.13,
+          "OUT": 3.292572888653216
+        },
+        {
+          "time_s": 2.16,
+          "OUT": 3.2928872282772477
+        },
+        {
+          "time_s": 2.19,
+          "OUT": 3.293172557653572
+        },
+        {
+          "time_s": 2.2199999999999998,
+          "OUT": 3.2934315541235355
+        },
+        {
+          "time_s": 2.25,
+          "OUT": 3.2936666479379815
+        },
+        {
+          "time_s": 2.28,
+          "OUT": 3.2938800450611097
+        },
+        {
+          "time_s": 2.31,
+          "OUT": 3.2940737478697812
+        },
+        {
+          "time_s": 2.34,
+          "OUT": 3.2942495739424915
+        },
+        {
+          "time_s": 2.37,
+          "OUT": 3.2944091731143192
+        },
+        {
+          "time_s": 2.4,
+          "OUT": 3.2945540429578832
+        },
+        {
+          "time_s": 2.4299999999999997,
+          "OUT": 3.294685542835571
+        },
+        {
+          "time_s": 2.46,
+          "OUT": 3.2948049066548886
+        },
+        {
+          "time_s": 2.4899999999999998,
+          "OUT": 3.2949132544466333
+        },
+        {
+          "time_s": 2.52,
+          "OUT": 3.2950116028745158
+        },
+        {
+          "time_s": 2.55,
+          "OUT": 3.2951008747748585
+        },
+        {
+          "time_s": 2.58,
+          "OUT": 3.2951819078158775
+        },
+        {
+          "time_s": 2.61,
+          "OUT": 3.2952554623578063
+        },
+        {
+          "time_s": 2.6399999999999997,
+          "OUT": 3.2953222285876094
+        },
+        {
+          "time_s": 2.67,
+          "OUT": 3.2953828329952404
+        },
+        {
+          "time_s": 2.6999999999999997,
+          "OUT": 3.2954378442522048
+        },
+        {
+          "time_s": 2.73,
+          "OUT": 3.2954877785475993
+        },
+        {
+          "time_s": 2.76,
+          "OUT": 3.2955331044316845
+        },
+        {
+          "time_s": 2.79,
+          "OUT": 3.2955742472124494
+        },
+        {
+          "time_s": 2.82,
+          "OUT": 3.295611592946422
+        },
+        {
+          "time_s": 2.85,
+          "OUT": 3.2956454920611624
+        },
+        {
+          "time_s": 2.88,
+          "OUT": 3.2956762626434486
+        },
+        {
+          "time_s": 2.9099999999999997,
+          "OUT": 3.295704193423985
+        },
+        {
+          "time_s": 2.94,
+          "OUT": 3.2957295464866645
+        },
+        {
+          "time_s": 2.9699999999999998,
+          "OUT": 3.2957525597277875
+        },
+        {
+          "time_s": 3.0,
+          "OUT": 3.2957734490883226
+        }
+      ],
+      "final_node_voltages_v": {
+        "OUT": 3.295978905735004
+      },
+      "settling_time_2pct_s": 1.212030858636373,
+      "modal_time_constants_s": [
+        0.30982201713909036
+      ],
+      "method": "Exact matrix exponential of C dv/dt + G v = b; zero initial capacitor voltages."
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

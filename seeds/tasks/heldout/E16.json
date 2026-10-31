@@ -1,0 +1,4 @@
+{
+  "id": "E16",
+  "task": "Using an explicitly stated illustrative red-LED model, estimate both LED currents and SENSE. Remove only R2 and D2, leaving RB2 in place, then compare D1 current. Label model-dependent results."
+}

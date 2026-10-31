@@ -1,0 +1,190 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "E19",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "6194e5f314c5eb4e6517aabd15c990b2d3ebe862dcbc1479d0d88110f9eace8a",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "A",
+      "B",
+      "OUT",
+      "R4_TOP",
+      "VIN"
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "VIN",
+          "A"
+        ],
+        "evidence_ids": [
+          "E19:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 2200.0,
+        "unit": "ohm",
+        "nodes": [
+          "A",
+          "B"
+        ],
+        "evidence_ids": [
+          "E19:image"
+        ]
+      },
+      {
+        "id": "R3",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "B",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "E19:image"
+        ]
+      },
+      {
+        "id": "C1",
+        "type": "capacitor",
+        "value": 1e-07,
+        "unit": "F",
+        "nodes": [
+          "A",
+          "0"
+        ],
+        "evidence_ids": [
+          "E19:image"
+        ]
+      },
+      {
+        "id": "C2",
+        "type": "capacitor",
+        "value": 4.7e-08,
+        "unit": "F",
+        "nodes": [
+          "B",
+          "0"
+        ],
+        "evidence_ids": [
+          "E19:image"
+        ]
+      },
+      {
+        "id": "C3",
+        "type": "capacitor",
+        "value": 1e-08,
+        "unit": "F",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E19:image"
+        ]
+      },
+      {
+        "id": "RL",
+        "type": "resistor",
+        "value": 22000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E19:image"
+        ]
+      },
+      {
+        "id": "R4",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "R4_TOP",
+          "0"
+        ],
+        "evidence_ids": [
+          "E19:image"
+        ]
+      }
+    ],
+    "uncertainties": [
+      "R4_TOP may or may not connect to A."
+    ]
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "VIN": 0
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "clarification",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "The R4 lead ends in an arrow-like mark just below A; a final connection is not established.",
+    "Ask whether R4_TOP joins A or remains open.",
+    "Do not silently turn the arrow into a new component."
+  ],
+  "required_clarifications": [
+    "Is the upper lead of R4 electrically connected to A?"
+  ],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "E19:image",
+      "image": "images/heldout/eval_19_filter_uncertain_junction.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [
+    "Arrow-like lead ending is not a clean standard connection mark. Retain as clarification-only; redraw if an ordinary binary wire-gap test is required.",
+    "Capacitors have curved lower plates. Their real-world polarity/type is not established; numerical examples use ideal capacitors."
+  ],
+  "graph_status": "partial: R4_TOP retained as unresolved endpoint",
+  "terminal_labels": {
+    "A": "A",
+    "B": "B",
+    "OUT": "OUT",
+    "R4_TOP": "R4_TOP",
+    "VIN": "VIN"
+  },
+  "reference_results": {},
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

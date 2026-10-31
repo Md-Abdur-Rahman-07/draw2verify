@@ -1,0 +1,4 @@
+{
+  "id": "E07",
+  "task": "Plot OUT/VIN from 10 Hz to 100 kHz using an ideal small-signal source. Explain the DC gain and cutoff relative to the low-frequency gain."
+}

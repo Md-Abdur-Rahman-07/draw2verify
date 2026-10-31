@@ -1,0 +1,220 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "E08",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "08438aca890f343b86dbeeebd21a9967cce83fdd5f8a8f349cffcb975b87400a",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "A",
+      "OUT",
+      "VIN"
+    ],
+    "components": [
+      {
+        "id": "C1",
+        "type": "capacitor",
+        "value": 1e-07,
+        "unit": "F",
+        "nodes": [
+          "VIN",
+          "A"
+        ],
+        "evidence_ids": [
+          "E08:image"
+        ]
+      },
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "A",
+          "0"
+        ],
+        "evidence_ids": [
+          "E08:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "A",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "E08:image"
+        ]
+      },
+      {
+        "id": "C2",
+        "type": "capacitor",
+        "value": 1e-08,
+        "unit": "F",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E08:image"
+        ]
+      },
+      {
+        "id": "RL",
+        "type": "resistor",
+        "value": 47000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E08:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "VIN": 0
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "ac",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "Low- and high-frequency attenuation produce a band-pass response.",
+    "The two sections interact through loading."
+  ],
+  "required_clarifications": [],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "E08:image",
+      "image": "images/heldout/eval_08_bandpass_network.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [],
+  "frequency_range_hz": [
+    1,
+    1000000
+  ],
+  "terminal_labels": {
+    "A": "A",
+    "OUT": "OUT",
+    "VIN": "VIN"
+  },
+  "reference_results": {
+    "dc": {
+      "node_voltages_v": {
+        "0": 0.0,
+        "VIN": 0.0,
+        "A": 0.0,
+        "OUT": 0.0
+      },
+      "resistor_currents_a": {
+        "R1": 0.0,
+        "R2": 0.0,
+        "RL": 0.0
+      },
+      "current_direction": "from nodes[0] to nodes[1]",
+      "max_kcl_residual_a": 0.0
+    },
+    "ac": {
+      "samples": [
+        {
+          "frequency_hz": 1,
+          "gain_v_per_v": 0.005091463884188675,
+          "gain_db": -45.86314665023548,
+          "phase_deg": 89.66998285439674
+        },
+        {
+          "frequency_hz": 10,
+          "gain_v_per_v": 0.05083283643555233,
+          "gain_db": -25.877113126056145,
+          "phase_deg": 86.70333032231557
+        },
+        {
+          "frequency_hz": 20,
+          "gain_v_per_v": 0.10117467424657081,
+          "gain_db": -19.898563704755986,
+          "phase_deg": 83.42771982842417
+        },
+        {
+          "frequency_hz": 100,
+          "gain_v_per_v": 0.44226156935532623,
+          "gain_db": -7.086415946591698,
+          "phase_deg": 59.97881595078722
+        },
+        {
+          "frequency_hz": 1000,
+          "gain_v_per_v": 0.8778591791320568,
+          "gain_db": -1.1315029080943224,
+          "phase_deg": 6.7338520219794376
+        },
+        {
+          "frequency_hz": 5000,
+          "gain_v_per_v": 0.8589642431716934,
+          "gain_db": -1.3204982906961944,
+          "phase_deg": -13.657108356779224
+        },
+        {
+          "frequency_hz": 10000,
+          "gain_v_per_v": 0.7784338872008746,
+          "gain_db": -2.175565327764089,
+          "phase_deg": -28.282267405116453
+        },
+        {
+          "frequency_hz": 100000,
+          "gain_v_per_v": 0.15668376187677932,
+          "gain_db": -16.09952019733231,
+          "phase_deg": -79.79022352176696
+        },
+        {
+          "frequency_hz": 1000000,
+          "gain_v_per_v": 0.015912964969028807,
+          "gain_db": -35.96497786562422,
+          "phase_deg": -88.96850767395568
+        }
+      ],
+      "peak_frequency_hz": 1768.0186803864078,
+      "peak_gain": 0.883957118675699,
+      "lower_3db_hz": 171.970144838781,
+      "upper_3db_hz": 18176.79636654259
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

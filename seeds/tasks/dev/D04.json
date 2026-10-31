@@ -1,0 +1,4 @@
+{
+  "id": "D04",
+  "task": "Plot OUT/VIN from 10 Hz to 100 kHz using an ideal small-signal voltage source. Explain the loaded low-frequency gain and find the -3 dB frequency relative to that gain."
+}

@@ -1,0 +1,4 @@
+{
+  "id": "E10",
+  "task": "Plot OUT/VIN from 1 Hz to 1 MHz for an ideal small-signal source. Explain stage loading and identify the overall -3 dB frequency relative to the low-frequency gain."
+}

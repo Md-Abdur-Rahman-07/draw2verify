@@ -1,0 +1,4 @@
+{
+  "id": "D06",
+  "task": "With all capacitors initially discharged, apply an ideal 0-to-5 V step at VIN at t=0. Plot A and OUT for 200 ms and report the final voltages."
+}

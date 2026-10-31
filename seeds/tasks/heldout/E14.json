@@ -1,0 +1,4 @@
+{
+  "id": "E14",
+  "task": "Starting with all capacitors discharged, apply an ideal 0-to-5 V step at t=0. Plot A, B and OUT for 500 ms. Find final OUT and settling time within 2% of its total final change."
+}

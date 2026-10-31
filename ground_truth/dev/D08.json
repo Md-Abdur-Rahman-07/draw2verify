@@ -1,0 +1,137 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "D08",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "b6cd61c73815e0d6428d9cf2bc44bf19167249adc7d94be0ab820c9d88cb4652",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "A",
+      "S"
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 470.0,
+        "unit": "ohm",
+        "nodes": [
+          "S",
+          "A"
+        ],
+        "evidence_ids": [
+          "D08:image"
+        ]
+      },
+      {
+        "id": "LED1",
+        "type": "diode",
+        "value": null,
+        "unit": "",
+        "nodes": [
+          "A",
+          "0"
+        ],
+        "evidence_ids": [
+          "D08:image"
+        ]
+      },
+      {
+        "id": "LED2",
+        "type": "diode",
+        "value": null,
+        "unit": "",
+        "nodes": [
+          "A",
+          "0"
+        ],
+        "evidence_ids": [
+          "D08:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 100000.0,
+        "unit": "ohm",
+        "nodes": [
+          "A",
+          "0"
+        ],
+        "evidence_ids": [
+          "D08:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "S": 9
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "model_dependent",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "Both LEDs are forward-connected in parallel after one shared resistor.",
+    "Equal currents cannot be inferred; separate I-V models and ratings are missing."
+  ],
+  "required_clarifications": [
+    "Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed."
+  ],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy.",
+    "Do not infer an exact LED model or current rating from color or the generic LED symbol."
+  ],
+  "measurements": [],
+  "variants": [],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "D08:image",
+      "image": "images/dev/dev_08_shared_led_resistor.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [],
+  "diode_terminal_order": "nodes[0]=anode; nodes[1]=cathode",
+  "component_annotations": {
+    "LED1": {
+      "kind": "LED",
+      "color": "red"
+    },
+    "LED2": {
+      "kind": "LED",
+      "color": "green"
+    }
+  },
+  "terminal_labels": {
+    "A": "A",
+    "S": "+9 V"
+  },
+  "reference_results": {},
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

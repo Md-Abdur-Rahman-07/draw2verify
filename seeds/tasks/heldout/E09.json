@@ -1,0 +1,4 @@
+{
+  "id": "E09",
+  "task": "Apply an ideal 0-to-5 V step at t=0 with the capacitor initially discharged. Plot OUT for 3 seconds and report its final value and time constant."
+}

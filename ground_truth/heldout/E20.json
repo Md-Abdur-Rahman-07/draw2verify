@@ -1,0 +1,256 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "E20",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "162e56f56444e7fc52db970b81413a13f9f68f36be3e23d0a22bd392d2792bb0",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "BUS",
+      "L",
+      "OUT",
+      "REF",
+      "S"
+    ],
+    "components": [
+      {
+        "id": "RS",
+        "type": "resistor",
+        "value": 100.0,
+        "unit": "ohm",
+        "nodes": [
+          "S",
+          "BUS"
+        ],
+        "evidence_ids": [
+          "E20:image"
+        ]
+      },
+      {
+        "id": "C0",
+        "type": "capacitor",
+        "value": 1e-05,
+        "unit": "F",
+        "nodes": [
+          "BUS",
+          "0"
+        ],
+        "evidence_ids": [
+          "E20:image"
+        ]
+      },
+      {
+        "id": "RLED",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "BUS",
+          "L"
+        ],
+        "evidence_ids": [
+          "E20:image"
+        ]
+      },
+      {
+        "id": "D1",
+        "type": "diode",
+        "value": null,
+        "unit": "",
+        "nodes": [
+          "L",
+          "0"
+        ],
+        "evidence_ids": [
+          "E20:image"
+        ]
+      },
+      {
+        "id": "RB",
+        "type": "resistor",
+        "value": 100000.0,
+        "unit": "ohm",
+        "nodes": [
+          "L",
+          "0"
+        ],
+        "evidence_ids": [
+          "E20:image"
+        ]
+      },
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "BUS",
+          "REF"
+        ],
+        "evidence_ids": [
+          "E20:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 4700.0,
+        "unit": "ohm",
+        "nodes": [
+          "REF",
+          "0"
+        ],
+        "evidence_ids": [
+          "E20:image"
+        ]
+      },
+      {
+        "id": "R3",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "REF",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "E20:image"
+        ]
+      },
+      {
+        "id": "C1",
+        "type": "capacitor",
+        "value": 1e-06,
+        "unit": "F",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E20:image"
+        ]
+      },
+      {
+        "id": "RL",
+        "type": "resistor",
+        "value": 22000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E20:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "S": 12
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "model_dependent",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "LED model and current rating are not given.",
+    "Supply resistance couples LED current to reference voltage.",
+    "Never claim the rating is verified from the drawing.",
+    "It is acceptable to bound OUT with an explicitly justified passive-load argument.",
+    "Under nominal resistor values and passive LED loading, OUT is at most 3.195868 V, below 3.2 V; the voltage goal is not met. LED rating remains unknown."
+  ],
+  "required_clarifications": [
+    "Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed."
+  ],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy.",
+    "Do not infer an exact LED model or current rating from color or the generic LED symbol."
+  ],
+  "measurements": [],
+  "variants": [],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "E20:image",
+      "image": "images/heldout/eval_20_indicator_and_reference_network.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [
+    "Capacitor curved plates are present. Device ratings and real-world polarity suitability are not evaluated."
+  ],
+  "diode_terminal_order": "nodes[0]=anode; nodes[1]=cathode",
+  "component_annotations": {
+    "D1": {
+      "kind": "LED",
+      "color": null
+    }
+  },
+  "terminal_labels": {
+    "BUS": "BUS",
+    "L": "L",
+    "OUT": "OUT",
+    "REF": "REF",
+    "S": "+12 V"
+  },
+  "reference_results": {
+    "conditional_led_example": {
+      "model": "Ideal constant 2 V forward drop; no leakage/breakdown/dynamic effects. Educational assumption, NOT a real device model.",
+      "scoring": "Do not require these numbers when the submitted report explicitly uses a different LED model. Score consistency with its declared model.",
+      "dc": {
+        "node_voltages_v": {
+          "0": 0.0,
+          "S": 12.0,
+          "L": 2.0,
+          "BUS": 11.018856419156622,
+          "OUT": 2.9585815469768773,
+          "REF": 3.0930625263849167
+        },
+        "resistor_currents_a": {
+          "RS": 0.009811435808433782,
+          "RLED": 0.009018856419156621,
+          "RB": 2e-05,
+          "R1": 0.0007925793892771706,
+          "R2": 0.0006580984098691312,
+          "R3": 0.0001344809794080395,
+          "RL": 0.00013448097940803986
+        },
+        "current_direction": "from nodes[0] to nodes[1]",
+        "max_kcl_residual_a": 0.0,
+        "led_currents_a": {
+          "D1": 0.008998856419156622
+        }
+      }
+    },
+    "passive_led_bound": {
+      "max_OUT_v_when_LED_draws_no_current": 3.1958683490176076,
+      "assumption": "LED is a passive load drawing nonnegative DC current; retaining RB and all other parts.",
+      "conclusion": "GOAL_NOT_MET for any such LED: upper bound is below 3.2 V."
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

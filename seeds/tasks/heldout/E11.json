@@ -1,0 +1,4 @@
+{
+  "id": "E11",
+  "task": "With VIN at 0 V DC and an ideal 5 V supply, find BIAS and OUT. Plot the small-signal OUT/VIN response from 1 Hz to 1 MHz, treating the supply as AC ground. Is OUT exactly 2.5 V DC?"
+}

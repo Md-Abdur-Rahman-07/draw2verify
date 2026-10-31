@@ -1,0 +1,4 @@
+{
+  "id": "E05",
+  "task": "Check DC OUT against 4.5 V +/-0.1 V with an ideal 9 V supply. If needed, change only R1 and test that proposal while retaining all three lower resistors."
+}

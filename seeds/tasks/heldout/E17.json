@@ -1,0 +1,4 @@
+{
+  "id": "E17",
+  "task": "Read the bridge and output branch, then check DC OUT against 4.0 V +/-0.1 V using an ideal 12 V supply. Explain any uncertainty in the drawing."
+}

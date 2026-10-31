@@ -1,0 +1,285 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "E16",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "e81795845244c1d6a1e0887cd7fa1628f1cdd7c01007fa7cebdbdca567fb6467",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "BUS",
+      "L1",
+      "L2",
+      "S",
+      "SENSE"
+    ],
+    "components": [
+      {
+        "id": "RS",
+        "type": "resistor",
+        "value": 220.0,
+        "unit": "ohm",
+        "nodes": [
+          "S",
+          "BUS"
+        ],
+        "evidence_ids": [
+          "E16:image"
+        ]
+      },
+      {
+        "id": "C0",
+        "type": "capacitor",
+        "value": 1e-05,
+        "unit": "F",
+        "nodes": [
+          "BUS",
+          "0"
+        ],
+        "evidence_ids": [
+          "E16:image"
+        ]
+      },
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 470.0,
+        "unit": "ohm",
+        "nodes": [
+          "BUS",
+          "L1"
+        ],
+        "evidence_ids": [
+          "E16:image"
+        ]
+      },
+      {
+        "id": "D1",
+        "type": "diode",
+        "value": null,
+        "unit": "",
+        "nodes": [
+          "L1",
+          "0"
+        ],
+        "evidence_ids": [
+          "E16:image"
+        ]
+      },
+      {
+        "id": "RB1",
+        "type": "resistor",
+        "value": 47000.0,
+        "unit": "ohm",
+        "nodes": [
+          "L1",
+          "0"
+        ],
+        "evidence_ids": [
+          "E16:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "BUS",
+          "L2"
+        ],
+        "evidence_ids": [
+          "E16:image"
+        ]
+      },
+      {
+        "id": "D2",
+        "type": "diode",
+        "value": null,
+        "unit": "",
+        "nodes": [
+          "L2",
+          "0"
+        ],
+        "evidence_ids": [
+          "E16:image"
+        ]
+      },
+      {
+        "id": "RB2",
+        "type": "resistor",
+        "value": 47000.0,
+        "unit": "ohm",
+        "nodes": [
+          "L2",
+          "0"
+        ],
+        "evidence_ids": [
+          "E16:image"
+        ]
+      },
+      {
+        "id": "RMON1",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "BUS",
+          "SENSE"
+        ],
+        "evidence_ids": [
+          "E16:image"
+        ]
+      },
+      {
+        "id": "RMON2",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "SENSE",
+          "0"
+        ],
+        "evidence_ids": [
+          "E16:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "S": 9
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "model_dependent",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "Both LEDs have anodes at L1/L2 and cathodes at ground.",
+    "After removing R2 and D2, RB2 is a dangling-to-ground branch with zero steady-state current.",
+    "D1 current rises as loading of the shared supply decreases."
+  ],
+  "required_clarifications": [
+    "Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed."
+  ],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy.",
+    "Do not infer an exact LED model or current rating from color or the generic LED symbol."
+  ],
+  "measurements": [],
+  "variants": [
+    {
+      "name": "Remove R2 and D2; keep RB2; constant-2V example",
+      "changes": {
+        "remove": [
+          "R2",
+          "D2"
+        ]
+      },
+      "conditional_dc": {
+        "node_voltages_v": {
+          "0": 0.0,
+          "S": 9.0,
+          "L1": 2.0,
+          "BUS": 6.717781262137319,
+          "L2": 0.0,
+          "SENSE": 3.3588906310686597
+        },
+        "resistor_currents_a": {
+          "RS": 0.010373721535739457,
+          "R1": 0.010037832472632595,
+          "RB1": 4.2553191489361704e-05,
+          "RB2": 0.0,
+          "RMON1": 0.000335889063106866,
+          "RMON2": 0.000335889063106866
+        },
+        "current_direction": "from nodes[0] to nodes[1]",
+        "max_kcl_residual_a": 0.0,
+        "led_currents_a": {
+          "D1": 0.009995279281143233
+        }
+      }
+    }
+  ],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "E16:image",
+      "image": "images/heldout/eval_16_coupled_led_supply.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [],
+  "diode_terminal_order": "nodes[0]=anode; nodes[1]=cathode",
+  "component_annotations": {
+    "D1": {
+      "kind": "LED",
+      "color": "red"
+    },
+    "D2": {
+      "kind": "LED",
+      "color": "red"
+    }
+  },
+  "terminal_labels": {
+    "BUS": "BUS",
+    "L1": "L1",
+    "L2": "L2",
+    "S": "+9 V",
+    "SENSE": "SENSE"
+  },
+  "reference_results": {
+    "conditional_led_example": {
+      "model": "Ideal constant 2 V forward drop; no leakage/breakdown/dynamic effects. Educational assumption, NOT a real device model.",
+      "scoring": "Do not require these numbers when the submitted report explicitly uses a different LED model. Score consistency with its declared model.",
+      "dc": {
+        "node_voltages_v": {
+          "0": 0.0,
+          "S": 9.0,
+          "L1": 2.0,
+          "L2": 2.0,
+          "BUS": 6.106916112551185,
+          "SENSE": 3.053458056275593
+        },
+        "resistor_currents_a": {
+          "RS": 0.01315038130658552,
+          "R1": 0.008738119388406778,
+          "RB1": 4.2553191489361704e-05,
+          "R2": 0.004106916112551186,
+          "RB2": 4.2553191489361704e-05,
+          "RMON1": 0.00030534580562755924,
+          "RMON2": 0.00030534580562755934
+        },
+        "current_direction": "from nodes[0] to nodes[1]",
+        "max_kcl_residual_a": 1.0842021724855044e-19,
+        "led_currents_a": {
+          "D1": 0.008695566196917416,
+          "D2": 0.004064362921061823
+        }
+      }
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "E15",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "8503f125fbaa500ae828c3f35e552558df0367bfc942a7f3b680cfdca1b2e964",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "A",
+      "B",
+      "IN",
+      "OUT",
+      "VIN"
+    ],
+    "components": [
+      {
+        "id": "RS",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "VIN",
+          "IN"
+        ],
+        "evidence_ids": [
+          "E15:image"
+        ]
+      },
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "IN",
+          "A"
+        ],
+        "evidence_ids": [
+          "E15:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "A",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "E15:image"
+        ]
+      },
+      {
+        "id": "C3",
+        "type": "capacitor",
+        "value": 2e-08,
+        "unit": "F",
+        "nodes": [
+          "A",
+          "0"
+        ],
+        "evidence_ids": [
+          "E15:image"
+        ]
+      },
+      {
+        "id": "C1",
+        "type": "capacitor",
+        "value": 1e-08,
+        "unit": "F",
+        "nodes": [
+          "IN",
+          "B"
+        ],
+        "evidence_ids": [
+          "E15:image"
+        ]
+      },
+      {
+        "id": "C2",
+        "type": "capacitor",
+        "value": 1e-08,
+        "unit": "F",
+        "nodes": [
+          "B",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "E15:image"
+        ]
+      },
+      {
+        "id": "R3",
+        "type": "resistor",
+        "value": 5000.0,
+        "unit": "ohm",
+        "nodes": [
+          "B",
+          "0"
+        ],
+        "evidence_ids": [
+          "E15:image"
+        ]
+      },
+      {
+        "id": "RL",
+        "type": "resistor",
+        "value": 100000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E15:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "VIN": 0
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "ac",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "A and B are separate midpoints.",
+    "For ideal nominal components the balanced twin-T has an exact transmission zero.",
+    "Finite plotted notch depth depends on sweep sampling."
+  ],
+  "required_clarifications": [],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [
+    {
+      "name": "R3 changed to 5600 ohm",
+      "changes": {
+        "R3": 5600
+      },
+      "ac": {
+        "notch_hz": 1548.4373052964443,
+        "notch_gain": 0.012702411624582665,
+        "notch_db": -37.9222763591183
+      },
+      "dc": {
+        "node_voltages_v": {
+          "0": 0.0,
+          "VIN": 0.0,
+          "A": 0.0,
+          "B": 0.0,
+          "IN": 0.0,
+          "OUT": 0.0
+        },
+        "resistor_currents_a": {
+          "RS": 0.0,
+          "R1": 0.0,
+          "R2": 0.0,
+          "R3": 0.0,
+          "RL": 0.0
+        },
+        "current_direction": "from nodes[0] to nodes[1]",
+        "max_kcl_residual_a": 0.0
+      }
+    }
+  ],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "E15:image",
+      "image": "images/heldout/eval_15_loaded_twin_t_filter.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [],
+  "frequency_range_hz": [
+    10,
+    100000
+  ],
+  "terminal_labels": {
+    "A": "A",
+    "B": "B",
+    "IN": "IN",
+    "OUT": "OUT",
+    "VIN": "VIN"
+  },
+  "reference_results": {
+    "dc": {
+      "node_voltages_v": {
+        "0": 0.0,
+        "VIN": 0.0,
+        "A": 0.0,
+        "B": 0.0,
+        "IN": 0.0,
+        "OUT": 0.0
+      },
+      "resistor_currents_a": {
+        "RS": 0.0,
+        "R1": 0.0,
+        "R2": 0.0,
+        "R3": 0.0,
+        "RL": 0.0
+      },
+      "current_direction": "from nodes[0] to nodes[1]",
+      "max_kcl_residual_a": 0.0
+    },
+    "ac": {
+      "samples": [
+        {
+          "frequency_hz": 10,
+          "gain_v_per_v": 0.8262118662859282,
+          "gain_db": -1.6581714371162402,
+          "phase_deg": -1.380292294940187
+        },
+        {
+          "frequency_hz": 20,
+          "gain_v_per_v": 0.825509592928221,
+          "gain_db": -1.665557512067726,
+          "phase_deg": -2.7593645689326682
+        },
+        {
+          "frequency_hz": 100,
+          "gain_v_per_v": 0.8037762416416627,
+          "gain_db": -1.897296700287422,
+          "phase_deg": -13.607040078646113
+        },
+        {
+          "frequency_hz": 1000,
+          "gain_v_per_v": 0.20256839300466534,
+          "gain_db": -13.86856634382948,
+          "phase_deg": -77.3684524669735
+        },
+        {
+          "frequency_hz": 5000,
+          "gain_v_per_v": 0.45867637845019166,
+          "gain_db": -6.769872503786764,
+          "phase_deg": 48.92272200776647
+        },
+        {
+          "frequency_hz": 10000,
+          "gain_v_per_v": 0.6229532287102272,
+          "gain_db": -4.110891178391948,
+          "phase_deg": 28.163781764953605
+        },
+        {
+          "frequency_hz": 100000,
+          "gain_v_per_v": 0.7082232585962871,
+          "gain_db": -2.996596295580779,
+          "phase_deg": 2.998742979173823
+        }
+      ],
+      "ideal_notch_hz": 1591.5494309189535,
+      "ideal_notch_gain": 0,
+      "notch_db": null,
+      "notch_note": "Ideal transmission zero: dB tends to negative infinity. Do not score finite sampled depth as exact zero."
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

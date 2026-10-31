@@ -1,0 +1,4 @@
+{
+  "id": "D01",
+  "task": "With an ideal 12 V supply, explain why OUT is not 6 V at DC. Propose an R1-only change to obtain 6 V, retaining both loads and the capacitor."
+}

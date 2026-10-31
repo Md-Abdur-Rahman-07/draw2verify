@@ -1,0 +1,4 @@
+{
+  "id": "E15",
+  "task": "Plot OUT/VIN from 10 Hz to 100 kHz for an ideal small-signal source. Locate the notch. Change only R3 to 5.6 kohm and compare notch frequency and attenuation."
+}

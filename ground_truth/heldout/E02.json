@@ -1,0 +1,168 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "E02",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "f401bee8470b38abe7c145e14a5729006ec088b9696394aec003b262375b934e",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "A",
+      "OUT",
+      "S"
+    ],
+    "components": [
+      {
+        "id": "RS",
+        "type": "resistor",
+        "value": 220.0,
+        "unit": "ohm",
+        "nodes": [
+          "S",
+          "A"
+        ],
+        "evidence_ids": [
+          "E02:image"
+        ]
+      },
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "A",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "E02:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 2200.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E02:image"
+        ]
+      },
+      {
+        "id": "RL",
+        "type": "resistor",
+        "value": 4700.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E02:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "S": 5
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "dc",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "RS and R1 are series upstream of the loaded output.",
+    "Ignoring RS overestimates OUT."
+  ],
+  "required_clarifications": [],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [
+    {
+      "name": "RS replaced by ideal wire",
+      "changes": {
+        "remove": [
+          "RS"
+        ],
+        "merge_nodes": {
+          "A": "S"
+        }
+      },
+      "dc": {
+        "node_voltages_v": {
+          "0": 0.0,
+          "S": 5.0,
+          "OUT": 2.9988399071925755
+        },
+        "resistor_currents_a": {
+          "R1": 0.0020011600928074246,
+          "R2": 0.001363109048723898,
+          "RL": 0.0006380510440835267
+        },
+        "current_direction": "from nodes[0] to nodes[1]",
+        "max_kcl_residual_a": 0.0
+      }
+    }
+  ],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "E02:image",
+      "image": "images/heldout/eval_02_source_resistance.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [],
+  "terminal_labels": {
+    "A": "A",
+    "OUT": "OUT",
+    "S": "+5 V"
+  },
+  "reference_results": {
+    "dc": {
+      "node_voltages_v": {
+        "0": 0.0,
+        "S": 5.0,
+        "A": 4.595372641006505,
+        "OUT": 2.7561573728542497
+      },
+      "resistor_currents_a": {
+        "RS": 0.00183921526815225,
+        "R1": 0.0018392152681522553,
+        "R2": 0.0012527988058428407,
+        "RL": 0.0005864164623094148
+      },
+      "current_direction": "from nodes[0] to nodes[1]",
+      "max_kcl_residual_a": 3.469446951953614e-18
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

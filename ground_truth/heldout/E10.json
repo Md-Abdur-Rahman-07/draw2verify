@@ -1,0 +1,261 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "E10",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "cdf0831f32f0d2f8eabe96827277e1ad9c5f887742b73c557580c20b3b12997d",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "A",
+      "B",
+      "OUT",
+      "VIN"
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "VIN",
+          "A"
+        ],
+        "evidence_ids": [
+          "E10:image"
+        ]
+      },
+      {
+        "id": "C1",
+        "type": "capacitor",
+        "value": 2.2e-07,
+        "unit": "F",
+        "nodes": [
+          "A",
+          "0"
+        ],
+        "evidence_ids": [
+          "E10:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 2200.0,
+        "unit": "ohm",
+        "nodes": [
+          "A",
+          "B"
+        ],
+        "evidence_ids": [
+          "E10:image"
+        ]
+      },
+      {
+        "id": "C2",
+        "type": "capacitor",
+        "value": 1e-07,
+        "unit": "F",
+        "nodes": [
+          "B",
+          "0"
+        ],
+        "evidence_ids": [
+          "E10:image"
+        ]
+      },
+      {
+        "id": "R3",
+        "type": "resistor",
+        "value": 4700.0,
+        "unit": "ohm",
+        "nodes": [
+          "B",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "E10:image"
+        ]
+      },
+      {
+        "id": "C3",
+        "type": "capacitor",
+        "value": 4.7e-08,
+        "unit": "F",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E10:image"
+        ]
+      },
+      {
+        "id": "RL",
+        "type": "resistor",
+        "value": 22000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "E10:image"
+        ]
+      },
+      {
+        "id": "RB",
+        "type": "resistor",
+        "value": 100000.0,
+        "unit": "ohm",
+        "nodes": [
+          "VIN",
+          "0"
+        ],
+        "evidence_ids": [
+          "E10:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "VIN": 0
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "ac",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "Three loaded RC stages; do not multiply isolated-stage responses."
+  ],
+  "required_clarifications": [],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "E10:image",
+      "image": "images/heldout/eval_10_three_stage_rc_filter.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [],
+  "frequency_range_hz": [
+    1,
+    1000000
+  ],
+  "terminal_labels": {
+    "A": "A",
+    "B": "B",
+    "OUT": "OUT",
+    "VIN": "VIN"
+  },
+  "reference_results": {
+    "dc": {
+      "node_voltages_v": {
+        "0": 0.0,
+        "VIN": 0.0,
+        "A": 0.0,
+        "B": 0.0,
+        "OUT": 0.0
+      },
+      "resistor_currents_a": {
+        "R1": 0.0,
+        "R2": 0.0,
+        "R3": 0.0,
+        "RL": 0.0,
+        "RB": 0.0
+      },
+      "current_direction": "from nodes[0] to nodes[1]",
+      "max_kcl_residual_a": 0.0
+    },
+    "ac": {
+      "samples": [
+        {
+          "frequency_hz": 1,
+          "gain_v_per_v": 0.7357815975014463,
+          "gain_db": -2.6650215685734753,
+          "phase_deg": -0.2777724423193262
+        },
+        {
+          "frequency_hz": 10,
+          "gain_v_per_v": 0.7353507132511702,
+          "gain_db": -2.6701096400193207,
+          "phase_deg": -2.7770634545414628
+        },
+        {
+          "frequency_hz": 20,
+          "gain_v_per_v": 0.7340489514933571,
+          "gain_db": -2.685499546785701,
+          "phase_deg": -5.550130668803454
+        },
+        {
+          "frequency_hz": 100,
+          "gain_v_per_v": 0.695280590554728,
+          "gain_db": -3.156797884102299,
+          "phase_deg": -27.1468614428172
+        },
+        {
+          "frequency_hz": 1000,
+          "gain_v_per_v": 0.13060278116672347,
+          "gain_db": -17.680951494526596,
+          "phase_deg": -149.05796453867563
+        },
+        {
+          "frequency_hz": 5000,
+          "gain_v_per_v": 0.002796532445305583,
+          "gain_db": -51.0676027526368,
+          "phase_deg": 123.39095421830356
+        },
+        {
+          "frequency_hz": 10000,
+          "gain_v_per_v": 0.00036975477735582194,
+          "gain_db": -68.64172412128708,
+          "phase_deg": 107.01211906713432
+        },
+        {
+          "frequency_hz": 100000,
+          "gain_v_per_v": 3.7699297759375473e-07,
+          "gain_db": -128.47333479008503,
+          "phase_deg": 91.71230176065937
+        },
+        {
+          "frequency_hz": 1000000,
+          "gain_v_per_v": 3.7706694016339515e-10,
+          "gain_db": -188.4716308652266,
+          "phase_deg": 90.17124143928908
+        }
+      ],
+      "low_frequency_gain": 0.7357859531772576,
+      "cutoff_3db_relative_to_low_gain_hz": 277.12518186448995
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

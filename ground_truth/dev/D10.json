@@ -1,0 +1,127 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "D10",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "867c56bd0efa0a40d6e958950d9b4060774790a54819d540a5dc3590d21361a1",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "OUT",
+      "VIN"
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "VIN",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "D10:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 100000.0,
+        "unit": "ohm",
+        "nodes": [
+          "VIN",
+          "0"
+        ],
+        "evidence_ids": [
+          "D10:image"
+        ]
+      },
+      {
+        "id": "C1",
+        "type": "capacitor",
+        "value": null,
+        "unit": "F",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "D10:image"
+        ]
+      },
+      {
+        "id": "RL",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "D10:image"
+        ]
+      }
+    ],
+    "uncertainties": [
+      "C1 capacitance unreadable."
+    ]
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "VIN": 0
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "clarification",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "C1 value is obscured and cannot be recovered from the image.",
+    "Conditional cutoff is 1/(2*pi*(1000 parallel 10000)*C1)."
+  ],
+  "required_clarifications": [
+    "What is C1 capacitance, including its unit?"
+  ],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "D10:image",
+      "image": "images/dev/dev_10_unclear_value.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [],
+  "terminal_labels": {
+    "OUT": "OUT",
+    "VIN": "VIN"
+  },
+  "reference_results": {},
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

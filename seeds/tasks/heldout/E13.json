@@ -1,0 +1,4 @@
+{
+  "id": "E13",
+  "task": "Find both DC outputs with an ideal 12 V supply. Remove only RL2 and calculate the change in OUT_A. Explain coupling through the shared supply resistor."
+}

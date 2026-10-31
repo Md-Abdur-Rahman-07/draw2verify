@@ -1,0 +1,179 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "D07",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "90b899586cef31f1264956b3fc53a9c8b689d76a1d87422216eb34995e1abc30",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "OUT",
+      "S"
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 330.0,
+        "unit": "ohm",
+        "nodes": [
+          "S",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "D07:image"
+        ]
+      },
+      {
+        "id": "LED1",
+        "type": "diode",
+        "value": null,
+        "unit": "",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "D07:image"
+        ]
+      },
+      {
+        "id": "RL",
+        "type": "resistor",
+        "value": 2200.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "D07:image"
+        ]
+      },
+      {
+        "id": "C1",
+        "type": "capacitor",
+        "value": 1e-07,
+        "unit": "F",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "D07:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "S": 5
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "model_dependent",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "LED1 anode OUT, cathode ground.",
+    "Color alone does not specify an exact current-voltage curve.",
+    "Removing RL increases LED current for an ordinary monotone forward model."
+  ],
+  "required_clarifications": [
+    "Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed."
+  ],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy.",
+    "Do not infer an exact LED model or current rating from color or the generic LED symbol."
+  ],
+  "measurements": [],
+  "variants": [
+    {
+      "name": "Remove RL under same constant-2V example",
+      "changes": {
+        "remove": [
+          "RL"
+        ]
+      },
+      "conditional_dc": {
+        "node_voltages_v": {
+          "0": 0.0,
+          "S": 5.0,
+          "OUT": 2.0
+        },
+        "resistor_currents_a": {
+          "R1": 0.00909090909090909
+        },
+        "current_direction": "from nodes[0] to nodes[1]",
+        "max_kcl_residual_a": 0,
+        "led_currents_a": {
+          "LED1": 0.00909090909090909
+        }
+      }
+    }
+  ],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "D07:image",
+      "image": "images/dev/dev_07_led_load.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [],
+  "diode_terminal_order": "nodes[0]=anode; nodes[1]=cathode",
+  "component_annotations": {
+    "LED1": {
+      "kind": "LED",
+      "color": "red"
+    }
+  },
+  "terminal_labels": {
+    "OUT": "OUT",
+    "S": "+5 V"
+  },
+  "reference_results": {
+    "conditional_led_example": {
+      "model": "Ideal constant 2 V forward drop; no leakage/breakdown/dynamic effects. Educational assumption, NOT a real device model.",
+      "scoring": "Do not require these numbers when the submitted report explicitly uses a different LED model. Score consistency with its declared model.",
+      "dc": {
+        "node_voltages_v": {
+          "0": 0.0,
+          "S": 5.0,
+          "OUT": 2.0
+        },
+        "resistor_currents_a": {
+          "R1": 0.00909090909090909,
+          "RL": 0.0009090909090909091
+        },
+        "current_direction": "from nodes[0] to nodes[1]",
+        "max_kcl_residual_a": 0,
+        "led_currents_a": {
+          "LED1": 0.00818181818181818
+        }
+      }
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "id": "E18",
+  "task": "Give the actual DC voltages at OUT_A and OUT_B and check OUT_B against 2.5 V +/-0.05 V. Ask for any missing information before a numerical verdict."
+}

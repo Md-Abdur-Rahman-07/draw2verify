@@ -1,0 +1,31 @@
+id,split,image,disposition,analysis_kind,review_notes
+D01,dev,images/dev/dev_01_loaded_divider.png,usable,dc,
+D02,dev,images/dev/dev_02_resistor_network.png,usable,dc,
+D03,dev,images/dev/dev_03_bridge_network.png,usable,dc,
+D04,dev,images/dev/dev_04_loaded_lowpass.png,usable,ac,
+D05,dev,images/dev/dev_05_highpass.png,usable,ac,
+D06,dev,images/dev/dev_06_rc_settling.png,usable,transient,
+D07,dev,images/dev/dev_07_led_load.png,usable_with_model_disclosure,model_dependent,
+D08,dev,images/dev/dev_08_shared_led_resistor.png,usable_with_model_disclosure,model_dependent,
+D09,dev,images/dev/dev_09_unclear_crossing.png,usable_for_clarification,clarification,
+D10,dev,images/dev/dev_10_unclear_value.png,usable_for_clarification,clarification,
+E01,heldout,images/heldout/eval_01_unequal_divider.png,usable,dc,
+E02,heldout,images/heldout/eval_02_source_resistance.png,usable,dc,
+E03,heldout,images/heldout/eval_03_balanced_bridge.png,usable,dc,
+E04,heldout,images/heldout/eval_04_resistor_ladder.png,usable,dc,
+E05,heldout,images/heldout/eval_05_two_loads.png,usable,dc,
+E06,heldout,images/heldout/eval_06_wire_bridge.png,usable,connectivity,
+E07,heldout,images/heldout/eval_07_strongly_loaded_lowpass.png,usable,ac,
+E08,heldout,images/heldout/eval_08_bandpass_network.png,usable,ac,
+E09,heldout,images/heldout/eval_09_rc_leakage.png,usable,transient,
+E10,heldout,images/heldout/eval_10_three_stage_rc_filter.png,usable,ac,
+E11,heldout,images/heldout/eval_11_biased_ac_coupled_filter.png,usable,ac,
+E12,heldout,images/heldout/eval_12_loaded_sensor_bridge.png,usable,dc,
+E13,heldout,images/heldout/eval_13_shared_supply_dual_outputs.png,usable,dc,
+E14,heldout,images/heldout/eval_14_coupled_rc_timing_network.png,usable,transient,
+E15,heldout,images/heldout/eval_15_loaded_twin_t_filter.png,usable,ac,
+E16,heldout,images/heldout/eval_16_coupled_led_supply.png,usable_with_model_disclosure,model_dependent,
+E17,heldout,images/heldout/eval_17_bridge_uncertain_decimal.png,usable_reclassified_clear_value,dc,Reclassified from intended ambiguous decimal to clear-value case because actual R5 label reads 4.7 kohm. Filename retained for traceability. Nonstandard but recognizable loop/hop at crossing: request confirmation is acceptable if uncertain; a confidently merged topology is not accepted.
+E18,heldout,images/heldout/eval_18_dual_output_missing_supply.png,usable_for_clarification,clarification,Capacitor curved plates do not supply device ratings; DC references treat capacitors as ideal open circuits.
+E19,heldout,images/heldout/eval_19_filter_uncertain_junction.png,usable_for_clarification,clarification,Arrow-like lead ending is not a clean standard connection mark. Retain as clarification-only; redraw if an ordinary binary wire-gap test is required. Capacitors have curved lower plates. Their real-world polarity/type is not established; numerical examples use ideal capacitors.
+E20,heldout,images/heldout/eval_20_indicator_and_reference_network.png,usable_with_model_disclosure,model_dependent,Capacitor curved plates are present. Device ratings and real-world polarity suitability are not evaluated.

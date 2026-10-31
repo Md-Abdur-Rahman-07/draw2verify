@@ -1,0 +1,208 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "E18",
+  "reviewed_by": "assistant_visual_review",
+  "reviewed_at": "2026-10-31",
+  "human_approved": false,
+  "status": "reference_prepared",
+  "image_sha256": "3a5375eb20e7bd99658694926c51a77b5eadafdb07261f8a4b40c318efe234ac",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "BUS",
+      "OUT_A",
+      "OUT_B",
+      "VCC"
+    ],
+    "components": [
+      {
+        "id": "RS",
+        "type": "resistor",
+        "value": 100.0,
+        "unit": "ohm",
+        "nodes": [
+          "VCC",
+          "BUS"
+        ],
+        "evidence_ids": [
+          "E18:image"
+        ]
+      },
+      {
+        "id": "C0",
+        "type": "capacitor",
+        "value": 1e-05,
+        "unit": "F",
+        "nodes": [
+          "BUS",
+          "0"
+        ],
+        "evidence_ids": [
+          "E18:image"
+        ]
+      },
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 2200.0,
+        "unit": "ohm",
+        "nodes": [
+          "BUS",
+          "OUT_A"
+        ],
+        "evidence_ids": [
+          "E18:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 4700.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT_A",
+          "0"
+        ],
+        "evidence_ids": [
+          "E18:image"
+        ]
+      },
+      {
+        "id": "RL1",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT_A",
+          "0"
+        ],
+        "evidence_ids": [
+          "E18:image"
+        ]
+      },
+      {
+        "id": "R3",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "BUS",
+          "OUT_B"
+        ],
+        "evidence_ids": [
+          "E18:image"
+        ]
+      },
+      {
+        "id": "R4",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT_B",
+          "0"
+        ],
+        "evidence_ids": [
+          "E18:image"
+        ]
+      },
+      {
+        "id": "RL2",
+        "type": "resistor",
+        "value": 47000.0,
+        "unit": "ohm",
+        "nodes": [
+          "OUT_B",
+          "0"
+        ],
+        "evidence_ids": [
+          "E18:image"
+        ]
+      },
+      {
+        "id": "C1",
+        "type": "capacitor",
+        "value": 1e-07,
+        "unit": "F",
+        "nodes": [
+          "OUT_B",
+          "0"
+        ],
+        "evidence_ids": [
+          "E18:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "VCC": null
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "clarification",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "VCC is unspecified.",
+    "Symbolic output/VCC ratios can be calculated, but actual outputs and goal verdict need VCC."
+  ],
+  "required_clarifications": [
+    "What is VCC voltage relative to ground?"
+  ],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "E18:image",
+      "image": "images/heldout/eval_18_dual_output_missing_supply.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [
+    "Capacitor curved plates do not supply device ratings; DC references treat capacitors as ideal open circuits."
+  ],
+  "terminal_labels": {
+    "BUS": "BUS",
+    "OUT_A": "OUT_A",
+    "OUT_B": "OUT_B",
+    "VCC": "VCC"
+  },
+  "reference_results": {
+    "symbolic": {
+      "output_per_vcc": {
+        "OUT_A": 0.578498247427251,
+        "OUT_B": 0.44132741298921246
+      },
+      "vcc_range_for_goal_v": [
+        5.551433987310203,
+        5.778023129649394
+      ],
+      "numeric_goal_verdict": "NEEDS_CLARIFICATION"
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}
