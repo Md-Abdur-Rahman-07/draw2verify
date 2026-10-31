@@ -11,7 +11,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 3 | Model adapters and tools | done (2026-10-31) |
 | 4 | Agentic investigation loop | done (2026-10-31) |
 | 5 | Independent verification | done (2026-10-31) |
-| 6 | Feedback and tested alternatives | pending |
+| 6 | Feedback and tested alternatives | IN PROGRESS (step 1: feedback loop + test_alternative + selection) |
 | 7 | Complete user experience | pending |
 | 8 | Evaluation and submission | pending |
 
@@ -285,3 +285,25 @@ blind image reading with muse-wonder-1.0, claims judge). One development
 case; not an evaluation score. "Verified" means supported by evidence and
 simulation, not hardware-tested.
 Next: Milestone 6, feedback and tested alternatives.
+
+2026-10-31: milestone 6, step 1 (feedback loop + test_alternative +
+selection) implemented. No network calls; fake-model and stubbed-sim
+tests only.
+Files: agent_kit/tools/test_alternative.py (8th definition; value/model
+edits saved via the shared update_graph path, both versions simulated and
+compared), agent/loop.py (resume from verification_failed/inconclusive,
+verification_feedback from the record only), verification/service.py
+(previous_verification_id + changes on re-verification),
+agent_kit/tools/update_graph.py (shared save_graph_version; new agent/user
+versions mark report and verification stale), ui/app.py (correction-count
+gate with needs_human_review, design selection), ui/static/app.js +
+ui/templates/index.html (continue for failed/inconclusive, correction
+round line, selection options with goal status), agent/system_instruction.md
+(feedback rules), tests/test_feedback.py; stale assertions updated (8
+tools, selected default).
+Tests: 211 passed (194 pre-existing + 17 new),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+Limitations: test_alternative covers value/model edits only (topology via
+update_graph); comparison reduces each probe to one representative number
+(op value, dc/tran final, ac first magnitude); exports stay disabled.
+Next: Milestone 6, step 2 (TBD by owner) or Milestone 7 UI.

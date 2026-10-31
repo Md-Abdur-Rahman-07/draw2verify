@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-31 — milestone 6, step 1: feedback loop, test_alternative, selection
+New test_alternative tool (8th definition) saves value/model edits as a
+parent-linked alternative and simulates both versions with a per-probe
+comparison. Continue from failed/inconclusive verification resumes with
+record-only feedback, counts correction rounds (limit 3, then
+needs_human_review), and re-verification links previous_verification_id
+with a changes summary; new agent/user versions mark report and
+verification stale. Design selection stores original/alternative choice
+without touching statuses. 211/211 offline tests pass.
+
 ## 2026-10-31 — Milestone 5 complete
 Independent verification done: report v2, deterministic structure/
 simulation/checklist checks, blind second image reading and claims judge

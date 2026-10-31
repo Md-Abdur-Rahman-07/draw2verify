@@ -22,7 +22,9 @@ def create(task='', mode='live', scenario='proposal'):
     return save(dict(id=uuid.uuid4().hex, mode=mode, scenario=scenario,
         task=task, status='new' if task.strip() else 'needs_input', created_at=now(),
         events=[], checklist=[], findings=[], verification=None, versions=[],
-        selected='original', revision=0, correction_count=0, pending_question=None,
+        selected={'kind': 'original', 'alternative_id': None,
+                  'graph_version': None}, revision=0, correction_count=0,
+        pending_question=None,
         current_version=None, stale_versions=[], question_counter=0))
 
 def load(case_id):

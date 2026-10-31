@@ -4,8 +4,10 @@ from threading import RLock
 from flask import Flask, request, jsonify, render_template, send_file, abort
 from PIL import Image, UnidentifiedImageError
 from agent_kit.progress import create, save, load, list_cases, directory, answer_clarification
+from agent_kit import settings
 from agent_kit.errors import FeatureNotImplemented
 from agent_kit.tools.context import ToolContext, ToolError
+from agent.loop import verification_feedback
 from ui.demo import transition
 from ui.jobs import start_investigate, start_resume, start_verify, recover_interrupted, is_active, JobConflict
 app = Flask(__name__, template_folder='templates', static_folder='static')
@@ -60,6 +62,21 @@ def demo():
     return jsonify(c),201
 @app.get('/api/cases/<case_id>')
 def get_case(case_id): return jsonify(public_case(load(case_id)))
+
+def _report_record(case_id, report):
+    number = str(report.get('id') or '')
+    if not re.fullmatch(r'r\d+', number):
+        raise ValueError('Report reference is invalid')
+    path = ToolContext(case_id).resolve('reports', number + '.json')
+    if not path.is_file():
+        raise ValueError('Report file is missing')
+    try:
+        record = json.loads(path.read_text(encoding='utf-8'))
+    except ValueError:
+        raise ValueError('Report file is corrupt')
+    if not isinstance(record, dict):
+        raise ValueError('Report file is corrupt')
+    return record
 
 def _report_summary(case_id, report):
     try:
@@ -129,8 +146,24 @@ def act(case_id,action):
         c=load(case_id)
         if action=='select':
             choice=(request.get_json() or {}).get('selected')
-            if choice not in c['versions']: raise ValueError('Version not available')
-            c['selected']=choice; return jsonify(save(c))
+            if c['mode']=='demo':
+                if choice not in c['versions']: raise ValueError('Version not available')
+                c['selected']=choice; return jsonify(save(c))
+            report=c.get('report')
+            if not isinstance(report, dict):
+                raise ValueError('Select after a report exists')
+            if choice=='original':
+                c['selected']={'kind':'original','alternative_id':None,
+                               'graph_version':report.get('graph_version')}
+                return jsonify(save(c))
+            record=_report_record(case_id, report)
+            found=[alt for alt in record.get('alternatives') or []
+                   if isinstance(alt, dict) and alt.get('id')==choice]
+            if not found:
+                raise ValueError('Version not available')
+            c['selected']={'kind':'alternative','alternative_id':choice,
+                           'graph_version':found[0].get('graph_version')}
+            return jsonify(save(c))
         if action not in ('investigate','verify','continue'): abort(404)
         if not c['task']: raise ValueError('Describe what you want to learn or change first')
         if c['mode']=='demo': return jsonify(transition(c,action))
@@ -145,8 +178,22 @@ def act(case_id,action):
             if c['status']!='new': raise ValueError('Investigate starts new cases only')
             start_investigate(case_id)
             return jsonify(public_case(load(case_id))),202
-        if c['status']=='verification_failed':
-            raise ValueError('Feedback retries arrive in Milestone 6')
+        if c['status'] in ('verification_failed','verification_inconclusive'):
+            count=c.get('correction_count') or 0
+            limit=settings.limit('MAX_CORRECTION_RESUBMISSIONS', 3)
+            if count+1>limit:
+                c['status']='needs_human_review'
+                c['pause_reason']=None
+                save(c)
+                return jsonify(error='Correction limit reached (%d rounds). '
+                                     'This case needs human review; the draft '
+                                     'was not verified.' % limit,
+                               case=public_case(c)),400
+            feedback=verification_feedback(case_id)
+            c['correction_count']=count+1
+            save(c)
+            start_resume(case_id, feedback)
+            return jsonify(public_case(load(case_id))),202
         if c['status']=='needs_input' and c.get('pending_question') is not None:
             raise ValueError('Answer the pending question first')
         if c['status'] not in ('paused','needs_input'):

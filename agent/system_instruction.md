@@ -33,3 +33,10 @@ goal_status and sims. A goal_status of "met" or "not_met" needs a sim_id or a
 calculated finding with evidence; explanation-only tasks use "not_applicable".
 Cite evidence, simulation, checklist and alternative IDs only in the report's
 ID fields, never only inside prose text.
+
+## On verifier feedback
+When resumed with verifier feedback, address each listed issue specifically:
+inspect the cited component or label, ask the user when only they can decide,
+revise the graph, rerun affected simulations, or correct the claim. Then
+submit a new report; do not argue with the verifier in prose. Use
+test_alternative for component-value proposals.

@@ -103,6 +103,58 @@ def _normalize(check_id, result):
     return result
 
 
+def _report_id_sets(report):
+    original = report.get('original')
+    original = original if isinstance(original, dict) else {}
+    alternatives = [alt for alt in report.get('alternatives') or []
+                    if isinstance(alt, dict)]
+    findings = [item for item in report.get('findings') or []
+                if isinstance(item, dict)]
+    versions = set()
+    if isinstance(original.get('graph_version'), int):
+        versions.add(original.get('graph_version'))
+    for alt in alternatives:
+        if isinstance(alt.get('graph_version'), int):
+            versions.add(alt.get('graph_version'))
+    sims = set()
+    for sid in original.get('sim_ids') or []:
+        if isinstance(sid, str):
+            sims.add(sid)
+    for alt in alternatives:
+        for sid in alt.get('sim_ids') or []:
+            if isinstance(sid, str):
+                sims.add(sid)
+    for finding in findings:
+        for sid in finding.get('sim_ids') or []:
+            if isinstance(sid, str):
+                sims.add(sid)
+    evidence = set()
+    for finding in findings:
+        for eid in finding.get('evidence_ids') or []:
+            if isinstance(eid, str):
+                evidence.add(eid)
+    return versions, sims, evidence
+
+
+def _describe_changes(old_record, report):
+    changes = {'report_fields': [], 'added_versions': [],
+               'removed_versions': [], 'added_sims': [], 'removed_sims': [],
+               'added_evidence': [], 'removed_evidence': []}
+    for key in ('summary', 'analysis_status', 'original', 'alternatives',
+                'findings', 'assumptions', 'unresolved'):
+        if old_record.get(key) != report.get(key):
+            changes['report_fields'].append(key)
+    old_versions, old_sims, old_evidence = _report_id_sets(old_record)
+    versions, sims, evidence = _report_id_sets(report)
+    changes['added_versions'] = sorted(versions - old_versions)
+    changes['removed_versions'] = sorted(old_versions - versions)
+    changes['added_sims'] = sorted(sims - old_sims)
+    changes['removed_sims'] = sorted(old_sims - sims)
+    changes['added_evidence'] = sorted(evidence - old_evidence)
+    changes['removed_evidence'] = sorted(old_evidence - evidence)
+    return changes
+
+
 def _goal_summary(report):
     original = report.get('original')
     original = original if isinstance(original, dict) else {}
@@ -235,6 +287,22 @@ def verify_case(case_id: str) -> dict:
 
     summary = _goal_summary(report)
     original_version = summary['original']['graph_version']
+    previous_id = None
+    changes = None
+    old_ref = case.get('verification')
+    old_report_id = old_ref.get('report_id') if isinstance(old_ref, dict) \
+        else None
+    if (isinstance(old_ref, dict) and isinstance(old_report_id, str)
+            and old_report_id != report_id):
+        previous_id = old_ref.get('id')
+        try:
+            old_path = ctx.resolve('reports', old_report_id + '.json')
+            old_record = json.loads(old_path.read_text(encoding='utf-8')) \
+                if old_path.is_file() else None
+        except (ValueError, OSError):
+            old_record = None
+        if isinstance(old_record, dict):
+            changes = _describe_changes(old_record, report)
     verification_dir = ctx.resolve('verification')
     verification_dir.mkdir(parents=True, exist_ok=True)
     number = 1
@@ -242,6 +310,8 @@ def verify_case(case_id: str) -> dict:
         record = {
             'id': f'v{number}',
             'report_id': report_id,
+            'previous_verification_id': previous_id,
+            'changes': changes,
             'snapshot': before,
             'snapshot_changed': bool(changed),
             'snapshot_changes': changed,

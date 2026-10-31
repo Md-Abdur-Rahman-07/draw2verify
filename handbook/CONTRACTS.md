@@ -15,7 +15,10 @@ POST /api/cases/<id>/task {task}; POST /api/cases/<id>/investigate;
 POST /api/cases/<id>/verify; POST /api/cases/<id>/continue;
 POST /api/cases/<id>/answer {question_id, answer} (stores the answer, then
 resumes); GET /api/cases/<id>/graph (current graph JSON, 404 if none).
-POST /api/cases/<id>/select {selected: original|proposal}.
+POST /api/cases/<id>/select {selected} (live: "original" or an alternative
+id from the latest report, requires a report; demo keeps original|proposal).
+Live selection stores selected {kind, alternative_id, graph_version} and
+never changes statuses, goals or files.
 POST /api/transcribe (audio); GET /api/evaluation; POST /api/evaluation/run.
 Live investigate/continue/answer start a background job and return 202 at
 once (never run the loop inside a request); a second job for a running case
@@ -34,12 +37,15 @@ never touched by the worker or recovery.
 Never route an uploaded live case through demo functions.
 
 ## Stored data
-Case: id, mode, task, status, revision, selected, versions (int list),
+Case: id, mode, task, status, revision, selected {kind (original|
+alternative), alternative_id, graph_version}, versions (int list),
 current_version, stale_versions, checklist, pending_question
 {id, question, options, checklist_ids, created_at}, question_counter, findings,
 events, verification {id, report_id, overall, graph_version, stale,
 created_at, goal_summary, checks [{check_id, status, issues}]},
-correction_count, report {id, path, graph_version, analysis_status},
+correction_count (limit MAX_CORRECTION_RESUBMISSIONS=3, then status
+needs_human_review), report {id, path, graph_version, analysis_status,
+stale},
 last_answer {question_id, evidence_id, answer, created_at} (consumed on
 resume), turns [{turn, tool, call_id, ok, usage, request_id}],
 budget {segment, limit, used}, pause_reason, activity ({phase
@@ -115,12 +121,21 @@ the graph only, never ngspice output; diode/led circuits and unsettled
 transients report not_applicable. Diode/led with null model and unconnected
 non-ground nodes are simulation blockers. The ngspice path comes only from
 settings.ngspice_path() and is never logged.
-Tool registry: definitions() lists the 7 implemented tools only, in
+Tool registry: definitions() lists the 8 implemented tools only, in
 client.build_function_tools shape. dispatch validates arguments against
 agent_kit/tools/schemas.py; failures raise model-facing ToolError(code,
 message). Unknown tools raise ValueError; unimplemented tools raise
 FeatureNotImplemented. Every dispatch appends to events.jsonl (tool, call_id,
 argument/result summaries, timestamp, ok); past lines are never rewritten.
+test_alternative(base_version, changes [{component_id, value?, unit?,
+model?}], description, analysis): edits existing components only (unknown
+component or no-op rejected; base must exist and not be stale), saves via
+the shared update_graph path with created_by "alternative" and parent =
+base (never marks anything stale), simulates both versions with the same
+analysis (cached runs reused), and returns {alternative_version,
+base_sim_id, alternative_sim_id, comparison per probe {base, alternative,
+unit}, blockers, assumptions}; blocked graphs return sim_ids null with
+blockers instead of raising.
 Report v2 (no single outcome, no per-finding version): summary,
 analysis_status (complete|unsupported), original {graph_version, goal_status
 (met|not_met|not_applicable|undetermined), sim_ids}, alternatives [{id (A1..),
@@ -134,12 +149,19 @@ open checklist items; every item cited or excused; measured needs a sim.
 Stored reports/rN.json adds id, label, evidence_sha256 and created_at.
 Simulation result requires graph version,
 analysis/settings/model hashes, units, actual artifact references, assumptions and completion status.
-Verification: immutable verification/vN.json {id, report_id, snapshot
+Verification: immutable verification/vN.json {id, report_id,
+previous_verification_id, changes {report_fields, added/removed versions,
+sims, evidence vs the previously verified report}, snapshot
 (report/graph/sim/evidence sha256), snapshot_changed, checks, model_calls
 [{check_id, model, usage, request_id, duration_s, reused}], overall
 (passed|failed|inconclusive), goal_summary (copied original/alternatives
 goal states, separate from overall), created_at}; case status becomes
-verified | verification_failed | verification_inconclusive. Required checks
+verified | verification_failed | verification_inconclusive. Continue from
+verification_failed/inconclusive resumes with feedback built only from the
+latest verification record (check/issue ids, locations, messages,
+requested actions), bumps correction_count, and requires a new report;
+past reports/verifications stay immutable. A new agent/user graph version
+marks the old report and verification stale. Required checks
 structure, simulation, checklist, image, claims return {check_id, status
 (pass|fail|inconclusive|not_run), issues [{issue_id, check_id, severity
 (error|warning), location, message, evidence, requested_action}]}; overall

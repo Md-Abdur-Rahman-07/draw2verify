@@ -154,7 +154,7 @@ class LoopTests(LoopCase):
         self.assertEqual(first['role'], 'agent')
         self.assertEqual(first['reasoning_effort'], 'medium')
         self.assertEqual(first['extra_body'], {'parallel_tool_calls': False})
-        self.assertEqual(len(first['tool_definitions']), 7)
+        self.assertEqual(len(first['tool_definitions']), 8)
         self.assertEqual(first['instructions'],
                          (ROOT / 'agent' / 'system_instruction.md')
                          .read_text(encoding='utf-8'))
@@ -452,11 +452,12 @@ class LoopTests(LoopCase):
                                 and item.get('call_id') == 'call_1'][0]['output'])
         self.assertEqual(first_out['error'], 'unknown_tool')
 
-    def test_definitions_lists_seven_tools(self):
+    def test_definitions_lists_eight_tools(self):
         self.assertEqual([item['name'] for item in registry.definitions()],
                          ['inspect_image', 'record_evidence', 'update_graph',
                           'set_checklist', 'request_clarification',
-                          'run_simulation', 'submit_report'])
+                          'run_simulation', 'test_alternative',
+                          'submit_report'])
 
     def test_loop_never_imports_evaluation(self):
         self.fake.script = [make_response(

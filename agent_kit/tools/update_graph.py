@@ -14,6 +14,8 @@ def _mark_stale(case, new_version):
     for entry in case.get('simulations') or []:
         if isinstance(entry, dict) and entry.get('graph_version') != new_version:
             entry['stale'] = True
+    if isinstance(case.get('report'), dict):
+        case['report']['stale'] = True
     verification = case.get('verification')
     if (isinstance(verification, dict)
             and 'graph_version' in verification
@@ -22,6 +24,18 @@ def _mark_stale(case, new_version):
 
 
 def run(ctx, graph):
+    case = ctx.load_case()
+    versions = list(case.get('versions') or [])
+    latest = versions[-1] if versions else None
+    return save_graph_version(ctx, graph, parent_version=latest)
+
+
+def save_graph_version(ctx, graph, parent_version):
+    """Validate and store a graph as the next version.
+
+    Shared versioning path for update_graph (parent = latest) and
+    test_alternative (parent = base version).
+    """
     data = copy.deepcopy(graph)
     case = ctx.load_case()
     versions = list(case.get('versions') or [])
@@ -33,7 +47,7 @@ def run(ctx, graph):
             warnings.append('model-sent version ignored; '
                             f'assigned version {new_version}')
         data['version'] = new_version
-        data['parent_version'] = latest
+        data['parent_version'] = parent_version
     problems = graphlib.schema_problems(data)
     problems.extend(graphlib.find_problems(data, ctx.evidence_ids()))
     if problems:

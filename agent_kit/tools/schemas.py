@@ -14,7 +14,7 @@ from agent_kit.tools.context import ToolError
 
 IMPLEMENTED = ('inspect_image', 'record_evidence', 'update_graph',
                'set_checklist', 'request_clarification', 'run_simulation',
-               'submit_report')
+               'test_alternative', 'submit_report')
 
 EVIDENCE_SCHEMA = {
     'type': 'object',
@@ -250,6 +250,27 @@ SCHEMAS = {
                          'items': {'type': 'string', 'minLength': 1}},
              'checklist_ids': {'type': ['array', 'null'],
                                'items': {'type': 'string'}}}),
+    },
+    'test_alternative': {
+        'name': 'test_alternative',
+        'description': ('Copy a saved graph with component value/model edits, '
+                        'save it as an alternative version, and simulate '
+                        'both with the same analysis for comparison.'),
+        'parameters': _parameters(
+            ['base_version', 'changes', 'description', 'analysis'],
+            {'base_version': {'type': 'integer', 'minimum': 1},
+             'changes': {
+                 'type': 'array', 'minItems': 1,
+                 'items': {
+                     'type': 'object', 'additionalProperties': False,
+                     'required': ['component_id'],
+                     'properties': {
+                         'component_id': {'type': 'string', 'minLength': 1},
+                         'value': {'type': 'number'},
+                         'unit': {'type': 'string'},
+                         'model': {'type': ['string', 'null']}}}},
+             'description': {'type': 'string', 'minLength': 1},
+             'analysis': ANALYSIS_SCHEMA}),
     },
     'submit_report': {
         'name': 'submit_report',

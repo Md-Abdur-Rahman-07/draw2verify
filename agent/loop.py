@@ -280,14 +280,49 @@ def run_agent(case_id: str) -> dict:
     return _run_segments(case_id, settings.limit('MAX_AGENT_TURNS', 30))
 
 
+def verification_feedback(case_id: str) -> str:
+    """Build agent feedback from the latest verification record only."""
+    ctx = ToolContext(case_id)
+    case = ctx.load_case()
+    ref = case.get('verification')
+    vid = ref.get('id') if isinstance(ref, dict) else None
+    if not isinstance(vid, str) or not vid.startswith('v') \
+            or not vid[1:].isdigit():
+        raise ValueError('no verification record to continue from')
+    path = ctx.resolve('verification', f'{vid}.json')
+    if not path.is_file():
+        raise ValueError('verification record file is missing')
+    try:
+        record = json.loads(path.read_text(encoding='utf-8'))
+    except ValueError:
+        raise ValueError('verification record file is corrupt')
+    if not isinstance(record, dict):
+        raise ValueError('verification record file is corrupt')
+    lines = [f"Verification {vid} of report {record.get('report_id')} was "
+             f"{record.get('overall')}. Address each issue below, then "
+             'submit a new report:']
+    for check in record.get('checks') or []:
+        if not isinstance(check, dict) or check.get('status') == 'pass':
+            continue
+        for issue in check.get('issues') or []:
+            if not isinstance(issue, dict):
+                continue
+            lines.append(
+                f"[{issue.get('issue_id')}] {issue.get('check_id')} at "
+                f"{issue.get('location')}: {issue.get('message')} "
+                f"Requested action: {issue.get('requested_action')}")
+    return '\n'.join(lines)
+
+
 def resume_run(case_id: str, feedback: str = '') -> dict:
-    """Continue a paused run or an answered clarification. Returns the case."""
+    """Continue a paused, answered, or verification-feedback run."""
     ctx = ToolContext(case_id)
     case = ctx.load_case()
     status = case.get('status')
     if status == 'needs_input' and case.get('pending_question') is not None:
         raise ValueError('cannot resume: the pending question is unanswered')
-    if status not in ('paused', 'needs_input'):
+    if status not in ('paused', 'needs_input', 'verification_failed',
+                      'verification_inconclusive'):
         raise ValueError(f'cannot resume from status {status!r}')
     conversation = _load_conversation(ctx)
     if conversation is None:
