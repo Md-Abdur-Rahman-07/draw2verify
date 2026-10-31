@@ -1,0 +1,1 @@
+{"id":"resp_fixture_001","object":"response","status":"completed","output":[{"type":"reasoning","summary":[]},{"type":"function_call","call_id":"call_abc123","name":"get_answer","arguments":"{\"x\": 2}"}],"usage":{"input_tokens":42,"output_tokens":7,"total_tokens":49}}
