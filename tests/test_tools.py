@@ -228,12 +228,12 @@ class ToolTests(unittest.TestCase):
         self.assertEqual([item['name'] for item in definitions],
                          ['inspect_image', 'record_evidence', 'update_graph',
                           'set_checklist', 'request_clarification',
-                          'run_simulation'])
+                          'run_simulation', 'submit_report'])
         for item in definitions:
             self.assertTrue(item['description'])
             self.assertIsInstance(item['parameters'], dict)
         built = build_function_tools(definitions)
-        self.assertEqual(len(built), 6)
+        self.assertEqual(len(built), 7)
         self.assertTrue(all(tool['type'] == 'function' for tool in built))
 
     def test_dispatch_rejects_bad_arguments(self):

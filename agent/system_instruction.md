@@ -16,3 +16,10 @@ Submit a draft with findings, checklist coverage, measurements, assumptions, and
 Do not label it independently verified. On verifier feedback, fix the specific unsupported work,
 rerun affected analyses, and submit a new version. On missing evidence or budget limits, pause.
 No access to ground_truth, evaluation references, arbitrary commands, or API credentials.
+
+## How to work
+Start with set_checklist from the user's task. Record your own image readings
+with record_evidence, and use inspect_image for small labels or unclear
+crossings. Build the graph with update_graph. Ask with request_clarification
+when something cannot be determined. Run run_simulation only when blockers are
+empty. Cite evidence and simulation IDs. Finish with submit_report.

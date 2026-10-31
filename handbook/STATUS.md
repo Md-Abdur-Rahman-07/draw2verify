@@ -9,7 +9,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 1 | Repository and handbook | foundation prepared |
 | 2 | Seed dataset | prepared and locally validated (10 dev / 20 heldout) |
 | 3 | Model adapters and tools | done (2026-10-31) |
-| 4 | Agentic investigation loop | pending |
+| 4 | Agentic investigation loop | IN PROGRESS (step 1 done: loop + submit_report) |
 | 5 | Independent verification | pending |
 | 6 | Feedback and tested alternatives | pending |
 | 7 | Complete user experience | pending |
@@ -24,6 +24,9 @@ are detailed implementation guides for their topics, not the schedule.
   readings stored as image_reading evidence, repeat cache (no second API call).
 - run_simulation tool: deterministic netlists, ngspice runs (op/dc/tran/ac),
   independent MNA physics check, compact summaries, content-addressed reuse.
+- Agentic loop (run_agent/resume_run): one tool per turn, persisted
+  conversation, idempotent calls/, turn records, budget pauses; submit_report
+  tool saving draft-only reports.
 - Two UI pages: investigation and evaluation; responsive plain HTML/CSS/JS.
 - Local image upload validation, case creation/history, task clarification, event display.
 - Explicit demo draft → failed review → feedback → revised draft → demo pass.
@@ -50,8 +53,9 @@ unknown; TRANSCRIBE_MODEL stays blank.
 ## Not implemented
 - Continuation round-trip (function_call_output): parsed but not yet verified
   against the real API; scheduled for Milestone 4.
-- Voice transcription; agent-selected tool loop and resume.
-- Remaining tools (test_alternative, submit_report) and interactive
+- Voice transcription; UI background worker for live runs (loop is
+  synchronous; investigate/continue still run inline).
+- Remaining tool test_alternative (Milestone 6) and interactive
   simulation plots.
 - Independent verifier and retry policy; ground-truth scorer and suite runner.
 - Production schematic/BOM/simulation exports; deployment/authentication/multi-user isolation.
@@ -143,3 +147,19 @@ with independent MNA check and run_simulation tool. The two still-stubbed
 tools move with their consumers: test_alternative to Milestone 6,
 submit_report to Milestone 4.
 Next: Milestone 4, agentic investigation loop.
+
+2026-10-31: milestone 4, step 1 (loop + submit_report) implemented.
+No network calls; fake-model tests only.
+Files: agent/loop.py (run_agent/resume_run, persisted conversation.json,
+idempotent calls/, turns, budget, pauses), agent_kit/tools/submit_report.py +
+schema (7th definition), client.respond extra_body (parallel_tool_calls false),
+progress.last_answer bridge, system_instruction "How to work", live_probe
+--continuation mode (owner-run, two calls), tests/test_loop.py; stale
+assertions updated (6 to 7 tools, live investigate 501 to 400 without image).
+Tests: 126 passed (101 pre-existing + 25 new),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+Limitations: loop is synchronous (UI worker is step 2); stuck 'running'
+after a hard crash needs operator reset to paused; function_call_output
+round-trip still awaits the owner probe; test_alternative stays for
+Milestone 6.
+Next: Milestone 4, step 2 (UI background worker).

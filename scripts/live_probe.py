@@ -7,6 +7,8 @@ whether the candidate tool-call parser understood it.
 
 Run manually from the project root only:
     .\\.venv\\Scripts\\python.exe scripts/live_probe.py --confirm
+Add --continuation for a second call proving the function_call_output
+round-trip (still requires --confirm; two small API calls total).
 """
 import argparse
 import json
@@ -25,12 +27,17 @@ from agent_kit.errors import (  # noqa: E402
 )
 
 FIXTURE_PATH = os.path.join(ROOT, 'tests', 'fixtures', 'live_tool_call_response.json')
+CONTINUATION_FIXTURE_PATH = os.path.join(
+    ROOT, 'tests', 'fixtures', 'live_continuation_response.json')
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--confirm', action='store_true',
                         help='Required: acknowledge sending one live API request')
+    parser.add_argument('--continuation', action='store_true',
+                        help='Send a second call with the turn-1 output plus '
+                             'a function_call_output, expecting a text reply')
     args = parser.parse_args(argv)
     if os.getenv('CI'):
         print('Refusing to probe: CI is set. Run manually with --confirm instead.')
@@ -93,7 +100,34 @@ def main(argv=None):
               f'(no function_call items; item types seen: {seen}).')
         print('Text: ' + (response.text[:500] if response.text else '(empty)'))
     print(f'Sanitized raw response saved to {FIXTURE_PATH}')
-    return 0
+    if not args.continuation:
+        return 0
+    if not response.tool_calls:
+        print('Continuation: SKIPPED (turn 1 produced no tool call).')
+        return 1
+    call = response.tool_calls[0]
+    turn2 = list(response.output_items) + [
+        client.function_call_output_item(call.call_id, '{"answer": 4}')]
+    try:
+        response2 = client.respond(
+            role='agent',
+            instructions='Summarize the tool result in one short sentence.',
+            messages=turn2,
+            reasoning_effort='low',
+            max_output_tokens=256)
+    except (ConfigError, ModelServiceError, ModelResponseError) as exc:
+        print(f'Continuation failed: {type(exc).__name__}: {exc}')
+        return 1
+    with open(CONTINUATION_FIXTURE_PATH, 'w', encoding='utf-8') as handle:
+        json.dump(client.sanitize_json(response2.raw), handle, indent=2)
+        handle.write('\n')
+    print('Record: ' + json.dumps(response2.log_record(), indent=2))
+    print(f'Sanitized raw response saved to {CONTINUATION_FIXTURE_PATH}')
+    if response2.text and not response2.tool_calls:
+        print('Continuation: SUCCEEDED (text reply received).')
+        return 0
+    print('Continuation: UNEXPECTED (no plain text reply).')
+    return 1
 
 
 if __name__ == '__main__':

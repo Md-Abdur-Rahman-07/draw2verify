@@ -13,7 +13,8 @@ from agent_kit import graph as graphlib
 from agent_kit.tools.context import ToolError
 
 IMPLEMENTED = ('inspect_image', 'record_evidence', 'update_graph',
-               'set_checklist', 'request_clarification', 'run_simulation')
+               'set_checklist', 'request_clarification', 'run_simulation',
+               'submit_report')
 
 EVIDENCE_SCHEMA = {
     'type': 'object',
@@ -129,6 +130,49 @@ ANALYSIS_SCHEMA = {
 }
 
 
+REPORT_FINDING_SCHEMA = {
+    'type': 'object',
+    'additionalProperties': False,
+    'required': ['id', 'claim', 'kind', 'evidence_ids', 'sim_ids',
+                 'graph_version', 'checklist_ids'],
+    'properties': {
+        'id': {'type': 'string', 'minLength': 1},
+        'claim': {'type': 'string', 'minLength': 1},
+        'kind': {'enum': ['observed', 'measured', 'calculated', 'assumption']},
+        'evidence_ids': {'type': 'array', 'items': {'type': 'string'}},
+        'sim_ids': {'type': 'array', 'items': {'type': 'string'}},
+        'graph_version': {'type': 'integer', 'minimum': 1},
+        'checklist_ids': {'type': 'array', 'items': {'type': 'string'}},
+    },
+}
+
+REPORT_UNRESOLVED_SCHEMA = {
+    'type': 'object',
+    'additionalProperties': False,
+    'required': ['checklist_id', 'text'],
+    'properties': {
+        'checklist_id': {'type': ['string', 'null']},
+        'text': {'type': 'string', 'minLength': 1},
+    },
+}
+
+REPORT_SCHEMA = {
+    'type': 'object',
+    'additionalProperties': False,
+    'required': ['summary', 'graph_version', 'outcome', 'findings',
+                 'assumptions', 'unresolved'],
+    'properties': {
+        'summary': {'type': 'string', 'minLength': 1},
+        'graph_version': {'type': 'integer', 'minimum': 1},
+        'outcome': {'enum': ['goal_met', 'goal_not_met', 'explanation_only',
+                             'unsupported']},
+        'findings': {'type': 'array', 'minItems': 1,
+                     'items': REPORT_FINDING_SCHEMA},
+        'assumptions': {'type': 'array', 'items': {'type': 'string'}},
+        'unresolved': {'type': 'array', 'items': REPORT_UNRESOLVED_SCHEMA},
+    },
+}
+
 SCHEMAS = {
     'inspect_image': {
         'name': 'inspect_image',
@@ -176,6 +220,14 @@ SCHEMAS = {
                          'items': {'type': 'string', 'minLength': 1}},
              'checklist_ids': {'type': ['array', 'null'],
                                'items': {'type': 'string'}}}),
+    },
+    'submit_report': {
+        'name': 'submit_report',
+        'description': ('Submit a draft report with cited findings. Draft only; '
+                        'never independently verified.'),
+        'parameters': _parameters(
+            ['report'],
+            {'report': REPORT_SCHEMA}),
     },
     'run_simulation': {
         'name': 'run_simulation',

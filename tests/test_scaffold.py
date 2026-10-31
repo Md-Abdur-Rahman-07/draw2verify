@@ -23,7 +23,8 @@ class ScaffoldTests(unittest.TestCase):
     def test_live_never_uses_demo(self):
         c=progress.create('Explain the circuit')
         r=self.post('/api/cases/'+c['id']+'/investigate',json={})
-        self.assertEqual(r.status_code,501);self.assertEqual(progress.load(c['id'])['revision'],0)
+        self.assertEqual(r.status_code,400);self.assertEqual(progress.load(c['id'])['revision'],0)
+        self.assertEqual(progress.load(c['id'])['mode'],'live')
     def test_upload_and_clarification(self):
         b=io.BytesIO();Image.new('RGB',(20,20),'white').save(b,format='PNG');b.seek(0)
         r=self.post('/api/cases',data={'image':(b,'test.png'),'task':''})

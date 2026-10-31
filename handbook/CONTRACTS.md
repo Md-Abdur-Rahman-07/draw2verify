@@ -3,7 +3,9 @@
 runtime/runs/<uuid>/case.json, original.png, events.jsonl, evidence/E<n>.json,
 evidence/crops/<sha256>.png, graphs/vN.json,
 simulations/<sim_id>/netlist.cir + ngspice.log + output.raw + samples.json + result.json,
-reports/vN.json, verification/vN.json, exports/.
+reports/vN.json, verification/vN.json, exports/ plus agent-run state:
+conversation.json (model input items), calls/<call_id>.json (tool outputs),
+reports/r<N>.json (immutable draft reports).
 All paths are server-owned and resolved under this case via ToolContext.resolve;
 escapes are rejected, so tools can never reach ground_truth/ or evaluation/.
 
@@ -20,7 +22,18 @@ Never route an uploaded live case through demo functions.
 Case: id, mode, task, status, revision, selected, versions (int list),
 current_version, stale_versions, checklist, pending_question
 {id, question, options, checklist_ids, created_at}, question_counter, findings,
-events, verification, correction_count, created_at, updated_at.
+events, verification, correction_count, report {id, path, graph_version},
+last_answer {question_id, evidence_id, answer, created_at} (consumed on
+resume), turns [{turn, tool, call_id, ok, usage, request_id}],
+budget {segment, limit, used}, pause_reason, created_at, updated_at.
+Loop statuses: running while a run executes; draft_ready after an accepted
+submit_report; needs_input while a clarification question is pending; paused
+with pause_reason api_error/turn_budget/no_tool_call (resumable);
+execution_failed on unexpected errors (not resumable).
+A draft report is labelled "draft: not independently verified" and never sets
+a verified status. One tool executes per turn; extra calls in a reply are
+answered "not executed: one tool per turn". A saved calls/<call_id>.json is
+never executed twice.
 Old cases without the new fields are read defensively (.get defaults).
 Evidence E<n>.json: id, kind (image_reading|user_answer|calculation_note),
 source_image ("original"), region ([x0,y0,x1,y1] 0..1 or null), observation,
@@ -78,7 +91,7 @@ the graph only, never ngspice output; diode/led circuits and unsettled
 transients report not_applicable. Diode/led with null model and unconnected
 non-ground nodes are simulation blockers. The ngspice path comes only from
 settings.ngspice_path() and is never logged.
-Tool registry: definitions() lists the 6 implemented tools only, in
+Tool registry: definitions() lists the 7 implemented tools only, in
 client.build_function_tools shape. dispatch validates arguments against
 agent_kit/tools/schemas.py; failures raise model-facing ToolError(code,
 message). Unknown tools raise ValueError; unimplemented tools raise

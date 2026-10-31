@@ -105,8 +105,12 @@ def image_part(path):
 
 
 def build_responses_body(*, model, instructions, messages, tool_definitions=None,
-                         reasoning_effort='medium', max_output_tokens=None):
-    """Build the POST /responses JSON body (CONFIRMED shape)."""
+                         reasoning_effort='medium', max_output_tokens=None,
+                         extra_body=None):
+    """Build the POST /responses JSON body (CONFIRMED shape).
+
+    extra_body merges extra top-level fields (e.g. parallel_tool_calls).
+    """
     body = {
         'model': model,
         'input': messages,
@@ -119,6 +123,8 @@ def build_responses_body(*, model, instructions, messages, tool_definitions=None
         body['max_output_tokens'] = max_output_tokens
     if tool_definitions:
         body['tools'] = build_function_tools(tool_definitions)
+    if extra_body:
+        body.update(extra_body)
     return body
 
 
@@ -316,14 +322,17 @@ def parse_completed_response(data):
 
 
 def respond(*, role, instructions, messages, tool_definitions=None,
-            reasoning_effort='medium', max_output_tokens=None):
+            reasoning_effort='medium', max_output_tokens=None, extra_body=None):
     """Send one Responses request; return a ModelResponse.
 
     Raises ConfigError (local setup), ModelServiceError (transport/HTTP), or
     ModelResponseError (unusable body). Retries connection errors, timeouts,
     and 429/500/502/503/504 up to MAX_API_RETRIES; never retries 4xx.
+    extra_body merges extra top-level request fields when given.
     """
     started = time.monotonic()
+    if extra_body is not None and not isinstance(extra_body, dict):
+        raise ValueError('extra_body must be an object')
     if reasoning_effort not in REASONING_EFFORTS:
         raise ValueError('reasoning_effort must be low, medium, or high')
     if max_output_tokens is not None and (
@@ -343,7 +352,7 @@ def respond(*, role, instructions, messages, tool_definitions=None,
     body = build_responses_body(
         model=model_id, instructions=instructions, messages=messages,
         tool_definitions=tool_definitions, reasoning_effort=reasoning_effort,
-        max_output_tokens=max_output_tokens)
+        max_output_tokens=max_output_tokens, extra_body=extra_body)
     headers = _auth_headers(key)
     session = _get_session()
 

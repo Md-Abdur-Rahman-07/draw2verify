@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-31 — milestone 4, step 1: agent loop and submit_report
+Added synchronous run_agent/resume_run (one tool per turn, persisted
+conversation, idempotent calls/, turn records, budget and pause handling) and
+the submit_report tool with draft-only immutable reports (7th definition).
+client.respond gained extra_body (parallel_tool_calls false); live_probe
+gained an opt-in --continuation mode (owner-run). 126/126 offline tests pass
+with a scripted fake model. UI background worker is step 2.
+
 ## 2026-10-31 — Milestone 3 complete
 Model adapters and tools done: probed Responses adapter plus 6 live tools
 (evidence, graph, checklist, clarification, image inspection, simulation with

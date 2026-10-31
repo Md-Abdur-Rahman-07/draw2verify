@@ -177,11 +177,11 @@ class InspectImageTests(unittest.TestCase):
         self.assertEqual(second['reused'], False)
         self.assertEqual(second['evidence_id'], 'E2')
 
-    def test_definitions_lists_six_tools(self):
+    def test_definitions_lists_seven_tools(self):
         self.assertEqual([item['name'] for item in registry.definitions()],
                          ['inspect_image', 'record_evidence', 'update_graph',
                           'set_checklist', 'request_clarification',
-                          'run_simulation'])
+                          'run_simulation', 'submit_report'])
 
     def test_schema_rejects_bad_arguments(self):
         with self.assertRaises(ToolError):

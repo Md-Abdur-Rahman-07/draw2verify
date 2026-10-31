@@ -46,6 +46,8 @@ def answer_clarification(case_id, question_id, answer):
         observation=answer, confidence='high', uncertainty=None,
         extra={'question_id': question_id, 'question': pending.get('question')})
     case['pending_question'] = None
+    case['last_answer'] = {'question_id': question_id, 'evidence_id': evidence_id,
+                           'answer': answer, 'created_at': now()}
     save(case)
     ctx.log_event(tool='answer_clarification', call_id=None,
                   arguments={'question_id': question_id},

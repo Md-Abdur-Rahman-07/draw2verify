@@ -106,6 +106,15 @@ class ClientTests(unittest.TestCase):
         self.assertNotIn('max_output_tokens', body)
         self.assertNotIn('tools', body)
 
+    def test_extra_body_merged_into_request(self):
+        self.session.post.return_value = make_http(200, text_payload('ok'))
+        self.respond(extra_body={'parallel_tool_calls': False})
+        body = self.posted()[1]['json']
+        self.assertIs(body['parallel_tool_calls'], False)
+        self.assertEqual(body['model'], 'test-agent-model')
+        with self.assertRaises(ValueError):
+            self.respond(extra_body=['nope'])
+
     def test_text_parsing_skips_non_message_items(self):
         payload = text_payload('a')
         payload['output'].insert(0, {'type': 'reasoning', 'summary': []})
