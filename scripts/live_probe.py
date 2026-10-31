@@ -74,7 +74,8 @@ def main(argv=None):
             messages=messages,
             tool_definitions=[tool],
             reasoning_effort='low',
-            max_output_tokens=256)
+            max_output_tokens=1024,
+            extra_body={'parallel_tool_calls': False})
     except (ConfigError, ModelServiceError, ModelResponseError) as exc:
         print(f'Probe failed: {type(exc).__name__}: {exc}')
         record = getattr(exc, 'record', None)
@@ -106,15 +107,17 @@ def main(argv=None):
         print('Continuation: SKIPPED (turn 1 produced no tool call).')
         return 1
     call = response.tool_calls[0]
-    turn2 = list(response.output_items) + [
-        client.function_call_output_item(call.call_id, '{"answer": 4}')]
+    turn2 = (list(messages) + list(response.output_items) + [
+        client.function_call_output_item(call.call_id, '{"answer": 4}')])
     try:
         response2 = client.respond(
             role='agent',
             instructions='Summarize the tool result in one short sentence.',
             messages=turn2,
+            tool_definitions=[tool],
             reasoning_effort='low',
-            max_output_tokens=256)
+            max_output_tokens=1024,
+            extra_body={'parallel_tool_calls': False})
     except (ConfigError, ModelServiceError, ModelResponseError) as exc:
         print(f'Continuation failed: {type(exc).__name__}: {exc}')
         return 1
