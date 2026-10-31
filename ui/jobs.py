@@ -58,6 +58,12 @@ def set_executor(executor):
     return old
 
 
+def is_active(case_id):
+    """True while a job for this case is submitted but unfinished."""
+    with _STATE_LOCK:
+        return case_id in _IN_FLIGHT
+
+
 def _run_job(case_id, func, *args):
     """Execute one agent run; never raises, never touches demo cases."""
     try:

@@ -130,6 +130,38 @@ class InvestigateTests(JobsCase):
         with self.assertRaises(jobs.JobConflict):
             jobs.start_resume(case['id'])
 
+    def test_job_active_true_until_parked_job_finishes(self):
+        case, ctx = self.make_live_case()
+        self.dispatch_setup(ctx)
+        stored = progress.load(case['id'])
+        stored['status'] = 'paused'
+        progress.save(stored)
+
+        class ParkedExecutor:
+            def __init__(self):
+                self.jobs = []
+
+            def submit(self, func, *args, **kwargs):
+                self.jobs.append((func, args, kwargs))
+                return None
+
+        parked = ParkedExecutor()
+        jobs.set_executor(parked)
+        self.addCleanup(jobs._IN_FLIGHT.discard, case['id'])
+        response = self.post('/api/cases/%s/continue' % case['id'], json={})
+        self.assertEqual(response.status_code, 202)
+        self.assertTrue(response.json['job_active'])
+        self.assertEqual(len(parked.jobs), 1)
+        mid = self.client.get('/api/cases/%s' % case['id']).json
+        self.assertTrue(mid['job_active'])
+        self.fake.script = [make_response(
+            [('call_1', 'submit_report', {'report': report_v1()})])]
+        func, args, kwargs = parked.jobs[0]
+        func(*args, **kwargs)
+        done = self.client.get('/api/cases/%s' % case['id']).json
+        self.assertEqual(done['status'], 'draft_ready')
+        self.assertFalse(done['job_active'])
+
     def test_recover_interrupted_pauses_stuck_live_cases(self):
         live, _ctx = self.make_live_case()
         stored = progress.load(live['id'])

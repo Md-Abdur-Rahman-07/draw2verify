@@ -7,7 +7,7 @@ from agent_kit.progress import create, save, load, list_cases, directory, answer
 from agent_kit.errors import FeatureNotImplemented
 from agent_kit.tools.context import ToolContext, ToolError
 from ui.demo import transition
-from ui.jobs import start_investigate, start_resume, recover_interrupted, JobConflict
+from ui.jobs import start_investigate, start_resume, recover_interrupted, is_active, JobConflict
 app = Flask(__name__, template_folder='templates', static_folder='static')
 app.config['MAX_CONTENT_LENGTH'] = 12 * 1024 * 1024
 LOCK = RLock()
@@ -78,6 +78,7 @@ def _report_summary(case_id, report):
 def public_case(case):
     """Case JSON safe for the browser: no file paths, no conversation, no image data."""
     public = dict(case)
+    public['job_active'] = is_active(case['id'])
     report = public.get('report')
     if isinstance(report, dict):
         public['report'] = {k: v for k, v in report.items() if k != 'path'}
