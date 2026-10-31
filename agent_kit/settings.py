@@ -13,6 +13,7 @@ DEFAULT_BASE_URL = 'https://api.meta.ai/v1'
 CONNECT_TIMEOUT_VAR = 'API_CONNECT_TIMEOUT'
 READ_TIMEOUT_VAR = 'API_READ_TIMEOUT'
 MAX_RETRIES_VAR = 'MAX_API_RETRIES'
+NGSPICE_PATH_VAR = 'NGSPICE_PATH'
 
 
 def model(role):
@@ -73,6 +74,14 @@ def connect_timeout():
 
 def read_timeout():
     return timeout_seconds(READ_TIMEOUT_VAR, 180)
+
+
+def ngspice_path():
+    """Console ngspice binary path. Never log the returned value."""
+    value = os.getenv(NGSPICE_PATH_VAR, '').strip()
+    if not value:
+        raise ConfigError(f'Set {NGSPICE_PATH_VAR} in .env')
+    return value
 
 
 def max_retries():

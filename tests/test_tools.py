@@ -127,10 +127,11 @@ class ToolTests(unittest.TestCase):
                             'blocks_simulation': True, 'evidence_ids': []}])
         result = self.dispatch('update_graph', {'graph': graph})
         self.assertEqual(result['version'], 1)
-        self.assertEqual(len(result['simulation_blockers']), 4)
+        self.assertEqual(len(result['simulation_blockers']), 5)
         joined = '\n'.join(result['simulation_blockers'])
         for token in ('no ground node', 'unresolved (null)', 'has no value',
-                      "uncertainty 'U1' blocks simulation"):
+                      "uncertainty 'U1' blocks simulation",
+                      "node 'n0' is unconnected"):
             self.assertIn(token, joined)
 
     def test_older_results_marked_stale(self):
@@ -226,12 +227,13 @@ class ToolTests(unittest.TestCase):
         definitions = registry.definitions()
         self.assertEqual([item['name'] for item in definitions],
                          ['inspect_image', 'record_evidence', 'update_graph',
-                          'set_checklist', 'request_clarification'])
+                          'set_checklist', 'request_clarification',
+                          'run_simulation'])
         for item in definitions:
             self.assertTrue(item['description'])
             self.assertIsInstance(item['parameters'], dict)
         built = build_function_tools(definitions)
-        self.assertEqual(len(built), 5)
+        self.assertEqual(len(built), 6)
         self.assertTrue(all(tool['type'] == 'function' for tool in built))
 
     def test_dispatch_rejects_bad_arguments(self):

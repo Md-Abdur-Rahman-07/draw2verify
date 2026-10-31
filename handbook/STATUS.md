@@ -8,7 +8,7 @@ are detailed implementation guides for their topics, not the schedule.
 |---|-----------|-------|
 | 1 | Repository and handbook | foundation prepared |
 | 2 | Seed dataset | prepared and locally validated (10 dev / 20 heldout) |
-| 3 | Model adapters and tools | IN PROGRESS (steps 1–3 done: adapter probed; 5 tools live) |
+| 3 | Model adapters and tools | IN PROGRESS (steps 1–4 done: adapter probed; 6 tools live) |
 | 4 | Agentic investigation loop | pending |
 | 5 | Independent verification | pending |
 | 6 | Feedback and tested alternatives | pending |
@@ -22,6 +22,8 @@ are detailed implementation guides for their topics, not the schedule.
   append-only event log, graph schema v2, and clarification answers.
 - inspect_image tool: bounded Pillow crops of original.png, reader-model
   readings stored as image_reading evidence, repeat cache (no second API call).
+- run_simulation tool: deterministic netlists, ngspice runs (op/dc/tran/ac),
+  independent MNA physics check, compact summaries, content-addressed reuse.
 - Two UI pages: investigation and evaluation; responsive plain HTML/CSS/JS.
 - Local image upload validation, case creation/history, task clarification, event display.
 - Explicit demo draft → failed review → feedback → revised draft → demo pass.
@@ -49,8 +51,8 @@ unknown; TRANSCRIBE_MODEL stays blank.
 - Continuation round-trip (function_call_output): parsed but not yet verified
   against the real API; scheduled for Milestone 4.
 - Voice transcription; agent-selected tool loop and resume.
-- Remaining tools (run_simulation, test_alternative, submit_report);
-  ngspice integration and interactive simulation plots.
+- Remaining tools (test_alternative, submit_report) and interactive
+  simulation plots.
 - Independent verifier and retry policy; ground-truth scorer and suite runner.
 - Production schematic/BOM/simulation exports; deployment/authentication/multi-user isolation.
 
@@ -110,4 +112,25 @@ mocked), `.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
 Limitations: reader reply shape is prescribed by prompt but unverified against
 a live READER_MODEL call; crop cache matches exact question text only; 3 of 8
 tools still raise FeatureNotImplemented; no agent loop calls the tools yet.
+Next: remaining milestone 3 tools or Milestone 4 loop design.
+
+2026-10-31: milestone 3, step 4 (simulation + run_simulation) implemented.
+No API calls; real ngspice-47 runs in integration tests.
+Files: simulation/models.py (diode/LED allowlist), simulation/netlist.py
+(deterministic builder, sanitizer, analysis validation), simulation/ngspice.py
+(batch runner, ASCII raw parser), simulation/physics.py (MNA DC/AC solver,
+compare), agent_kit/tools/run_simulation.py + analysis schema (6th tool),
+settings.ngspice_path, review fixes (diode/led null-model blocker,
+alternative versions skip stale-marking), tests/test_simulation.py,
+tests/test_simulation_ngspice.py; two stale assertions updated (5 to 6 tools,
+blocker count 4 to 5 for the new unconnected-node rule).
+Tests: 101 offline+integration tests passed (64 pre-existing + 29 new offline
++ 8 new ngspice integration, 0 skipped),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+Real-ngspice findings folded in: child TMP/TEMP/TMPDIR redirected to the run
+dir, v(0) unwritable (ground injected as zeros), complex raw pairs are
+comma-separated, unconnected non-ground nodes block simulation.
+Limitations: test_alternative and submit_report still raise
+FeatureNotImplemented; physics covers linear DC/AC only (diodes/tran report
+not_applicable, tran final_vs_dc only when settled); no agent loop yet.
 Next: remaining milestone 3 tools or Milestone 4 loop design.

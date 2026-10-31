@@ -1,0 +1,46 @@
+"""Allowlisted SPICE device models for diode/led components.
+
+Graph model names must match a key exactly; anything else is rejected with
+ToolError('unsupported_model'). Each entry carries fixed server-side .model
+parameters plus a plain-language assumption: these are generic stand-ins,
+never manufacturer datasheet models.
+"""
+
+MODELS = {
+    '1N4148': {
+        'spice_name': 'D_1N4148',
+        'parameters': ('IS=2.52e-09 RS=0.568 N=1.752 TT=2e-08 CJO=4e-12 '
+                       'VJ=0.4 M=0.33 BV=100 IBV=0.0001'),
+        'assumption': ("Generic 1N4148-like small-signal silicon diode model; "
+                       "typical published parameters, not a manufacturer "
+                       "datasheet model for the drawn part."),
+    },
+    'LED_RED_GENERIC': {
+        'spice_name': 'D_LED_RED',
+        'parameters': 'IS=1e-18 N=2 RS=2 BV=5 IBV=1e-05',
+        'assumption': ("Generic red LED model (about 1.9 V at 20 mA); a "
+                       "stand-in, not a datasheet model for the drawn LED."),
+    },
+    'LED_GREEN_GENERIC': {
+        'spice_name': 'D_LED_GREEN',
+        'parameters': 'IS=1e-20 N=2 RS=2 BV=5 IBV=1e-05',
+        'assumption': ("Generic green LED model (about 2.2 V at 20 mA); a "
+                       "stand-in, not a datasheet model for the drawn LED."),
+    },
+}
+
+
+def model_line(name):
+    """Render the .model card for an allowlisted graph model name."""
+    entry = MODELS.get(name)
+    if entry is None:
+        raise KeyError(name)
+    return f".model {entry['spice_name']} D({entry['parameters']})"
+
+
+def assumption_text(name):
+    """Plain-language assumption recorded with each simulation result."""
+    entry = MODELS.get(name)
+    if entry is None:
+        raise KeyError(name)
+    return entry['assumption']

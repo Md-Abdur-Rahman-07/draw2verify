@@ -13,7 +13,7 @@ from agent_kit import graph as graphlib
 from agent_kit.tools.context import ToolError
 
 IMPLEMENTED = ('inspect_image', 'record_evidence', 'update_graph',
-               'set_checklist', 'request_clarification')
+               'set_checklist', 'request_clarification', 'run_simulation')
 
 EVIDENCE_SCHEMA = {
     'type': 'object',
@@ -67,6 +67,68 @@ def _parameters(required, properties):
             'required': required, 'properties': properties}
 
 
+PROBES_SCHEMA = {
+    'description': ('Node ids and I(<voltage source id>) currents; '
+                    'default is all nodes plus all source currents.'),
+    'type': 'array',
+    'minItems': 1,
+    'items': {'type': 'string', 'minLength': 1},
+}
+
+STIMULUS_SCHEMA = {
+    'type': 'object',
+    'additionalProperties': False,
+    'required': ['kind'],
+    'properties': {
+        'kind': {'enum': ['dc', 'step', 'pulse', 'sine']},
+        'v0': {'type': 'number'},
+        'v1': {'type': 'number'},
+        'delay': {'type': 'number'},
+        'rise': {'type': 'number'},
+        'fall': {'type': 'number'},
+        'width': {'type': 'number'},
+        'period': {'type': 'number'},
+        'offset': {'type': 'number'},
+        'amplitude': {'type': 'number'},
+        'freq_hz': {'type': 'number'},
+    },
+}
+
+ANALYSIS_SCHEMA = {
+    'type': 'object',
+    'oneOf': [
+        {'type': 'object', 'additionalProperties': False,
+         'required': ['type'],
+         'properties': {'type': {'const': 'op'}, 'probes': PROBES_SCHEMA}},
+        {'type': 'object', 'additionalProperties': False,
+         'required': ['type', 'source', 'start', 'stop', 'step'],
+         'properties': {'type': {'const': 'dc'},
+                        'source': {'type': 'string', 'minLength': 1},
+                        'start': {'type': 'number'},
+                        'stop': {'type': 'number'},
+                        'step': {'type': 'number'},
+                        'probes': PROBES_SCHEMA}},
+        {'type': 'object', 'additionalProperties': False,
+         'required': ['type', 'step', 'stop'],
+         'properties': {'type': {'const': 'tran'},
+                        'step': {'type': 'number'},
+                        'stop': {'type': 'number'},
+                        'stimulus': {'type': 'object',
+                                     'additionalProperties': STIMULUS_SCHEMA},
+                        'probes': PROBES_SCHEMA}},
+        {'type': 'object', 'additionalProperties': False,
+         'required': ['type', 'source', 'start_hz', 'stop_hz',
+                      'points_per_decade'],
+         'properties': {'type': {'const': 'ac'},
+                        'source': {'type': 'string', 'minLength': 1},
+                        'start_hz': {'type': 'number'},
+                        'stop_hz': {'type': 'number'},
+                        'points_per_decade': {'type': 'integer', 'minimum': 1},
+                        'probes': PROBES_SCHEMA}},
+    ],
+}
+
+
 SCHEMAS = {
     'inspect_image': {
         'name': 'inspect_image',
@@ -114,6 +176,16 @@ SCHEMAS = {
                          'items': {'type': 'string', 'minLength': 1}},
              'checklist_ids': {'type': ['array', 'null'],
                                'items': {'type': 'string'}}}),
+    },
+    'run_simulation': {
+        'name': 'run_simulation',
+        'description': ('Simulate a saved graph version with ngspice '
+                        '(op/dc/tran/ac) and return compact measurements '
+                        'with an independent check.'),
+        'parameters': _parameters(
+            ['graph_version', 'analysis'],
+            {'graph_version': {'type': 'integer', 'minimum': 1},
+             'analysis': ANALYSIS_SCHEMA}),
     },
 }
 

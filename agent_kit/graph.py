@@ -208,6 +208,20 @@ def simulation_blockers(graph):
     if graph.get('ground_node') is None:
         blockers.append('no ground node selected')
     components = graph.get('components')
+    if isinstance(components, list):
+        connected = set()
+        for entry in components:
+            if not isinstance(entry, dict):
+                continue
+            for terminal in entry.get('nodes') or []:
+                if isinstance(terminal, str):
+                    connected.add(terminal)
+        ground = graph.get('ground_node')
+        for node in graph.get('nodes') or []:
+            if not isinstance(node, dict) or not isinstance(node.get('id'), str):
+                continue
+            if node['id'] != ground and node['id'] not in connected:
+                blockers.append(f"node '{node['id']}' is unconnected")
     for entry in components if isinstance(components, list) else []:
         if not isinstance(entry, dict):
             continue
@@ -220,6 +234,8 @@ def simulation_blockers(graph):
                                     'is unresolved (null)')
         if entry.get('type') in VALUE_TYPES and entry.get('value') is None:
             blockers.append(f"component '{cid}' ({entry.get('type')}) has no value")
+        if entry.get('type') in MODEL_TYPES and entry.get('model') is None:
+            blockers.append(f"component '{cid}' ({entry.get('type')}) has no model")
     uncertainties = graph.get('uncertainties')
     for entry in uncertainties if isinstance(uncertainties, list) else []:
         if isinstance(entry, dict) and entry.get('blocks_simulation') is True:

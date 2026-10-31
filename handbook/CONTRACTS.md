@@ -2,7 +2,7 @@
 ## Runtime layout (ignored by Git)
 runtime/runs/<uuid>/case.json, original.png, events.jsonl, evidence/E<n>.json,
 evidence/crops/<sha256>.png, graphs/vN.json,
-simulations/<id>/netlist.cir + result.json + samples.json + logs,
+simulations/<sim_id>/netlist.cir + ngspice.log + output.raw + samples.json + result.json,
 reports/vN.json, verification/vN.json, exports/.
 All paths are server-owned and resolved under this case via ToolContext.resolve;
 escapes are rejected, so tools can never reach ground_truth/ or evaluation/.
@@ -53,8 +53,32 @@ prefixes, normalized to base-unit numerics in code. Assumed components must be
 covered by an assumption. Examples are not evaluation answer keys.
 New graph versions mark older-version simulation/verification records stale
 (stale flag on entries carrying graph_version, plus stale_versions list);
-files are never deleted.
-Tool registry: definitions() lists the 5 implemented tools only, in
+files are never deleted. Exception: a version with created_by "alternative"
+lives beside the original and marks nothing stale (later agent/user versions
+still stale everything older).
+Simulation: analysis is one of op, dc (source/start/stop/step),
+tran (step/stop, stimulus dc/step/pulse/sine per source), ac
+(source/start_hz/stop_hz/points_per_decade); optional probes are node ids and
+I(<voltage source id>), defaulting to all nodes plus all source currents; at
+most 200000 points per run. Netlists are deterministic, values are plain
+base-SI floats (never SPICE suffixes), ground maps to 0, ids are sanitized to
+[A-Za-z0-9_] with collisions rejected, and the .control block (analysis, ascii
+raw write, quit) is generated only in code. Diode/led models must come from
+the simulation/models.py allowlist (1N4148, LED_RED_GENERIC,
+LED_GREEN_GENERIC — generic stand-ins, not datasheets) or the run is refused.
+result.json holds sim_id (sha256 of graph bytes + canonical analysis +
+ngspice version), graph_version/sha, analysis, status
+(completed/failed/timeout/not_configured), compact measurements (op values,
+dc/tran min/max/final, ac magnitudes plus first -3 dB crossing, never full
+arrays), independent_check (MNA cross-check or not_applicable/skipped with
+reason), assumptions, artifact names, and a short log excerpt on failure.
+simulations/<sim_id>/result.json with status completed is reused without
+rerunning (returned with reused: true). The independent physics solver reads
+the graph only, never ngspice output; diode/led circuits and unsettled
+transients report not_applicable. Diode/led with null model and unconnected
+non-ground nodes are simulation blockers. The ngspice path comes only from
+settings.ngspice_path() and is never logged.
+Tool registry: definitions() lists the 6 implemented tools only, in
 client.build_function_tools shape. dispatch validates arguments against
 agent_kit/tools/schemas.py; failures raise model-facing ToolError(code,
 message). Unknown tools raise ValueError; unimplemented tools raise

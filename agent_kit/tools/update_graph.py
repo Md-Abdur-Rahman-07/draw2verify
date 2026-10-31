@@ -51,7 +51,11 @@ def run(ctx, graph):
     versions.append(new_version)
     case['versions'] = versions
     case['current_version'] = new_version
-    _mark_stale(case, new_version)
+    if data.get('created_by') != 'alternative':
+        _mark_stale(case, new_version)
+    else:
+        warnings.append('alternative version saved beside the original; '
+                        'nothing marked stale')
     ctx.save_case(case)
     return {'version': new_version,
             'simulation_blockers': graphlib.simulation_blockers(data),

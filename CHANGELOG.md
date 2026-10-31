@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-31 — milestone 3, step 4: simulation and run_simulation tool
+Added diode/LED model allowlist, deterministic netlist builder (plain-float SI
+values, sanitizer, generated .control only), ngspice batch runner with ASCII
+raw parser, independent pure-Python MNA physics check (DC/AC, compare with
+tolerances), and the run_simulation tool (op/dc/tran/ac, compact summaries,
+content-addressed reuse) as the 6th registry definition. Review fixes: null
+diode/led model blocks simulation; alternative graph versions skip
+stale-marking. 101/101 tests pass (8 ngspice-47 integration tests ran, 0
+skipped). test_alternative and submit_report still raise FeatureNotImplemented.
+
 ## 2026-10-31 — milestone 3, step 3: inspect_image tool
 Added inspect_image (bounded Pillow crops of original.png with 768 px upscale
 and 2048 px cap, READER_INSTRUCTIONS reader call, strict JSON reply parsing,
