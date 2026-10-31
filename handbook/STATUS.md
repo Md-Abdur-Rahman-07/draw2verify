@@ -307,3 +307,11 @@ Limitations: test_alternative covers value/model edits only (topology via
 update_graph); comparison reduces each probe to one representative number
 (op value, dc/tran final, ac first magnitude); exports stay disabled.
 Next: Milestone 6, step 2 (TBD by owner) or Milestone 7 UI.
+
+2026-10-31: Second live run: D04 (dev) AC low-pass, LF gain 0.909, f-3dB
+about 1751 Hz analytic vs 1750 Hz ngspice, verification passed, 9 turns;
+one development case, not an evaluation score. Two fixes from this run:
+busy UI feedback (buttons disable while a job runs, working line from
+activity, errors near the buttons, "Verifying…" badge) and goal_status
+guidance for explanation-only tasks (agent instruction + claims judge
+rule: "met" with no stated target is a disagreement).

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-31 — D04 fixes: busy UI feedback, explanation-task goal rule
+While a job runs, all action buttons disable and a working line shows the
+model, phase and turn from case activity; API errors show near the
+buttons; the status badge shows "Verifying…" during verification. Agent
+instruction and claims judge now require "not_applicable" for tasks with
+no stated target ("met" without one is a goal disagreement). Second live
+run D04 (dev): AC low-pass verified in 9 turns; not an evaluation score.
+215/215 offline tests pass.
+
 ## 2026-10-31 — milestone 6, step 1: feedback loop, test_alternative, selection
 New test_alternative tool (8th definition) saves value/model edits as a
 parent-linked alternative and simulates both versions with a per-probe

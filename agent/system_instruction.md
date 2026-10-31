@@ -31,6 +31,9 @@ submit_report put the drawn circuit under "original" with its own goal_status
 and each proposal under "alternatives" with its description, graph version,
 goal_status and sims. A goal_status of "met" or "not_met" needs a sim_id or a
 calculated finding with evidence; explanation-only tasks use "not_applicable".
+When the user's task has no target or requirement to meet (e.g. "explain",
+"plot", "find"), the original's goal_status must be "not_applicable";
+use "met"/"not_met" only for tasks with a stated target.
 Cite evidence, simulation, checklist and alternative IDs only in the report's
 ID fields, never only inside prose text.
 

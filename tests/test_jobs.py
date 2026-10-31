@@ -311,6 +311,34 @@ class CaseViewTests(JobsCase):
                      '(original)', '(alternative '):
             self.assertIn(text, script)
 
+    def test_busy_ui_strings_served(self):
+        with self.client.get('/') as response:
+            page = response.text
+        self.assertIn('id="working-line"', page)
+        self.assertIn('id="action-error"', page)
+        with self.client.get('/static/app.js') as response:
+            script = response.text
+        for text in ('workingText', 'Working: ', 'Muse Spark', 'Muse Wonder',
+                     'Verifying…', 'action-error',
+                     "$('investigate').disabled=busy||",
+                     "$('verify').disabled=busy||",
+                     "$('continue').disabled=busy||",
+                     "$('answer-send').disabled=busy||"):
+            self.assertIn(text, script)
+
+    def test_case_json_carries_job_activity(self):
+        case, _ctx = self.make_live_case()
+        stored = progress.load(case['id'])
+        stored['status'] = 'running'
+        stored['activity'] = {'phase': 'investigating', 'turn': 4,
+                              'model': 'muse-spark-1.3'}
+        progress.save(stored)
+        body = self.client.get('/api/cases/%s' % case['id']).json
+        self.assertEqual(body['activity'],
+                         {'phase': 'investigating', 'turn': 4,
+                          'model': 'muse-spark-1.3'})
+        self.assertIn('job_active', body)
+
     def test_case_json_has_no_conversation_paths_or_image_data(self):
         case, ctx = self.make_live_case()
         self.fake.script = full_script()

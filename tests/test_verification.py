@@ -879,6 +879,29 @@ class ClaimsJudgeTests(ModelCase):
         self.assertIn('original', [issue['location']
                                    for issue in result['issues']])
 
+    def test_judge_instructions_cover_untargeted_met(self):
+        self.assertIn('If the task states no target',
+                      verify_claims.CLAIMS_JUDGE_INSTRUCTIONS)
+        self.assertIn('treat a "met" goal status as a goal_status '
+                      'disagreement',
+                      verify_claims.CLAIMS_JUDGE_INSTRUCTIONS)
+
+    def test_met_on_explanation_task_disagree_fails(self):
+        record, _case = self.draft_record()
+        stored = progress.load(self.case['id'])
+        stored['task'] = 'Explain the divider circuit'
+        progress.save(stored)
+        case = progress.load(self.case['id'])
+        judgment = judge_all_supported()
+        judgment['goal_status']['original'] = 'disagree'
+        self.fake.script = [self.judge_response(judgment)]
+        result = verify_claims.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'fail')
+        self.assertIn('original', [issue['location']
+                                   for issue in result['issues']])
+        sent = self.fake.calls[0]['messages'][0]['content'][0]['text']
+        self.assertIn('Explain the divider circuit', sent)
+
     def test_overclaim_fails(self):
         record, case = self.draft_record()
         judgment = judge_all_supported()
