@@ -14,38 +14,38 @@
       "name": "get_answer",
       "description": "Return the trivial answer for x.",
       "parameters": {
-        "additionalProperties": false,
         "properties": {
           "x": {
             "type": "integer"
           }
         },
-        "type": "object",
         "required": [
           "x"
-        ]
+        ],
+        "type": "object",
+        "additionalProperties": false
       }
     }
   ],
   "tool_choice": "auto",
   "truncation": "disabled",
-  "id": "resp_6ae5bff64500684f8d3b4821",
+  "id": "resp_6ae5e503079fffe29c41437b",
   "object": "response",
   "status": "completed",
-  "created_at": 1793441782.0,
-  "completed_at": 1793441782.0,
+  "created_at": 1793451267.0,
+  "completed_at": 1793451267.0,
   "error": null,
   "incomplete_details": null,
   "output": [
     {
       "type": "reasoning",
-      "id": "rs_6ae5bff64500684f8d3b4821:rs_9b13032f-6710-43dd-bdb3-86e1b34d989f",
+      "id": "rs_6ae5e503079fffe29c41437b:rs_a4ae22fa-9741-4ec2-a549-79061c4dbd4d",
       "summary": [],
       "status": "completed"
     },
     {
       "type": "message",
-      "id": "rs_b6e4d195-80f2-4724-af81-397c418c7c7f",
+      "id": "rs_a7d83ecc-bddb-4bd4-aa6e-ae01260602a4",
       "role": "assistant",
       "content": [
         {
@@ -60,8 +60,8 @@
     },
     {
       "type": "function_call",
-      "id": "fc_95a25133-029f-4c29-90f6-da6eaf81e417",
-      "call_id": "call_95a25133-029f-4c29-90f6-da6eaf81e417",
+      "id": "fc_2ad9ae7a-ab7a-468a-ae30-c960eb60a9e3",
+      "call_id": "call_2ad9ae7a-ab7a-468a-ae30-c960eb60a9e3",
       "name": "get_answer",
       "arguments": "{\"x\":2}",
       "status": "completed"
@@ -73,13 +73,13 @@
     "input_tokens_details": {
       "cached_tokens": 0
     },
-    "output_tokens": 191,
+    "output_tokens": 224,
     "output_tokens_details": {
-      "reasoning_tokens": 124
+      "reasoning_tokens": 157
     },
-    "total_tokens": 741
+    "total_tokens": 774
   },
-  "parallel_tool_calls": true,
+  "parallel_tool_calls": false,
   "store": true,
-  "max_output_tokens": 256
+  "max_output_tokens": 1024
 }
