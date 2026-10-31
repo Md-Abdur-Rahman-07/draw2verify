@@ -289,6 +289,24 @@ def run(ctx, report, case):
         graph, _ = load_json(graph_path)
         loaded[sid] = (record, samples, graph)
 
+    report_sids = set()
+    for sid in original.get('sim_ids') or []:
+        if isinstance(sid, str):
+            report_sids.add(sid)
+    for alt in alternatives:
+        for sid in alt.get('sim_ids') or []:
+            if isinstance(sid, str):
+                report_sids.add(sid)
+    for finding in findings:
+        for sid in finding.get('sim_ids') or []:
+            if isinstance(sid, str):
+                report_sids.add(sid)
+    report_candidates = []
+    for sid in report_sids:
+        if sid in loaded:
+            report_candidates.extend(_sim_candidates(*loaded[sid]))
+    task_numbers = _claim_numbers(case.get('task'))
+
     for finding in findings:
         if finding.get('kind') != 'measured':
             continue
@@ -296,19 +314,20 @@ def run(ctx, report, case):
         numbers = _claim_numbers(finding.get('claim'))
         if not numbers:
             continue
-        candidates = []
-        for sid in finding.get('sim_ids') or []:
-            if sid in loaded:
-                candidates.extend(_sim_candidates(*loaded[sid]))
-        if not candidates:
+        if not report_candidates and not task_numbers:
             continue
         for value, unit, raw in numbers:
             base = value * _UNIT_FACTOR[unit]
-            if not any(_close(candidate, base, 0.02, 1e-6)
-                       for candidate in candidates):
+            sim_match = any(_close(candidate, base, 0.02, 1e-6)
+                            for candidate in report_candidates)
+            task_match = any(
+                other == unit and _close(
+                    other_value * _UNIT_FACTOR[other], base, 0.02, 1e-6)
+                for other_value, other, _ in task_numbers)
+            if not (sim_match or task_match):
                 issues.add('error', label, f'unmatched_number: finding '
-                           f'{label} states {raw} but no cited sim probe or '
-                           'drawn source value matches', (),
+                           f'{label} states {raw} but no cited sim probe, '
+                           'drawn source value or task target matches', (),
                            'Correct the claim or cite the matching sim.')
     return {'check_id': CHECK_ID,
             'status': 'fail' if issues.has_errors() else 'pass',

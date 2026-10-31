@@ -231,6 +231,20 @@ def run(ctx, report, case):
             issues.add('error', sid, f'cited sim {sid} has no result.json',
                        (), 'Re-run the simulation and submit a new report.')
 
+    circuit_names = set()
+    for graph in graphs.values():
+        for node in graph.get('nodes') or []:
+            if not isinstance(node, dict):
+                continue
+            if isinstance(node.get('id'), str):
+                circuit_names.add(node.get('id'))
+            for label in node.get('labels') or []:
+                if isinstance(label, str):
+                    circuit_names.add(label)
+        for entry in graph.get('components') or []:
+            if isinstance(entry, dict) and isinstance(entry.get('id'), str):
+                circuit_names.add(entry.get('id'))
+
     alt_ids = {alt.get('id') for alt in alternatives
                if isinstance(alt.get('id'), str)}
     report_evidence = set()
@@ -247,7 +261,7 @@ def run(ctx, report, case):
     cited = {'evidence': report_evidence, 'sims': report_sims,
              'checklist': report_checklist, 'alternatives': alt_ids}
     for kind, mentioned in sorted(_mentions(report.get('summary')).items()):
-        for mid in sorted(mentioned - cited[kind]):
+        for mid in sorted(mentioned - cited[kind] - circuit_names):
             issues.add('error', 'summary',
                        f'cited_in_prose: {mid!r} appears in the summary but '
                        'is not cited in any report ID field', (),
@@ -264,7 +278,7 @@ def run(ctx, report, case):
                'alternatives': alt_ids}
         for kind, mentioned in sorted(
                 _mentions(finding.get('claim')).items()):
-            for mid in sorted(mentioned - own[kind]):
+            for mid in sorted(mentioned - own[kind] - circuit_names):
                 issues.add('error', fid,
                            f'cited_in_prose: {mid!r} appears in the claim '
                            'but not in that finding\u2019s ID fields', (),

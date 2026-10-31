@@ -309,6 +309,65 @@ class VerificationTests(VerifyCase):
         blob = json.dumps(case['verification'])
         self.assertIn('cited_in_prose', blob)
 
+    def test_circuit_names_and_target_value_pass(self):
+        self.setup_evidence_checklist()
+        self.setup_graphs()
+        self.craft_sim(SIM1, 1, 4.0)
+        self.craft_sim(SIM2, 2, 6.0)
+        report = divider_report()
+        report['summary'] += ' C1 100nF rides on OUT.'
+        report['findings'][0]['claim'] = 'OUT = 4 V, not 6 V.'
+        registry.dispatch('submit_report', self.ctx, {'report': report})
+        case = verification_service.verify_case(self.case['id'])
+        statuses = self.check_statuses(case)
+        self.assertEqual(statuses['structure'], 'pass')
+        self.assertEqual(statuses['simulation'], 'pass')
+        self.assertEqual(case['verification']['overall'], 'inconclusive')
+
+    def test_task_target_covers_number_without_report_sim(self):
+        self.setup_evidence_checklist()
+        registry.dispatch('update_graph', self.ctx,
+                          {'graph': divider_graph()})
+        self.craft_sim(SIM1, 1, 4.0)
+        report = divider_report()
+        report['original'] = {'graph_version': 1, 'goal_status': 'not_met',
+                              'sim_ids': [SIM1]}
+        report['alternatives'] = []
+        report['findings'] = [{
+            'id': 'F1', 'claim': 'OUT = 4 V, short of the 6 V target.',
+            'kind': 'measured', 'evidence_ids': ['E1'], 'sim_ids': [SIM1],
+            'checklist_ids': ['C1']}]
+        report['unresolved'] = [{'checklist_id': 'C2', 'text': 'Left open.'}]
+        registry.dispatch('submit_report', self.ctx, {'report': report})
+        case = verification_service.verify_case(self.case['id'])
+        self.assertEqual(self.check_statuses(case)['simulation'], 'pass')
+
+    def test_checklist_id_hidden_in_prose_still_fails(self):
+        self.setup_evidence_checklist()
+        self.setup_graphs()
+        self.craft_sim(SIM1, 1, 4.0)
+        self.craft_sim(SIM2, 2, 6.0)
+        report = divider_report()
+        report['findings'][0]['claim'] = 'OUT measures 4 V (see C3).'
+        registry.dispatch('submit_report', self.ctx, {'report': report})
+        case = verification_service.verify_case(self.case['id'])
+        self.assertEqual(case['verification']['overall'], 'failed')
+        self.assertEqual(self.check_statuses(case)['structure'], 'fail')
+        self.assertIn('cited_in_prose', json.dumps(case['verification']))
+
+    def test_invented_number_still_fails(self):
+        self.setup_evidence_checklist()
+        self.setup_graphs()
+        self.craft_sim(SIM1, 1, 4.0)
+        self.craft_sim(SIM2, 2, 6.0)
+        report = divider_report()
+        report['findings'][0]['claim'] = 'OUT measures 5.2 V.'
+        registry.dispatch('submit_report', self.ctx, {'report': report})
+        case = verification_service.verify_case(self.case['id'])
+        self.assertEqual(case['verification']['overall'], 'failed')
+        self.assertEqual(self.check_statuses(case)['simulation'], 'fail')
+        self.assertIn('unmatched_number', json.dumps(case['verification']))
+
     def test_edited_graph_file_fails_simulation(self):
         self.setup_clean_draft()
         path = self.ctx.case_dir / 'graphs' / 'v1.json'
