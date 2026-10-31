@@ -6,11 +6,15 @@ POST {META_API_BASE_URL}/responses with Bearer auth, body {"model", "input",
 parts input_text/input_image (base64 data URL); text output in output items of
 type "message" -> content parts of type "output_text" -> "text".
 
-UNCONFIRMED candidates, each isolated in one small function so a live-probe
-fix touches one place: function tools (build_function_tools,
-extract_tool_calls, function_call_output_item), usage fields (extract_usage),
-response status/incomplete_details (parse_completed_response), and the
-request-ID header name (response_request_id).
+CONFIRMED by a live probe on 2026-10-31 with muse-spark-1.3: the function
+tool request shape, function_call output items, usage fields (input_tokens,
+output_tokens, total_tokens), the top-level "instructions" field, and a
+request ID being returned.
+
+Still UNCONFIRMED, each isolated in one small function so a fix touches one
+place: the continuation input item (function_call_output_item; to be tested
+in Milestone 4) and response status/incomplete_details handling beyond the
+"completed" value seen so far (parse_completed_response).
 
 Model IDs always come from settings.model(role). Never log the API key, the
 Authorization header, or base64 image data; error text never includes the
@@ -119,7 +123,7 @@ def build_responses_body(*, model, instructions, messages, tool_definitions=None
 
 
 def build_function_tools(tool_definitions):
-    """Build the request "tools" list. UNCONFIRMED candidate shape."""
+    """Build the request "tools" list. Confirmed by live probe 2026-10-31."""
     tools = []
     for definition in tool_definitions:
         name = definition.get('name') if isinstance(definition, dict) else None
@@ -136,7 +140,10 @@ def build_function_tools(tool_definitions):
 
 
 def function_call_output_item(call_id, output):
-    """Build a continuation input item for a finished tool call. UNCONFIRMED."""
+    """Build a continuation input item for a finished tool call.
+
+    UNCONFIRMED; to be tested in Milestone 4.
+    """
     return {'type': 'function_call_output', 'call_id': call_id, 'output': output}
 
 
@@ -152,7 +159,7 @@ def extract_text(output_items):
 
 
 def extract_tool_calls(output_items):
-    """Parse function_call items. UNCONFIRMED candidate shape."""
+    """Parse function_call items. Confirmed by live probe 2026-10-31."""
     calls = []
     for item in output_items:
         if not isinstance(item, dict) or item.get('type') != 'function_call':
@@ -181,13 +188,13 @@ def extract_tool_calls(output_items):
 
 
 def extract_usage(data):
-    """Return the usage mapping. UNCONFIRMED field names; kept raw."""
+    """Return the usage mapping. Field names confirmed by live probe 2026-10-31."""
     usage = data.get('usage')
     return dict(usage) if isinstance(usage, dict) else {}
 
 
 def response_request_id(http_response):
-    """Best-effort request ID from headers. UNCONFIRMED header name."""
+    """Best-effort request ID from headers. Return of an ID confirmed 2026-10-31."""
     headers = getattr(http_response, 'headers', None) or {}
     try:
         get = headers.get

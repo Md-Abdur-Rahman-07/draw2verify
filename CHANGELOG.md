@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-31 — milestone 3, step 1: live probe confirmed
+One live probe call to muse-spark-1.3 succeeded; sanitized response saved to
+tests/fixtures/live_tool_call_response.json with an offline parsing test. Confirmed:
+function tool request shape, function_call items, usage fields, "instructions", and
+request ID return. The function_call_output continuation stays UNCONFIRMED for Milestone 4.
+
 ## 2026-10-31 — milestone 3, step 1: Meta model API adapter
 Added Responses adapter (agent_kit/client.py) with text/image requests, model IDs from
 settings, bounded retries with Retry-After, and sanitized log records. Added ConfigError,

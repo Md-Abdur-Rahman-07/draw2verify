@@ -8,7 +8,7 @@ are detailed implementation guides for their topics, not the schedule.
 |---|-----------|-------|
 | 1 | Repository and handbook | foundation prepared |
 | 2 | Seed dataset | prepared and locally validated (10 dev / 20 heldout) |
-| 3 | Model adapters and tools | IN PROGRESS (step 1 adapter done; live probe not yet run) |
+| 3 | Model adapters and tools | IN PROGRESS (step 1 adapter done; live probe confirmed 2026-10-31) |
 | 4 | Agentic investigation loop | pending |
 | 5 | Independent verification | pending |
 | 6 | Feedback and tested alternatives | pending |
@@ -30,15 +30,19 @@ auth; body {"model", "input", "stream": false, "max_output_tokens",
 "reasoning": {"effort": "low|medium|high"}}; input_text/input_image parts
 (base64 data URL); text in output items type "message" -> content type
 "output_text" -> "text". Backend always uses stream=false.
-UNCONFIRMED candidates (isolated in one function each; awaiting live probe):
-function tools (request "tools", output "function_call", continuation
-"function_call_output"), usage field names, response "status" /
-"incomplete_details", and the request-ID header name. Transcription endpoint
-and model ID are unknown; TRANSCRIBE_MODEL stays blank.
+CONFIRMED by a live probe on 2026-10-31 with muse-spark-1.3 (sanitized
+response in tests/fixtures/live_tool_call_response.json): function tool
+request shape, function_call output items, usage fields (input_tokens,
+output_tokens, total_tokens), the top-level "instructions" field, and a
+request ID being returned.
+Still UNCONFIRMED: the continuation input item (function_call_output; to be
+tested in Milestone 4) and response status/incomplete_details handling beyond
+the "completed" value seen so far. Transcription endpoint and model ID are
+unknown; TRANSCRIBE_MODEL stays blank.
 
 ## Not implemented
-- Live probe result: no network request has been sent yet; candidates above
-  are parsed but unverified against the real API.
+- Continuation round-trip (function_call_output): parsed but not yet verified
+  against the real API; scheduled for Milestone 4.
 - Voice transcription; agent-selected tool loop and resume.
 - Live graph editing, evidence tools, ngspice integration and interactive simulation plots.
 - Independent verifier and retry policy; ground-truth scorer and suite runner.
@@ -68,3 +72,9 @@ yet captured; empty-output responses raise, but output items with no text
 return empty text (fail-closed on missing field only).
 Next: owner runs `.\.venv\Scripts\python.exe scripts/live_probe.py --confirm`
 once, then milestone 3 continues with tool schemas.
+
+2026-10-31: live probe succeeded (one call to muse-spark-1.3, effort low).
+Sanitized response saved to tests/fixtures/live_tool_call_response.json; new
+offline test parses it (get_answer tool call, usage tokens).
+Limitations: function_call_output continuation still UNCONFIRMED (Milestone 4).
+Next: milestone 3 continues with tool schemas.

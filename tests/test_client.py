@@ -143,6 +143,19 @@ class ClientTests(unittest.TestCase):
             'type': 'function', 'name': 'get_answer', 'description': 'd',
             'parameters': {'type': 'object', 'properties': {}}}])
 
+    def test_live_probe_fixture_parses(self):
+        payload = json.loads(
+            (FIXTURES / 'live_tool_call_response.json').read_text(encoding='utf-8'))
+        self.session.post.return_value = make_http(200, payload)
+        response = self.respond()
+        self.assertEqual(len(response.tool_calls), 1)
+        call = response.tool_calls[0]
+        self.assertEqual(call.name, 'get_answer')
+        self.assertEqual(call.arguments, {'x': 2})
+        self.assertTrue(call.call_id)
+        for key in ('input_tokens', 'output_tokens', 'total_tokens'):
+            self.assertIn(key, response.usage)
+
     def test_invalid_tool_arguments_raise(self):
         payload = text_payload('x')
         payload['output'].append({'type': 'function_call', 'call_id': 'c1',
