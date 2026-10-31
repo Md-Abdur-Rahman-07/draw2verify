@@ -10,7 +10,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 2 | Seed dataset | prepared and locally validated (10 dev / 20 heldout) |
 | 3 | Model adapters and tools | done (2026-10-31) |
 | 4 | Agentic investigation loop | done (2026-10-31) |
-| 5 | Independent verification | IN PROGRESS (steps 1-2 done: deterministic + model checks) |
+| 5 | Independent verification | done (2026-10-31) |
 | 6 | Feedback and tested alternatives | pending |
 | 7 | Complete user experience | pending |
 | 8 | Evaluation and submission | pending |
@@ -77,6 +77,13 @@ Do not publish demo values as evaluation scores or verified results.
 * Mic icon inside the task text box: record voice, transcribe with Muse
   Transcribe, show editable text, never auto-start. Needs the transcription
   model ID and API format.
+* One action from upload to investigation (no separate "Create
+  investigation" then "Investigate"); a first-time user should need one
+  click.
+* Original and proposal shown side by side (graph, schematic, key results).
+* Saved investigations list: hide or clearly separate demo cases; show date
+  and status.
+* Show token and time totals (data in case["usage_total"]).
 * More requirements to come from the owner.
 
 ## Progress log
@@ -261,4 +268,20 @@ Limitations: blind comparison is structural only (no tolerance for
 equivalent topologies beyond renaming); judge quality unverified against
 the live VERIFIER_MODEL; Continue after failed/inconclusive verification
 waits for Milestone 6.
+Next: Milestone 6, feedback and tested alternatives.
+
+2026-10-31: Milestone 5 complete. Report v2, deterministic checks, blind
+image reading and claims judge all done and tested; test network guard
+hardened (import-time ban + dedicated test); UI honesty fixes (banner by
+status, versioned graph title with selector defaulting to the original,
+outdated starter/sim notes removed).
+
+2026-10-31: First live verification: D01 (dev). New investigation with
+report v2 in 10 of 15 turns (checklist, inspect_image, evidence, original
+graph v1, op sim 4.0 V, alternative A1 graph v2 with R1 = 5 kOhm, op sim
+6.0 V, submit_report). Report: original not_met, A1 met. Verify result:
+overall passed, all five checks pass (structure, simulation, checklist,
+blind image reading with muse-wonder-1.0, claims judge). One development
+case; not an evaluation score. "Verified" means supported by evidence and
+simulation, not hardware-tested.
 Next: Milestone 6, feedback and tested alternatives.

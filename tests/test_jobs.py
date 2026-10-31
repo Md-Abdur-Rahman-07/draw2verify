@@ -276,6 +276,41 @@ class CaseViewTests(JobsCase):
         self.assertEqual(response.json['note'], 'second')
         self.assertEqual(response.json['components'][0]['id'], 'R1')
 
+    def test_graph_version_param_selects_saved_versions(self):
+        case, ctx = self.make_live_case()
+        root = '/api/cases/%s' % case['id']
+        registry.dispatch('update_graph', ctx, {'graph': graph_v1()})
+        second = graph_v1(note='second')
+        registry.dispatch('update_graph', ctx, {'graph': second})
+        first = self.client.get(root + '/graph?version=1')
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(first.json['version'], 1)
+        self.assertEqual(first.json['note'], 'first')
+        self.assertEqual(
+            self.client.get(root + '/graph?version=2').json['note'], 'second')
+        self.assertEqual(
+            self.client.get(root + '/graph?version=99').status_code, 404)
+        self.assertEqual(
+            self.client.get(root + '/graph?version=nope').status_code, 404)
+
+    def test_honesty_strings_served(self):
+        with self.client.get('/') as response:
+            page = response.text
+        self.assertNotIn('Starter status', page)
+        self.assertIn('id="graph-version"', page)
+        self.assertIn('id="graph-title"', page)
+        self.assertIn('side-by-side', page)
+        self.assertIn('Plots come in Milestone 7', page)
+        with self.client.get('/static/app.js') as response:
+            script = response.text
+        for text in ('Independently verified (see Independent verification)',
+                     'Draft: verification failed (see Independent '
+                     'verification)',
+                     'Draft: verification inconclusive (see Independent '
+                     'verification)',
+                     '(original)', '(alternative '):
+            self.assertIn(text, script)
+
     def test_case_json_has_no_conversation_paths_or_image_data(self):
         case, ctx = self.make_live_case()
         self.fake.script = full_script()

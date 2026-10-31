@@ -92,8 +92,13 @@ def public_case(case):
 @app.get('/api/cases/<case_id>/graph')
 def graph(case_id):
     c = load(case_id)
-    version = c.get('current_version')
-    if version is None: return jsonify(error='No graph version yet'), 404
+    if 'version' in request.args:
+        version = request.args.get('version', type=int)
+        if version not in (c.get('versions') or []):
+            return jsonify(error='Unknown graph version'), 404
+    else:
+        version = c.get('current_version')
+        if version is None: return jsonify(error='No graph version yet'), 404
     path = ToolContext(case_id).resolve('graphs', 'v%d.json' % version)
     if not path.is_file(): return jsonify(error='No graph version yet'), 404
     return jsonify(json.loads(path.read_text(encoding='utf-8')))

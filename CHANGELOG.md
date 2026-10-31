@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-31 — Milestone 5 complete
+Independent verification done: report v2, deterministic structure/
+simulation/checklist checks, blind second image reading and claims judge
+(verifier role), background Verify with checks/issues display and separate
+goal summary. First live verification D01 (dev) passed all five checks;
+"verified" means supported by evidence and simulation, not
+hardware-tested. Test network guard hardened; UI banner and graph title
+now reflect verification status and version. 194/194 offline tests pass.
+
 ## 2026-10-31 — milestone 5, step 2: model-based verification checks
 Blind second image reading (verifier role, image-only input, cached in
 verification/blind_reading.json) compared against the original graph with
