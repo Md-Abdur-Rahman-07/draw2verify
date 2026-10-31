@@ -160,8 +160,14 @@ verified | verification_failed | verification_inconclusive. Continue from
 verification_failed/inconclusive resumes with feedback built only from the
 latest verification record (check/issue ids, locations, messages,
 requested actions), bumps correction_count, and requires a new report;
-past reports/verifications stay immutable. A new agent/user graph version
-marks the old report and verification stale. Required checks
+past reports/verifications stay immutable. Issues identical
+(check_id/location/message) to the previous verification are marked
+"REPEATED from previous round" in feedback and carry repeated: true in the
+case summary. Verify is also accepted from needs_human_review when the
+latest report is unchanged since the last verification (no correction
+round, no count change; same-report re-verification links
+previous_verification_id with an empty changes diff). A new agent/user
+graph version marks the old report and verification stale. Required checks
 structure, simulation, checklist, image, claims return {check_id, status
 (pass|fail|inconclusive|not_run), issues [{issue_id, check_id, severity
 (error|warning), location, message, evidence, requested_action}]}; overall
@@ -172,9 +178,12 @@ blind reading: verification/blind_reading.json {image_sha256, model,
 instructions_sha256, reading, usage, request_id, duration_s}, reused only
 on a full key match. The blind call receives only original.png plus fixed
 neutral instructions (never task/report/graphs/evidence); the reading is
-compared with the original graph ignoring assumed/user_supplied
-components, with node renaming (ground fixed), SI values within 2% and
-diode/led polarity; differences fail, an over-cap search is inconclusive.
+compared with the original graph ignoring only undrawn parts (origin
+assumed, and user_supplied voltage/current sources), with node renaming
+(ground fixed), SI values within 2% and diode/led polarity; a null reading
+value on a component citing user_answer evidence becomes a note
+("<id> value supplied by the user; unreadable in the image"), other
+differences fail, an over-cap search is inconclusive.
 The claims judge receives task, report, cited evidence/sim summaries,
 cited graphs and the image, and replies {findings [{finding_id, verdict
 supported|unsupported|uncertain, reason}], goal_status {original,

@@ -315,3 +315,18 @@ busy UI feedback (buttons disable while a job runs, working line from
 activity, errors near the buttons, "Verifying…" badge) and goal_status
 guidance for explanation-only tasks (agent instruction + claims judge
 rule: "met" with no stated target is a disagreement).
+
+2026-10-31: Third live run: D10 (dev): agent asked for the smudged C1 value
+twice, used 100 nF, cutoff about 1751 Hz (ngspice 1750.6 Hz). Round 1 claims
+judge correctly caught a finding citing only image evidence for the
+user-supplied value; the agent fixed it in r2 (feedback recovery worked).
+Image check falsely failed all rounds because of the graph_compare origin
+bug, now fixed. About 303k tokens over 27 turns; one development case, not
+an evaluation score. Fixes: graph_compare ignores only undrawn parts
+(assumed; user_supplied sources), compares user-valued drawn parts by type
+and connections with the value skipped as a note when the reading is null
+and user_answer evidence is cited; origin clarified in the agent
+instruction and graph schema; repeated issues marked "REPEATED from
+previous round" in feedback and the UI; Verify allowed again from
+needs_human_review when the report is unchanged (no correction round).
+Next: Milestone 6, step 2 (TBD by owner) or Milestone 7 UI.

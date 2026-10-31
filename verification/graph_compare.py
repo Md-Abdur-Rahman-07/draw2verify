@@ -1,18 +1,28 @@
 """Compare an agent graph with a blind second reading.
 
-Components with origin "assumed" or "user_supplied" are ignored: only drawn
-structure is compared. Node renaming is allowed (ground maps to ground);
-components pair by id when ids agree, otherwise a capped search tries every
-node mapping. Diode/led polarity matters.
+Only undrawn components are ignored: origin "assumed", and voltage/current
+sources with origin "user_supplied" (added supplies). Every other component
+is compared by type and connections; value comparison is skipped with a
+note when the reading is null and the component cites user_answer
+evidence. Node renaming is allowed (ground maps to ground); components
+pair by id when ids agree, otherwise a capped search tries every node
+mapping. Diode/led polarity matters.
 """
 import math
 from itertools import permutations
 
 from agent_kit import graph as graphlib
 
-IGNORED_ORIGINS = ('assumed', 'user_supplied')
+SOURCE_TYPES = ('voltage_source', 'current_source')
 POLAR_TYPES = ('diode', 'led')
 SEARCH_CAP = 5000
+
+
+def _ignored(entry):
+    origin = entry.get('origin')
+    if origin == 'assumed':
+        return True
+    return origin == 'user_supplied' and entry.get('type') in SOURCE_TYPES
 
 
 def _agent_value(entry):
@@ -50,18 +60,19 @@ def _display(entry):
 
 
 def compare(agent_graph, reading, user_answered=()):
-    """Return {match, search_exceeded, differences}.
+    """Return {match, search_exceeded, differences, notes}.
 
     differences holds {location, kind, message, requested_action}.
     user_answered lists agent component ids citing user_answer evidence;
-    reader gaps on those components are not flagged.
+    a null reading value on those components becomes a note, not an issue.
     """
     user_answered = set(user_answered or ())
+    notes = []
     agent_comps = {}
     for entry in agent_graph.get('components') or []:
         if not isinstance(entry, dict) or not isinstance(entry.get('id'), str):
             continue
-        if entry.get('origin') in IGNORED_ORIGINS:
+        if _ignored(entry):
             continue
         agent_comps[entry.get('id')] = entry
     reader_comps = {}
@@ -91,9 +102,11 @@ def compare(agent_graph, reading, user_answered=()):
         found = _search_full_match(agent_comps, reader_comps, agent_graph,
                                    reading)
         if found is None:
-            return {'match': False, 'search_exceeded': True, 'differences': []}
+            return {'match': False, 'search_exceeded': True,
+                    'differences': [], 'notes': notes}
         if found:
-            return {'match': True, 'search_exceeded': False, 'differences': []}
+            return {'match': True, 'search_exceeded': False, 'differences': [],
+                    'notes': notes}
     for cid in sorted(agent_ids - reader_ids):
         differences.append({
             'location': cid, 'kind': 'missing_component',
@@ -114,7 +127,7 @@ def compare(agent_graph, reading, user_answered=()):
                             reading)
     for cid in shared:
         _compare_pair(agent_comps[cid], reader_comps[cid], mapping,
-                      differences, cid in user_answered)
+                      differences, notes, cid in user_answered)
     if _mapping_broken(mapping, agent_graph, reading):
         differences.append({
             'location': 'nodes', 'kind': 'connection_differs',
@@ -124,7 +137,7 @@ def compare(agent_graph, reading, user_answered=()):
                                 'ask the user.',
         })
     return {'match': not differences, 'search_exceeded': False,
-            'differences': differences}
+            'differences': differences, 'notes': notes}
 
 
 def _implied(agent_nodes, reader_nodes):
@@ -197,7 +210,7 @@ def _mapping_broken(mapping, agent_graph, reading):
     return False
 
 
-def _compare_pair(agent, reader, mapping, differences, exempt):
+def _compare_pair(agent, reader, mapping, differences, notes, exempt):
     cid = agent.get('id')
     if agent.get('type') != reader.get('type'):
         differences.append({
@@ -211,7 +224,10 @@ def _compare_pair(agent, reader, mapping, differences, exempt):
     agent_value = _agent_value(agent)
     reader_value = _reader_value(reader)
     if reader_value is None and agent_value is not None:
-        if not exempt:
+        if exempt:
+            notes.append(f'{cid} value supplied by the user; unreadable '
+                         'in the image.')
+        else:
             differences.append({
                 'location': cid, 'kind': 'reader_null',
                 'message': f'Value differs: agent {cid}={_display(agent)}, '

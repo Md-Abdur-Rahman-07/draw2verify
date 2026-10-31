@@ -188,6 +188,7 @@ def run(ctx, report, case):
         return _inconclusive(
             issues, 'Node mapping search exceeded its cap; treated as '
                     'inconclusive.', model_call)
+    notes.extend(result['notes'])
     for diff in result['differences']:
         issues.add('error', diff['location'], diff['message'], (),
                    diff['requested_action'])

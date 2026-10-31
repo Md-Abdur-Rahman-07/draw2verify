@@ -168,7 +168,8 @@ def act(case_id,action):
         if not c['task']: raise ValueError('Describe what you want to learn or change first')
         if c['mode']=='demo': return jsonify(transition(c,action))
         if action=='verify':
-            if c['status']!='draft_ready' or not isinstance(c.get('report'), dict):
+            if c['status'] not in ('draft_ready','needs_human_review') \
+                    or not isinstance(c.get('report'), dict):
                 raise ValueError('Verify needs a submitted draft report first')
             start_verify(case_id)
             return jsonify(public_case(load(case_id))),202

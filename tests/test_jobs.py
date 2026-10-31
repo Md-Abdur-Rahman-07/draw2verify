@@ -221,6 +221,22 @@ class InvestigateTests(JobsCase):
         response = self.post('/api/cases/%s/verify' % case['id'], json={})
         self.assertEqual(response.status_code, 400)
 
+    def test_verify_accepted_from_needs_human_review(self):
+        case, _ctx = self.make_live_case()
+        stored = progress.load(case['id'])
+        stored['status'] = 'needs_human_review'
+        stored['report'] = {'id': 'r1', 'graph_version': 1}
+        progress.save(stored)
+        response = self.post('/api/cases/%s/verify' % case['id'], json={})
+        self.assertEqual(response.status_code, 202)
+
+    def test_d10_repeated_marker_and_verify_button_served(self):
+        with self.client.get('/static/app.js') as response:
+            script = response.text
+        for text in ('REPEATED from previous round',
+                     "['draft_ready','needs_human_review']"):
+            self.assertIn(text, script)
+
 
 class ClarificationRouteTests(JobsCase):
     def test_answer_then_resume_continues(self):

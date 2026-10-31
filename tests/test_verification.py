@@ -823,6 +823,182 @@ class BlindImageTests(ModelCase):
         self.assertEqual(len(self.fake.calls), calls_before + 1)
 
 
+class D10OriginTests(ModelCase):
+    def draft_with_c1(self, origin, user_answer):
+        registry.dispatch('record_evidence', self.ctx,
+                          {'evidence': evidence_obs('C1 smudged')})
+        if user_answer:
+            registry.dispatch('record_evidence', self.ctx, {'evidence': {
+                'kind': 'user_answer', 'source_image': 'original',
+                'region': None, 'observation': 'C1 is 100 nF.',
+                'confidence': 'high', 'uncertainty': None}})
+        registry.dispatch('set_checklist', self.ctx,
+                          {'items': checklist_supported()})
+        graph = divider_graph()
+        for entry in graph['components']:
+            if entry['id'] == 'C1':
+                entry['origin'] = origin
+                entry['evidence_ids'] = ['E1', 'E2'] if user_answer else ['E1']
+        registry.dispatch('update_graph', self.ctx, {'graph': graph})
+        report = divider_report()
+        report['original'] = {'graph_version': 1,
+                              'goal_status': 'not_applicable', 'sim_ids': []}
+        report['alternatives'] = []
+        report['findings'] = [{
+            'id': 'F1', 'claim': 'C1 is 100 nF per the user.',
+            'kind': 'observed', 'evidence_ids': ['E1'], 'sim_ids': [],
+            'checklist_ids': ['C1']}]
+        registry.dispatch('submit_report', self.ctx, {'report': report})
+        record = json.loads((self.ctx.case_dir / 'reports' / 'r1.json')
+                            .read_text(encoding='utf-8'))
+        reading = divider_reading(nulls=('C1',))
+        self.fake.script = [self.reading_response(reading)]
+        return verify_image.run(self.ctx, record,
+                                 progress.load(self.case['id']))
+
+    def test_user_supplied_value_with_user_answer_passes_with_note(self):
+        result = self.draft_with_c1('user_supplied', True)
+        self.assertEqual(result['status'], 'pass')
+        self.assertIn('C1 value supplied by the user; unreadable in the '
+                      'image.', result['notes'])
+
+    def test_drawn_user_confirmed_value_passes_with_note(self):
+        result = self.draft_with_c1('drawn', True)
+        self.assertEqual(result['status'], 'pass')
+        self.assertIn('C1 value supplied by the user; unreadable in the '
+                      'image.', result['notes'])
+
+    def test_user_supplied_value_without_user_answer_fails(self):
+        result = self.draft_with_c1('user_supplied', False)
+        self.assertEqual(result['status'], 'fail')
+        messages = [issue['message'] for issue in result['issues']]
+        self.assertTrue(any('unreadable' in message
+                            for message in messages))
+        self.assertFalse(any('extra component' in message
+                             for message in messages))
+
+    def test_user_supplied_source_still_ignored(self):
+        registry.dispatch('record_evidence', self.ctx,
+                          {'evidence': evidence_obs('R1 reads 1k')})
+        registry.dispatch('set_checklist', self.ctx,
+                          {'items': checklist_supported()})
+        registry.dispatch('update_graph', self.ctx, {'graph': {
+            'created_by': 'agent', 'note': 'added supply',
+            'nodes': [{'id': 'n1', 'labels': []},
+                      {'id': 'gnd', 'labels': ['ground']}],
+            'ground_node': 'gnd',
+            'components': [
+                {'id': 'V9', 'type': 'voltage_source', 'value': 5,
+                 'unit': 'V', 'nodes': ['n1', 'gnd'],
+                 'evidence_ids': ['E1'], 'origin': 'user_supplied',
+                 'model': None, 'notes': ''},
+                {'id': 'R1', 'type': 'resistor', 'value': 1000, 'unit': 'ohm',
+                 'nodes': ['n1', 'gnd'], 'evidence_ids': ['E1'],
+                 'origin': 'drawn', 'model': None, 'notes': ''},
+            ],
+            'assumptions': [],
+            'uncertainties': []}})
+        report = divider_report()
+        report['original'] = {'graph_version': 1,
+                              'goal_status': 'not_applicable', 'sim_ids': []}
+        report['alternatives'] = []
+        report['findings'] = [{
+            'id': 'F1', 'claim': 'R1 is 1k to ground.',
+            'kind': 'observed', 'evidence_ids': ['E1'], 'sim_ids': [],
+            'checklist_ids': ['C1']}]
+        registry.dispatch('submit_report', self.ctx, {'report': report})
+        record = json.loads((self.ctx.case_dir / 'reports' / 'r1.json')
+                            .read_text(encoding='utf-8'))
+        reading = {
+            'components': [{'id': 'R1', 'type': 'resistor', 'value': 1000,
+                            'unit': 'ohm', 'nodes': ['n1', 'gnd']}],
+            'nodes': [{'id': 'n1', 'labels': []},
+                      {'id': 'gnd', 'labels': ['ground']}],
+            'ground_node': 'gnd',
+            'uncertainties': [],
+        }
+        self.fake.script = [self.reading_response(reading)]
+        result = verify_image.run(self.ctx, record,
+                                   progress.load(self.case['id']))
+        self.assertEqual(result['status'], 'pass')
+
+    def submit_failing_draft(self):
+        self.setup_evidence_checklist()
+        self.setup_graphs()
+        self.craft_sim(SIM1, 1, 4.0)
+        self.craft_sim(SIM2, 2, 6.0)
+        report = divider_report()
+        report['findings'][0]['claim'] = 'OUT measures 5.2 V with the drawn values.'
+        registry.dispatch('submit_report', self.ctx, {'report': report})
+        return report
+
+    def test_repeated_issue_marked_in_case_and_feedback(self):
+        from agent.loop import verification_feedback
+        report = self.submit_failing_draft()
+        self.fake.script = [self.reading_response(divider_reading()),
+                            self.judge_response(judge_all_supported())]
+        first = verification_service.verify_case(self.case['id'])
+        self.assertEqual(first['status'], 'verification_failed')
+        registry.dispatch('submit_report', self.ctx, {'report': report})
+        self.fake.script = [self.judge_response(judge_all_supported())]
+        second = verification_service.verify_case(self.case['id'])
+        self.assertEqual(second['status'], 'verification_failed')
+        record = json.loads((self.ctx.case_dir / 'verification' / 'v2.json')
+                            .read_text(encoding='utf-8'))
+        self.assertEqual(record['previous_verification_id'], 'v1')
+        sim_checks = [check for check in second['verification']['checks']
+                      if check['check_id'] == 'simulation']
+        self.assertEqual(len(sim_checks), 1)
+        self.assertTrue(sim_checks[0]['issues'])
+        self.assertTrue(all(issue.get('repeated') is True
+                            for issue in sim_checks[0]['issues']))
+        feedback = verification_feedback(self.case['id'])
+        self.assertIn('REPEATED from previous round', feedback)
+
+    def test_verify_from_needs_human_review_when_unchanged(self):
+        self.setup_clean_draft()
+        self.fake.script = [self.reading_response(divider_reading()),
+                            self.judge_response(judge_all_supported())]
+        first = verification_service.verify_case(self.case['id'])
+        self.assertEqual(first['status'], 'verified')
+        stored = progress.load(self.case['id'])
+        stored['status'] = 'needs_human_review'
+        stored['correction_count'] = 3
+        progress.save(stored)
+        self.fake.script = [self.judge_response(judge_all_supported())]
+        second = verification_service.verify_case(self.case['id'])
+        self.assertEqual(second['status'], 'verified')
+        self.assertEqual(second.get('correction_count'), 3)
+        record = json.loads((self.ctx.case_dir / 'verification' / 'v2.json')
+                            .read_text(encoding='utf-8'))
+        self.assertEqual(record['previous_verification_id'], 'v1')
+        self.assertEqual(record['changes']['report_fields'], [])
+        calls = {entry['check_id']: entry
+                 for entry in record['model_calls']}
+        self.assertTrue(calls['image']['reused'])
+        self.assertFalse(calls['claims']['reused'])
+        v1_path = self.ctx.case_dir / 'verification' / 'v1.json'
+        v1_record = json.loads(v1_path.read_text(encoding='utf-8'))
+        self.assertIsNone(v1_record['previous_verification_id'])
+
+    def test_verify_from_needs_human_review_refused_when_changed(self):
+        self.setup_clean_draft()
+        self.fake.script = [self.reading_response(divider_reading()),
+                            self.judge_response(judge_all_supported())]
+        verification_service.verify_case(self.case['id'])
+        stored = progress.load(self.case['id'])
+        stored['status'] = 'needs_human_review'
+        stored['correction_count'] = 3
+        progress.save(stored)
+        report_path = self.ctx.case_dir / 'reports' / 'r1.json'
+        report = json.loads(report_path.read_text(encoding='utf-8'))
+        report['summary'] = 'Edited after verification.'
+        report_path.write_text(json.dumps(report, indent=2, sort_keys=True)
+                               + '\n', encoding='utf-8')
+        with self.assertRaises(ValueError):
+            verification_service.verify_case(self.case['id'])
+
+
 class ClaimsJudgeTests(ModelCase):
     def test_judge_input_and_all_supported_pass(self):
         record, case = self.draft_record()

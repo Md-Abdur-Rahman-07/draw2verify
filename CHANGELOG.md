@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-10-31 — D10 fixes: graph_compare origin bug, repeated markers, re-verify
+Image check no longer drops user-valued parts: graph_compare ignores only
+undrawn components (assumed; user_supplied sources) and skips the value
+with a note when the blind reading is null and user_answer evidence is
+cited. Origin clarified (drawn vs added) in the agent instruction and
+graph schema. Issues identical to the previous round are marked
+"REPEATED from previous round" in feedback and the UI. Verify is allowed
+again from needs_human_review when the report is unchanged (not a
+correction round; blind cache reused). Third live run D10 (dev): feedback
+recovery worked, origin bug fixed; not an evaluation score.
+224/224 offline tests pass.
+
 ## 2026-10-31 — D04 fixes: busy UI feedback, explanation-task goal rule
 While a job runs, all action buttons disable and a working line shows the
 model, phase and turn from case activity; API errors show near the

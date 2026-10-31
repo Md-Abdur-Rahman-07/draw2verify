@@ -246,6 +246,67 @@ def _add_usage(case, model_call):
                            + _number(model_call.get('duration_s')))
 
 
+def _report_unchanged(ctx, case, report_id, report_path):
+    """True when the latest report matches the last verified snapshot."""
+    old_ref = case.get('verification')
+    old_id = old_ref.get('id') if isinstance(old_ref, dict) else None
+    if not isinstance(old_id, str):
+        return False
+    old_path = ctx.resolve('verification', old_id + '.json')
+    if not old_path.is_file():
+        return False
+    try:
+        old_record = json.loads(old_path.read_text(encoding='utf-8'))
+    except (ValueError, OSError):
+        return False
+    if not isinstance(old_record, dict):
+        return False
+    snapshot = old_record.get('snapshot')
+    snapshot = snapshot if isinstance(snapshot, dict) else {}
+    reported = snapshot.get('report')
+    reported = reported if isinstance(reported, dict) else {}
+    return old_record.get('report_id') == report_id \
+        and reported.get('sha256') == sha256_of(report_path)
+
+
+def _previous_issue_keys(ctx, previous_id):
+    """Issue keys of an earlier verification record (for REPEATED marking)."""
+    if not isinstance(previous_id, str) or not previous_id.startswith('v') \
+            or not previous_id[1:].isdigit():
+        return set()
+    path = ctx.resolve('verification', f'{previous_id}.json')
+    if not path.is_file():
+        return set()
+    try:
+        record = json.loads(path.read_text(encoding='utf-8'))
+    except (ValueError, OSError):
+        return set()
+    if not isinstance(record, dict):
+        return set()
+    keys = set()
+    for check in record.get('checks') or []:
+        if not isinstance(check, dict):
+            continue
+        for issue in check.get('issues') or []:
+            if not isinstance(issue, dict):
+                continue
+            keys.add((issue.get('check_id'), issue.get('location'),
+                      issue.get('message')))
+    return keys
+
+
+def _mark_repeated(issue, repeated):
+    if not isinstance(issue, dict):
+        return issue
+    key = (issue.get('check_id'), issue.get('location'),
+           issue.get('message'))
+    if key not in repeated:
+        return issue
+    marked = dict(issue)
+    marked['repeated'] = True
+    return marked
+
+
 def verify_case(case_id: str) -> dict:
     """Verify the draft report of a live case. Returns the updated case."""
     ctx = ToolContext(case_id)
@@ -253,7 +314,9 @@ def verify_case(case_id: str) -> dict:
     if case.get('mode') != 'live':
         raise ValueError('verification runs on live cases only')
     ref = case.get('report')
-    if case.get('status') != 'draft_ready' or not isinstance(ref, dict):
+    status = case.get('status')
+    if status not in ('draft_ready', 'needs_human_review') \
+            or not isinstance(ref, dict):
         raise ValueError('verification needs a draft_ready case with a report')
     report_id = ref.get('id')
     if not isinstance(report_id, str) or not re.fullmatch(r'r\d+', report_id):
@@ -267,6 +330,10 @@ def verify_case(case_id: str) -> dict:
         raise ValueError('report file is corrupt')
     if not isinstance(report, dict):
         raise ValueError('report file is corrupt')
+    if status == 'needs_human_review' \
+            and not _report_unchanged(ctx, case, report_id, report_path):
+        raise ValueError('verification from needs_human_review needs the '
+                         'latest report unchanged since the last verification')
 
     before = _snapshot(ctx, report_id, report, case)
     try:
@@ -293,7 +360,8 @@ def verify_case(case_id: str) -> dict:
     old_report_id = old_ref.get('report_id') if isinstance(old_ref, dict) \
         else None
     if (isinstance(old_ref, dict) and isinstance(old_report_id, str)
-            and old_report_id != report_id):
+            and (old_report_id != report_id
+                 or status == 'needs_human_review')):
         previous_id = old_ref.get('id')
         try:
             old_path = ctx.resolve('reports', old_report_id + '.json')
@@ -340,6 +408,7 @@ def verify_case(case_id: str) -> dict:
         break
 
     case = ctx.load_case()
+    repeated = _previous_issue_keys(ctx, previous_id)
     case['verification'] = {
         'id': f'v{number}',
         'report_id': report_id,
@@ -350,7 +419,9 @@ def verify_case(case_id: str) -> dict:
         'goal_summary': summary,
         'checks': [{'check_id': result['check_id'],
                     'status': result['status'],
-                    'issues': result['issues']} for result in results],
+                    'issues': [_mark_repeated(issue, repeated)
+                               for issue in result['issues']]}
+                   for result in results],
     }
     case['status'] = OVERALL_STATUS[overall]
     case['activity'] = None

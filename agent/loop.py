@@ -298,6 +298,7 @@ def verification_feedback(case_id: str) -> str:
         raise ValueError('verification record file is corrupt')
     if not isinstance(record, dict):
         raise ValueError('verification record file is corrupt')
+    repeated = _previous_issue_keys(ctx, record.get('previous_verification_id'))
     lines = [f"Verification {vid} of report {record.get('report_id')} was "
              f"{record.get('overall')}. Address each issue below, then "
              'submit a new report:']
@@ -307,11 +308,40 @@ def verification_feedback(case_id: str) -> str:
         for issue in check.get('issues') or []:
             if not isinstance(issue, dict):
                 continue
-            lines.append(
-                f"[{issue.get('issue_id')}] {issue.get('check_id')} at "
-                f"{issue.get('location')}: {issue.get('message')} "
-                f"Requested action: {issue.get('requested_action')}")
+            line = (f"[{issue.get('issue_id')}] {issue.get('check_id')} at "
+                    f"{issue.get('location')}: {issue.get('message')} "
+                    f"Requested action: {issue.get('requested_action')}")
+            key = (issue.get('check_id'), issue.get('location'),
+                   issue.get('message'))
+            if key in repeated:
+                line += ' [REPEATED from previous round]'
+            lines.append(line)
     return '\n'.join(lines)
+
+
+def _previous_issue_keys(ctx, previous_id):
+    if not isinstance(previous_id, str) or not previous_id.startswith('v') \
+            or not previous_id[1:].isdigit():
+        return set()
+    path = ctx.resolve('verification', f'{previous_id}.json')
+    if not path.is_file():
+        return set()
+    try:
+        record = json.loads(path.read_text(encoding='utf-8'))
+    except ValueError:
+        return set()
+    if not isinstance(record, dict):
+        return set()
+    keys = set()
+    for check in record.get('checks') or []:
+        if not isinstance(check, dict):
+            continue
+        for issue in check.get('issues') or []:
+            if not isinstance(issue, dict):
+                continue
+            keys.add((issue.get('check_id'), issue.get('location'),
+                      issue.get('message')))
+    return keys
 
 
 def resume_run(case_id: str, feedback: str = '') -> dict:
