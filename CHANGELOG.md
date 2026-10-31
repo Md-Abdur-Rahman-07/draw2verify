@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-31 — Milestone 3 complete
+Model adapters and tools done: probed Responses adapter plus 6 live tools
+(evidence, graph, checklist, clarification, image inspection, simulation with
+independent check). test_alternative moves to Milestone 6, submit_report to
+Milestone 4. 101/101 tests pass.
+
 ## 2026-10-31 — milestone 3, step 4: simulation and run_simulation tool
 Added diode/LED model allowlist, deterministic netlist builder (plain-float SI
 values, sanitizer, generated .control only), ngspice batch runner with ASCII

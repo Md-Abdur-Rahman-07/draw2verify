@@ -8,7 +8,7 @@ are detailed implementation guides for their topics, not the schedule.
 |---|-----------|-------|
 | 1 | Repository and handbook | foundation prepared |
 | 2 | Seed dataset | prepared and locally validated (10 dev / 20 heldout) |
-| 3 | Model adapters and tools | IN PROGRESS (steps 1–4 done: adapter probed; 6 tools live) |
+| 3 | Model adapters and tools | done (2026-10-31) |
 | 4 | Agentic investigation loop | pending |
 | 5 | Independent verification | pending |
 | 6 | Feedback and tested alternatives | pending |
@@ -134,3 +134,12 @@ Limitations: test_alternative and submit_report still raise
 FeatureNotImplemented; physics covers linear DC/AC only (diodes/tran report
 not_applicable, tran final_vs_dc only when settled); no agent loop yet.
 Next: remaining milestone 3 tools or Milestone 4 loop design.
+
+2026-10-31: Milestone 3 complete. Step 1: Meta Responses adapter with retries
+and safe records, confirmed by live probe. Step 2: case tools (evidence,
+graph v2, checklist, clarification) with validated dispatch. Step 3:
+inspect_image with crop cache. Step 4: ngspice simulation (op/dc/tran/ac)
+with independent MNA check and run_simulation tool. The two still-stubbed
+tools move with their consumers: test_alternative to Milestone 6,
+submit_report to Milestone 4.
+Next: Milestone 4, agentic investigation loop.
