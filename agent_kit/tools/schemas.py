@@ -12,8 +12,8 @@ import jsonschema
 from agent_kit import graph as graphlib
 from agent_kit.tools.context import ToolError
 
-IMPLEMENTED = ('record_evidence', 'update_graph', 'set_checklist',
-               'request_clarification')
+IMPLEMENTED = ('inspect_image', 'record_evidence', 'update_graph',
+               'set_checklist', 'request_clarification')
 
 EVIDENCE_SCHEMA = {
     'type': 'object',
@@ -68,6 +68,21 @@ def _parameters(required, properties):
 
 
 SCHEMAS = {
+    'inspect_image': {
+        'name': 'inspect_image',
+        'description': ('Read the case image or a bounded crop with the vision '
+                        'model and store the reading as evidence.'),
+        'parameters': _parameters(
+            ['question'],
+            {'question': {'type': 'string', 'minLength': 1, 'maxLength': 500},
+             'region': {
+                 'description': ('Normalized [x0, y0, x1, y1] crop bounds with '
+                                 'x0<x1 and y0<y1, or null for the whole image.'),
+                 'type': ['array', 'null'],
+                 'minItems': 4,
+                 'maxItems': 4,
+                 'items': {'type': 'number', 'minimum': 0, 'maximum': 1}}}),
+    },
     'record_evidence': {
         'name': 'record_evidence',
         'description': ('Save one immutable evidence record (image reading, '

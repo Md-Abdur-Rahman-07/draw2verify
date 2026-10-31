@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-31 — milestone 3, step 3: inspect_image tool
+Added inspect_image (bounded Pillow crops of original.png with 768 px upscale
+and 2048 px cap, READER_INSTRUCTIONS reader call, strict JSON reply parsing,
+repeat cache returning reused: true) plus its exact argument schema as the 5th
+registry definition. 64/64 offline tests pass with client.respond mocked.
+run_simulation, test_alternative, and submit_report still raise
+FeatureNotImplemented; no agent loop calls the tools yet.
+
 ## 2026-10-31 — milestone 3, step 2: case tools
 Added ToolContext/ToolError with append-only events.jsonl and immutable hashed
 evidence; graph schema v2 with code checks, simulation blockers, and SI unit

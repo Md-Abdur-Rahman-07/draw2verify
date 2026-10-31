@@ -1,7 +1,8 @@
 # Implementation contracts
 ## Runtime layout (ignored by Git)
 runtime/runs/<uuid>/case.json, original.png, events.jsonl, evidence/E<n>.json,
-graphs/vN.json, simulations/<id>/netlist.cir + result.json + samples.json + logs,
+evidence/crops/<sha256>.png, graphs/vN.json,
+simulations/<id>/netlist.cir + result.json + samples.json + logs,
 reports/vN.json, verification/vN.json, exports/.
 All paths are server-owned and resolved under this case via ToolContext.resolve;
 escapes are rejected, so tools can never reach ground_truth/ or evaluation/.
@@ -24,7 +25,17 @@ Old cases without the new fields are read defensively (.get defaults).
 Evidence E<n>.json: id, kind (image_reading|user_answer|calculation_note),
 source_image ("original"), region ([x0,y0,x1,y1] 0..1 or null), observation,
 confidence (high|medium|low), uncertainty, created_at. Files are immutable and
-never overwritten; SHA-256 covers the exact bytes written.
+never overwritten; SHA-256 covers the exact bytes written. image_reading
+records from inspect_image also carry question, crop_sha256, crop_size
+([w, h] after scaling), reader_model, and request_id.
+inspect_image crops original.png only (region null = whole image; regions need
+x0<x1, y0<y1 and at least 2% of width and height); crops are upscaled so the
+longer side reaches 768 px and capped at 2048 px, saved as PNG under
+evidence/crops/<sha256-of-png>.png without overwriting. Repeating the same
+crop hash and question text reuses the stored reading (reused: true, no API
+call). Missing/unreadable image raises ToolError no_image; an unparsable
+reader reply raises ToolError reader_malformed with no evidence recorded;
+ModelServiceError/ModelResponseError propagate untouched.
 Checklist item: id (stable, e.g. C1), question, status
 (open|supported|unresolved|needs_user), evidence_ids, note. "supported"
 requires at least one evidence_id.
@@ -43,7 +54,7 @@ covered by an assumption. Examples are not evaluation answer keys.
 New graph versions mark older-version simulation/verification records stale
 (stale flag on entries carrying graph_version, plus stale_versions list);
 files are never deleted.
-Tool registry: definitions() lists the 4 implemented tools only, in
+Tool registry: definitions() lists the 5 implemented tools only, in
 client.build_function_tools shape. dispatch validates arguments against
 agent_kit/tools/schemas.py; failures raise model-facing ToolError(code,
 message). Unknown tools raise ValueError; unimplemented tools raise

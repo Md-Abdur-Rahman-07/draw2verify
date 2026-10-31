@@ -225,13 +225,13 @@ class ToolTests(unittest.TestCase):
     def test_definitions_lists_exactly_implemented_tools(self):
         definitions = registry.definitions()
         self.assertEqual([item['name'] for item in definitions],
-                         ['record_evidence', 'update_graph', 'set_checklist',
-                          'request_clarification'])
+                         ['inspect_image', 'record_evidence', 'update_graph',
+                          'set_checklist', 'request_clarification'])
         for item in definitions:
             self.assertTrue(item['description'])
             self.assertIsInstance(item['parameters'], dict)
         built = build_function_tools(definitions)
-        self.assertEqual(len(built), 4)
+        self.assertEqual(len(built), 5)
         self.assertTrue(all(tool['type'] == 'function' for tool in built))
 
     def test_dispatch_rejects_bad_arguments(self):

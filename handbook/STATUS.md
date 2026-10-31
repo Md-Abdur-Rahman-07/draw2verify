@@ -8,7 +8,7 @@ are detailed implementation guides for their topics, not the schedule.
 |---|-----------|-------|
 | 1 | Repository and handbook | foundation prepared |
 | 2 | Seed dataset | prepared and locally validated (10 dev / 20 heldout) |
-| 3 | Model adapters and tools | IN PROGRESS (steps 1–2 done: adapter probed; 4 tools live) |
+| 3 | Model adapters and tools | IN PROGRESS (steps 1–3 done: adapter probed; 5 tools live) |
 | 4 | Agentic investigation loop | pending |
 | 5 | Independent verification | pending |
 | 6 | Feedback and tested alternatives | pending |
@@ -20,6 +20,8 @@ are detailed implementation guides for their topics, not the schedule.
 - Four case tools (record_evidence, update_graph, set_checklist,
   request_clarification) with exact argument schemas, case-scoped context,
   append-only event log, graph schema v2, and clarification answers.
+- inspect_image tool: bounded Pillow crops of original.png, reader-model
+  readings stored as image_reading evidence, repeat cache (no second API call).
 - Two UI pages: investigation and evaluation; responsive plain HTML/CSS/JS.
 - Local image upload validation, case creation/history, task clarification, event display.
 - Explicit demo draft → failed review → feedback → revised draft → demo pass.
@@ -47,8 +49,8 @@ unknown; TRANSCRIBE_MODEL stays blank.
 - Continuation round-trip (function_call_output): parsed but not yet verified
   against the real API; scheduled for Milestone 4.
 - Voice transcription; agent-selected tool loop and resume.
-- Remaining tools (inspect_image, run_simulation, test_alternative,
-  submit_report); ngspice integration and interactive simulation plots.
+- Remaining tools (run_simulation, test_alternative, submit_report);
+  ngspice integration and interactive simulation plots.
 - Independent verifier and retry policy; ground-truth scorer and suite runner.
 - Production schematic/BOM/simulation exports; deployment/authentication/multi-user isolation.
 
@@ -97,3 +99,15 @@ calls these tools yet; stale-marking covers simulations/verification records
 that carry graph_version; old cases without the new fields are read
 defensively (no stored data to migrate).
 Next: milestone 3 step 3 (inspect_image) or Milestone 4 loop design.
+
+2026-10-31: milestone 3, step 3 (inspect_image) implemented, no network calls.
+Files: agent_kit/tools/inspect_image.py (crop/upscale/cap, READER_INSTRUCTIONS,
+strict JSON reply parsing, repeat cache), agent_kit/tools/schemas.py (5th
+schema + IMPLEMENTED), tests/test_inspect_image.py; one stale assertion in
+tests/test_tools.py updated from 4 to 5 tools.
+Tests: 64 offline tests passed (49 pre-existing + 15 new, client.respond
+mocked), `.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+Limitations: reader reply shape is prescribed by prompt but unverified against
+a live READER_MODEL call; crop cache matches exact question text only; 3 of 8
+tools still raise FeatureNotImplemented; no agent loop calls the tools yet.
+Next: remaining milestone 3 tools or Milestone 4 loop design.
