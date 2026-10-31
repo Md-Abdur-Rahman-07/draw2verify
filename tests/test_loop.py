@@ -258,9 +258,9 @@ class LoopTests(LoopCase):
         self.assertTrue(case['turns'][1]['ok'])
         conversation = json.loads((self.ctx.case_dir / 'conversation.json')
                                   .read_text(encoding='utf-8'))
-        first_out = [item for item in conversation
-                     if item.get('type') == 'function_call_output'
-                     and item.get('call_id') == 'call_1'][0]['output']
+        first_out = json.loads([item for item in conversation
+                                if item.get('type') == 'function_call_output'
+                                and item.get('call_id') == 'call_1'][0]['output'])
         self.assertFalse(first_out['ok'])
         self.assertIn('error', first_out)
 
@@ -322,7 +322,7 @@ class LoopTests(LoopCase):
                   if item.get('call_id') == 'call_zzz'
                   and item.get('type') == 'function_call_output']
         self.assertEqual(len(filled), 1)
-        self.assertEqual(filled[0]['output'], saved_output)
+        self.assertEqual(json.loads(filled[0]['output']), saved_output)
 
     def test_crash_recovery_executes_missing_call_once(self):
         conversation = [
@@ -404,9 +404,9 @@ class LoopTests(LoopCase):
         self.assertFalse(case['turns'][0]['ok'])
         conversation = json.loads((self.ctx.case_dir / 'conversation.json')
                                   .read_text(encoding='utf-8'))
-        first_out = [item for item in conversation
-                     if item.get('type') == 'function_call_output'
-                     and item.get('call_id') == 'call_1'][0]['output']
+        first_out = json.loads([item for item in conversation
+                                if item.get('type') == 'function_call_output'
+                                and item.get('call_id') == 'call_1'][0]['output'])
         self.assertEqual(first_out['error'], 'unknown_tool')
 
     def test_definitions_lists_seven_tools(self):
@@ -431,6 +431,57 @@ class LoopTests(LoopCase):
                               path.name)
         self.assertNotIn('ground_truth', (ROOT / 'agent' / 'loop.py')
                          .read_text(encoding='utf-8'))
+
+    def test_function_call_output_item_holds_json_string(self):
+        self.fake.script = [
+            make_response([('call_1', 'record_evidence',
+                            {'evidence': evidence_obs()}),
+                           ('call_2', 'set_checklist',
+                            {'items': checklist_supported()})]),
+            make_response([('call_3', 'request_clarification',
+                            {'question': 'Help?'})]),
+        ]
+        case = agent_loop.run_agent(self.case['id'])
+        self.assertEqual(case['status'], 'needs_input')
+        conversation = json.loads((self.ctx.case_dir / 'conversation.json')
+                                  .read_text(encoding='utf-8'))
+        outputs = {item['call_id']: item['output']
+                   for item in conversation
+                   if item.get('type') == 'function_call_output'}
+        for call_id in ('call_1', 'call_2', 'call_3'):
+            self.assertIsInstance(outputs[call_id], str)
+            saved = json.loads((self.ctx.case_dir / 'calls' / f'{call_id}.json')
+                                   .read_text(encoding='utf-8'))
+            self.assertIsInstance(saved, dict)
+            self.assertEqual(json.loads(outputs[call_id]), saved)
+        self.assertIn('not executed: one tool per turn', outputs['call_2'])
+
+    def test_reconciled_output_item_holds_json_string(self):
+        conversation = [
+            {'role': 'user', 'content': [{'type': 'input_text', 'text': 'x'}]},
+            {'type': 'function_call', 'call_id': 'call_r',
+             'name': 'record_evidence',
+             'arguments': json.dumps({'evidence': evidence_obs()})},
+        ]
+        (self.ctx.case_dir / 'conversation.json').write_text(
+            json.dumps(conversation), encoding='utf-8')
+        case = progress.load(self.case['id'])
+        case['status'] = 'paused'
+        progress.save(case)
+        self.fake.script = [make_response(
+            [('call_9', 'request_clarification', {'question': 'Go on?'})])]
+        resumed = agent_loop.resume_run(self.case['id'])
+        self.assertEqual(resumed['status'], 'needs_input')
+        conversation = json.loads((self.ctx.case_dir / 'conversation.json')
+                                  .read_text(encoding='utf-8'))
+        filled = [item for item in conversation
+                  if item.get('call_id') == 'call_r'
+                  and item.get('type') == 'function_call_output']
+        self.assertEqual(len(filled), 1)
+        self.assertIsInstance(filled[0]['output'], str)
+        saved = json.loads((self.ctx.case_dir / 'calls' / 'call_r.json')
+                           .read_text(encoding='utf-8'))
+        self.assertEqual(json.loads(filled[0]['output']), saved)
 
 
 class ReportCase(unittest.TestCase):

@@ -9,7 +9,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 1 | Repository and handbook | foundation prepared |
 | 2 | Seed dataset | prepared and locally validated (10 dev / 20 heldout) |
 | 3 | Model adapters and tools | done (2026-10-31) |
-| 4 | Agentic investigation loop | IN PROGRESS (step 1 done: loop + submit_report) |
+| 4 | Agentic investigation loop | IN PROGRESS (steps 1-2 done: loop + submit_report + UI worker) |
 | 5 | Independent verification | pending |
 | 6 | Feedback and tested alternatives | pending |
 | 7 | Complete user experience | pending |
@@ -45,16 +45,17 @@ response in tests/fixtures/live_tool_call_response.json): function tool
 request shape, function_call output items, usage fields (input_tokens,
 output_tokens, total_tokens), the top-level "instructions" field, and a
 request ID being returned.
-Still UNCONFIRMED: the continuation input item (function_call_output; to be
-tested in Milestone 4) and response status/incomplete_details handling beyond
-the "completed" value seen so far. Transcription endpoint and model ID are
+CONFIRMED by a live continuation probe on 2026-10-31 with muse-spark-1.3
+(sanitized response in tests/fixtures/live_continuation_response.json): sending
+the turn-1 user message + output_items (including reasoning items) + a
+function_call_output whose "output" is a JSON STRING, with the same tools and
+parallel_tool_calls false, returns a normal text reply.
+Still UNCONFIRMED: response status/incomplete_details handling beyond the
+"completed" value seen so far. Transcription endpoint and model ID are
 unknown; TRANSCRIBE_MODEL stays blank.
 
 ## Not implemented
-- Continuation round-trip (function_call_output): parsed but not yet verified
-  against the real API; scheduled for Milestone 4.
-- Voice transcription; UI background worker for live runs (loop is
-  synchronous; investigate/continue still run inline).
+- Voice transcription.
 - Remaining tool test_alternative (Milestone 6) and interactive
   simulation plots.
 - Independent verifier and retry policy; ground-truth scorer and suite runner.
@@ -163,3 +164,21 @@ after a hard crash needs operator reset to paused; function_call_output
 round-trip still awaits the owner probe; test_alternative stays for
 Milestone 6.
 Next: Milestone 4, step 2 (UI background worker).
+
+2026-10-31: milestone 4, step 2 (UI background worker) implemented.
+No network calls; fake-model and synchronous-worker tests only. The live
+continuation probe (muse-spark-1.3) confirmed the function_call_output
+round-trip with a JSON-string "output".
+Files: agent/loop.py (string outputs), ui/jobs.py (single worker thread,
+409 on double start, startup recovery to paused/interrupted, injectable
+executor), ui/app.py (202 investigate/continue/answer, graph route,
+browser-safe case JSON with report summary), ui/templates/index.html +
+ui/static/app.js + ui/static/style.css (2 s polling, plain-word statuses,
+checklist/turns/question/graph/simulations/report views, draft banner),
+tests/test_jobs.py; stale assertions updated (live investigate 400 to 202).
+Tests: 143 passed (126 pre-existing + 17 new),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+Limitations: single worker (one live run at a time); pre-conversation
+failures (missing image/task) surface as execution_failed; drawn
+schematics wait for Milestone 7; test_alternative stays for Milestone 6.
+Next: Milestone 5, independent verification.

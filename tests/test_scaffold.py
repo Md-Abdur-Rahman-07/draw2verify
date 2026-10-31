@@ -21,10 +21,16 @@ class ScaffoldTests(unittest.TestCase):
         self.assertEqual(self.post(root+'/select',json={'selected':'proposal'}).json['selected'],'proposal')
         self.assertEqual(progress.load(c['id'])['mode'],'demo')
     def test_live_never_uses_demo(self):
+        from ui import jobs
+        previous=jobs.set_executor(jobs.SynchronousExecutor())
+        self.addCleanup(jobs.set_executor, previous)
         c=progress.create('Explain the circuit')
         r=self.post('/api/cases/'+c['id']+'/investigate',json={})
-        self.assertEqual(r.status_code,400);self.assertEqual(progress.load(c['id'])['revision'],0)
-        self.assertEqual(progress.load(c['id'])['mode'],'live')
+        self.assertEqual(r.status_code,202)
+        failed=progress.load(c['id'])
+        self.assertEqual(failed['status'],'execution_failed')
+        self.assertEqual(failed['revision'],0)
+        self.assertEqual(failed['mode'],'live')
     def test_upload_and_clarification(self):
         b=io.BytesIO();Image.new('RGB',(20,20),'white').save(b,format='PNG');b.seek(0)
         r=self.post('/api/cases',data={'image':(b,'test.png'),'task':''})

@@ -13,9 +13,22 @@ escapes are rejected, so tools can never reach ground_truth/ or evaluation/.
 GET /api/cases; POST /api/cases (multipart image, task); GET /api/cases/<id>.
 POST /api/cases/<id>/task {task}; POST /api/cases/<id>/investigate;
 POST /api/cases/<id>/verify; POST /api/cases/<id>/continue;
+POST /api/cases/<id>/answer {question_id, answer} (stores the answer, then
+resumes); GET /api/cases/<id>/graph (current graph JSON, 404 if none).
 POST /api/cases/<id>/select {selected: original|proposal}.
 POST /api/transcribe (audio); GET /api/evaluation; POST /api/evaluation/run.
-Current live service calls return 501 with not_implemented. Replace with background jobs in M2.
+Live investigate/continue/answer start a background job and return 202 at
+once (never run the loop inside a request); a second job for a running case
+returns 409. Live verify returns 501 until Milestone 5. Demo actions stay
+synchronous with 200. GET /api/cases/<id> returns the case plus
+report_summary (id, label, summary, outcome, findings, assumptions,
+unresolved) when a report exists; responses never contain conversation.json
+content, base64 image data, or filesystem paths (report.path is stripped).
+One worker thread per app process (ui/jobs.py, injectable executor for
+tests); job exceptions are logged without secrets and a case left "running"
+by a failed job becomes execution_failed. At app start, live cases stuck in
+"running" become paused/interrupted and resume from there. Demo cases are
+never touched by the worker or recovery.
 Never route an uploaded live case through demo functions.
 
 ## Stored data
@@ -28,8 +41,10 @@ resume), turns [{turn, tool, call_id, ok, usage, request_id}],
 budget {segment, limit, used}, pause_reason, created_at, updated_at.
 Loop statuses: running while a run executes; draft_ready after an accepted
 submit_report; needs_input while a clarification question is pending; paused
-with pause_reason api_error/turn_budget/no_tool_call (resumable);
-execution_failed on unexpected errors (not resumable).
+with pause_reason api_error/turn_budget/no_tool_call/interrupted
+(resumable); execution_failed on unexpected errors (not resumable).
+function_call_output items carry "output" as a JSON STRING (confirmed by
+the live continuation probe); calls/<call_id>.json keeps the dict.
 A draft report is labelled "draft: not independently verified" and never sets
 a verified status. One tool executes per turn; extra calls in a reply are
 answered "not executed: one tool per turn". A saved calls/<call_id>.json is

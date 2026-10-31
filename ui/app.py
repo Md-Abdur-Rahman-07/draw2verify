@@ -1,16 +1,17 @@
-"""Local scaffold UI. Live backend deliberately fails closed until implemented."""
-import io, json
+"""Local scaffold UI. Live agent runs execute in a background worker."""
+import io, json, re
 from threading import RLock
 from flask import Flask, request, jsonify, render_template, send_file, abort
 from PIL import Image, UnidentifiedImageError
-from agent_kit.progress import create, save, load, list_cases, directory
+from agent_kit.progress import create, save, load, list_cases, directory, answer_clarification
 from agent_kit.errors import FeatureNotImplemented
-from agent.loop import run_agent, resume_run
-from verification.service import verify_case
+from agent_kit.tools.context import ToolContext, ToolError
 from ui.demo import transition
+from ui.jobs import start_investigate, start_resume, recover_interrupted, JobConflict
 app = Flask(__name__, template_folder='templates', static_folder='static')
 app.config['MAX_CONTENT_LENGTH'] = 12 * 1024 * 1024
 LOCK = RLock()
+recover_interrupted()
 
 @app.before_request
 def local_only():
@@ -24,6 +25,8 @@ def local_only():
 def missing(error): return jsonify(error=str(error),status='not_implemented'),501
 @app.errorhandler(ValueError)
 def invalid(error): return jsonify(error=str(error)),400
+@app.errorhandler(JobConflict)
+def conflict(error): return jsonify(error=str(error)),409
 @app.errorhandler(FileNotFoundError)
 def absent(error): return jsonify(error='Case not found'),404
 @app.errorhandler(413)
@@ -56,7 +59,51 @@ def demo():
     c=create('Explain why the loaded divider misses 2.5 V and test an alternative.',mode='demo')
     return jsonify(c),201
 @app.get('/api/cases/<case_id>')
-def get_case(case_id): return jsonify(load(case_id))
+def get_case(case_id): return jsonify(public_case(load(case_id)))
+
+def _report_summary(case_id, report):
+    try:
+        number = str(report.get('id') or '')
+        if not re.fullmatch(r'r\d+', number): return None
+        record = json.loads(ToolContext(case_id).resolve('reports', number + '.json').read_text(encoding='utf-8'))
+        if not isinstance(record, dict): return None
+    except (ValueError, OSError, ToolError): return None
+    findings = record.get('findings') if isinstance(record.get('findings'), list) else []
+    assumptions = record.get('assumptions') if isinstance(record.get('assumptions'), list) else []
+    unresolved = record.get('unresolved') if isinstance(record.get('unresolved'), list) else []
+    return {'id': record.get('id'), 'label': record.get('label'), 'summary': record.get('summary'),
+        'outcome': record.get('outcome'), 'graph_version': record.get('graph_version'),
+        'findings': findings, 'assumptions': assumptions, 'unresolved': unresolved}
+
+def public_case(case):
+    """Case JSON safe for the browser: no file paths, no conversation, no image data."""
+    public = dict(case)
+    report = public.get('report')
+    if isinstance(report, dict):
+        public['report'] = {k: v for k, v in report.items() if k != 'path'}
+        public['report_summary'] = _report_summary(case['id'], report)
+    else:
+        public['report_summary'] = None
+    return public
+@app.get('/api/cases/<case_id>/graph')
+def graph(case_id):
+    c = load(case_id)
+    version = c.get('current_version')
+    if version is None: return jsonify(error='No graph version yet'), 404
+    path = ToolContext(case_id).resolve('graphs', 'v%d.json' % version)
+    if not path.is_file(): return jsonify(error='No graph version yet'), 404
+    return jsonify(json.loads(path.read_text(encoding='utf-8')))
+@app.post('/api/cases/<case_id>/answer')
+def answer(case_id):
+    with LOCK:
+        data = request.get_json(silent=True) or {}
+        c = load(case_id)
+        if c['mode'] != 'live': raise ValueError('Answers apply to live cases only')
+        result = answer_clarification(case_id, data.get('question_id'), data.get('answer'))
+        start_resume(case_id)
+        public = public_case(load(case_id))
+        public['answer'] = result
+        return jsonify(public), 202
 @app.get('/api/cases/<case_id>/image')
 def get_image(case_id): return send_file(directory(case_id)/'original.png')
 @app.post('/api/cases/<case_id>/task')
@@ -78,9 +125,22 @@ def act(case_id,action):
         if action not in ('investigate','verify','continue'): abort(404)
         if not c['task']: raise ValueError('Describe what you want to learn or change first')
         if c['mode']=='demo': return jsonify(transition(c,action))
-        if action=='investigate': return jsonify(run_agent(case_id))
-        if action=='verify': return jsonify(verify_case(case_id))
-        return jsonify(resume_run(case_id))
+        if action=='verify':
+            raise FeatureNotImplemented('Independent verification arrives in Milestone 5')
+        if c['status']=='running':
+            raise JobConflict('an agent job is already running for this case')
+        if action=='investigate':
+            if c['status']!='new': raise ValueError('Investigate starts new cases only')
+            start_investigate(case_id)
+            return jsonify(public_case(load(case_id))),202
+        if c['status']=='verification_failed':
+            raise ValueError('Feedback retries arrive in Milestone 6')
+        if c['status']=='needs_input' and c.get('pending_question') is not None:
+            raise ValueError('Answer the pending question first')
+        if c['status'] not in ('paused','needs_input'):
+            raise ValueError('Cannot continue from status %r' % (c['status'],))
+        start_resume(case_id)
+        return jsonify(public_case(load(case_id))),202
 @app.post('/api/transcribe')
 def transcribe(): raise FeatureNotImplemented('Voice input UI is ready. Implement the transcription adapter in milestone 1.')
 @app.get('/api/cases/<case_id>/snapshot')

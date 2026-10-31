@@ -98,7 +98,9 @@ def _execute_call(ctx, name, arguments, call_id):
 
 
 def _output_item(call_id, output):
-    return {'type': 'function_call_output', 'call_id': call_id, 'output': output}
+    # The live continuation probe confirmed "output" must be a JSON string.
+    return {'type': 'function_call_output', 'call_id': call_id,
+            'output': json.dumps(output)}
 
 
 def _reconcile_pending(ctx, conversation):

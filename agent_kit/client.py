@@ -11,9 +11,10 @@ tool request shape, function_call output items, usage fields (input_tokens,
 output_tokens, total_tokens), the top-level "instructions" field, and a
 request ID being returned.
 
-Still UNCONFIRMED, each isolated in one small function so a fix touches one
-place: the continuation input item (function_call_output_item; to be tested
-in Milestone 4) and response status/incomplete_details handling beyond the
+CONFIRMED by a live continuation probe on 2026-10-31 with muse-spark-1.3:
+sending the turn-1 messages + output_items + a function_call_output whose
+"output" is a JSON string returns a normal reply (function_call_output_item).
+Still UNCONFIRMED: response status/incomplete_details handling beyond the
 "completed" value seen so far (parse_completed_response).
 
 Model IDs always come from settings.model(role). Never log the API key, the
@@ -148,7 +149,8 @@ def build_function_tools(tool_definitions):
 def function_call_output_item(call_id, output):
     """Build a continuation input item for a finished tool call.
 
-    UNCONFIRMED; to be tested in Milestone 4.
+    CONFIRMED by the live continuation probe (2026-10-31, muse-spark-1.3);
+    pass "output" as a JSON string.
     """
     return {'type': 'function_call_output', 'call_id': call_id, 'output': output}
 

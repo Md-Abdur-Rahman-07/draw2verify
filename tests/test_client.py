@@ -165,6 +165,16 @@ class ClientTests(unittest.TestCase):
         for key in ('input_tokens', 'output_tokens', 'total_tokens'):
             self.assertIn(key, response.usage)
 
+    def test_live_continuation_fixture_parses_as_text_reply(self):
+        payload = json.loads(
+            (FIXTURES / 'live_continuation_response.json').read_text(encoding='utf-8'))
+        self.session.post.return_value = make_http(200, payload)
+        response = self.respond()
+        self.assertEqual(response.status, 'completed')
+        self.assertTrue(response.text)
+        self.assertEqual(response.tool_calls, [])
+        self.assertIn('total_tokens', response.usage)
+
     def test_invalid_tool_arguments_raise(self):
         payload = text_payload('x')
         payload['output'].append({'type': 'function_call', 'call_id': 'c1',

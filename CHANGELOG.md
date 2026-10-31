@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-31 — milestone 4, step 2: UI background worker and live routes
+Live continuation probe succeeded (muse-spark-1.3): turn-1 messages plus
+output_items and a function_call_output with a JSON-string "output" return a
+normal reply. The loop now sends string outputs (calls/*.json keeps dicts).
+Added ui/jobs.py (single worker thread, 409 on double start, startup recovery
+of stuck "running" to paused/interrupted, injectable executor for tests),
+live routes (202 investigate/continue/answer, 404-safe graph, case JSON with
+report summary and no paths), and UI polling plus checklist/turns/question/
+graph/simulations/report views with a draft banner. 143/143 offline tests pass
+(fake model, synchronous fake worker).
+
 ## 2026-10-31 — milestone 4, step 1: agent loop and submit_report
 Added synchronous run_agent/resume_run (one tool per turn, persisted
 conversation, idempotent calls/, turn records, budget and pause handling) and
