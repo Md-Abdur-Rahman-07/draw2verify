@@ -14,11 +14,20 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent_kit import progress
+from PIL import Image
+
+from agent_kit import client, progress
+from agent_kit.errors import ModelServiceError
 from agent_kit.tools import registry
 from agent_kit.tools.context import ToolContext, ToolError
-from tests.test_loop import checklist_supported, evidence_obs
+from tests.test_loop import (
+    FakeModel,
+    checklist_supported,
+    evidence_obs,
+    make_response,
+)
 from verification import service as verification_service
+from verification import verify_claims, verify_image
 
 ROOT = Path(__file__).resolve().parents[1]
 SIM1 = '1111111111111111'
@@ -83,6 +92,10 @@ class VerifyCase(unittest.TestCase):
         runs = patch.object(progress, 'RUNS', Path(self.tmp.name))
         runs.start()
         self.addCleanup(runs.stop)
+        guard = patch.object(client, 'respond',
+                             side_effect=AssertionError('model not stubbed'))
+        guard.start()
+        self.addCleanup(guard.stop)
         self.case = progress.create('Reach 6 V at OUT')
         self.ctx = ToolContext(self.case['id'])
 
@@ -265,8 +278,8 @@ class VerificationTests(VerifyCase):
         self.assertNotEqual(summary['overall'], 'passed')
         self.assertEqual(self.check_statuses(case), {
             'structure': 'pass', 'simulation': 'pass',
-            'checklist': 'inconclusive', 'image': 'not_run',
-            'claims': 'not_run'})
+            'checklist': 'pass', 'image': 'inconclusive',
+            'claims': 'inconclusive'})
         self.assertEqual(summary['goal_summary']['original'],
                          {'graph_version': 1, 'goal_status': 'not_met'})
         self.assertEqual(summary['goal_summary']['alternatives'],
@@ -493,13 +506,455 @@ class VerificationTests(VerifyCase):
             {check['check_id']: check['status']
              for check in summary['checks']},
             {'structure': 'pass', 'simulation': 'pass',
-             'checklist': 'inconclusive', 'image': 'not_run',
-             'claims': 'not_run'})
+             'checklist': 'pass', 'image': 'inconclusive',
+             'claims': 'inconclusive'})
         fetched = client.get('/api/cases/%s' % self.case['id']).json
         self.assertEqual(fetched['verification']['overall'], 'inconclusive')
         self.assertEqual(
             fetched['report_summary']['alternatives'][0]['goal_status'],
             'met')
+
+
+def divider_reading(node_ids=('vin', 'out', 'gnd'), ground='gnd', values=None,
+                    drop=(), nulls=()):
+    vin, out, gnd = node_ids
+    values = values or {}
+    nulls = set(nulls)
+    drop = set(drop)
+
+    def comp(cid, ctype, value, unit, terminals):
+        if cid in nulls:
+            value = None
+        if cid in values:
+            value, unit = values[cid]
+        return {'id': cid, 'type': ctype, 'value': value, 'unit': unit,
+                'nodes': list(terminals)}
+
+    comps = [
+        comp('V1', 'voltage_source', 12, 'V', [vin, gnd]),
+        comp('R1', 'resistor', 10000, 'ohm', [vin, out]),
+        comp('R2', 'resistor', 10000, 'ohm', [out, gnd]),
+        comp('RL', 'resistor', 10000, 'ohm', [out, gnd]),
+        comp('C1', 'capacitor', 100, 'nF', [out, gnd]),
+    ]
+    return {
+        'components': [entry for entry in comps if entry['id'] not in drop],
+        'nodes': [{'id': vin, 'labels': []}, {'id': out, 'labels': []},
+                  {'id': gnd,
+                   'labels': ['ground'] if gnd == ground else []}],
+        'ground_node': ground,
+        'uncertainties': [],
+    }
+
+
+def judge_all_supported():
+    return {
+        'findings': [
+            {'finding_id': 'F1', 'verdict': 'supported',
+             'reason': 'Matches the cited sim value.'},
+            {'finding_id': 'F2', 'verdict': 'supported',
+             'reason': 'Matches the cited sim value.'},
+        ],
+        'goal_status': {
+            'original': 'agree',
+            'alternatives': [{'id': 'A1', 'assessment': 'agree'}],
+        },
+        'task_coverage': {'addressed': True, 'missing': []},
+        'overclaims': [],
+    }
+
+
+class ModelCase(VerifyCase):
+    def setUp(self):
+        super().setUp()
+        env = patch.dict(os.environ, {'VERIFIER_MODEL': 'fake-model'})
+        env.start()
+        self.addCleanup(env.stop)
+        Image.new('RGB', (64, 48), 'white').save(
+            self.ctx.case_dir / 'original.png')
+        self.fake = FakeModel([])
+        responder = patch.object(client, 'respond', self.fake)
+        responder.start()
+        self.addCleanup(responder.stop)
+
+    def draft_record(self):
+        self.setup_clean_draft()
+        record = json.loads((self.ctx.case_dir / 'reports' / 'r1.json')
+                            .read_text(encoding='utf-8'))
+        return record, progress.load(self.case['id'])
+
+    def reading_response(self, reading, **kwargs):
+        return make_response(text=json.dumps(reading), **kwargs)
+
+    def judge_response(self, judgment, **kwargs):
+        return make_response(text=json.dumps(judgment), **kwargs)
+
+
+class BlindImageTests(ModelCase):
+    def test_blind_call_sees_only_image_and_instructions(self):
+        record, case = self.draft_record()
+        self.fake.script = [self.reading_response(divider_reading())]
+        result = verify_image.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'pass')
+        self.assertEqual(len(self.fake.calls), 1)
+        call = self.fake.calls[0]
+        self.assertEqual(call['role'], 'verifier')
+        self.assertEqual(call['instructions'],
+                         verify_image.BLIND_READER_INSTRUCTIONS)
+        self.assertEqual(len(call['messages']), 1)
+        content = call['messages'][0]['content']
+        self.assertEqual(len(content), 1)
+        self.assertEqual(content[0]['type'], 'input_image')
+        blob = json.dumps(call['messages'])
+        for secret in ('Reach 6 V at OUT', 'parallels R2',
+                       'R1 at 5k instead', 'OUT measures 4 V'):
+            self.assertNotIn(secret, blob)
+
+    def test_matching_reading_with_renamed_nodes_passes(self):
+        record, case = self.draft_record()
+        reading = divider_reading(node_ids=('X', 'Y', 'Z'), ground='Z',
+                                  values={'R1': (10, 'kOhm')})
+        self.fake.script = [self.reading_response(reading)]
+        result = verify_image.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'pass')
+        self.assertIn('agreement', json.dumps(result['notes']))
+
+    def test_wrong_value_fails_with_location(self):
+        record, case = self.draft_record()
+        reading = divider_reading(values={'R2': (1000, 'ohm')})
+        self.fake.script = [self.reading_response(reading)]
+        result = verify_image.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'fail')
+        locations = [issue['location'] for issue in result['issues']]
+        self.assertIn('R2', locations)
+        self.assertIn('differs', json.dumps(result['issues']))
+
+    def test_missing_component_fails(self):
+        record, case = self.draft_record()
+        reading = divider_reading(drop=('RL',))
+        self.fake.script = [self.reading_response(reading)]
+        result = verify_image.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'fail')
+        self.assertIn('RL', [issue['location']
+                             for issue in result['issues']])
+
+    def test_swapped_led_polarity_fails(self):
+        registry.dispatch('record_evidence', self.ctx,
+                          {'evidence': evidence_obs('D1 drawn')})
+        registry.dispatch('set_checklist', self.ctx,
+                          {'items': checklist_supported()})
+        registry.dispatch('update_graph', self.ctx, {'graph': {
+            'created_by': 'agent', 'note': 'led',
+            'nodes': [{'id': 'n1', 'labels': []},
+                      {'id': 'gnd', 'labels': ['ground']}],
+            'ground_node': 'gnd',
+            'components': [
+                {'id': 'D1', 'type': 'led', 'value': None, 'unit': '',
+                 'nodes': ['n1', 'gnd'], 'evidence_ids': ['E1'],
+                 'origin': 'drawn', 'model': 'LED_RED_GENERIC', 'notes': ''},
+                {'id': 'R1', 'type': 'resistor', 'value': 1000, 'unit': 'ohm',
+                 'nodes': ['n1', 'gnd'], 'evidence_ids': ['E1'],
+                 'origin': 'drawn', 'model': None, 'notes': ''},
+            ],
+            'assumptions': [], 'uncertainties': []}})
+        report = divider_report()
+        report['original'] = {'graph_version': 1,
+                              'goal_status': 'not_applicable', 'sim_ids': []}
+        report['alternatives'] = []
+        report['findings'] = [{
+            'id': 'F1', 'claim': 'D1 is drawn with R1 to ground.',
+            'kind': 'observed', 'evidence_ids': ['E1'], 'sim_ids': [],
+            'checklist_ids': ['C1']}]
+        registry.dispatch('submit_report', self.ctx, {'report': report})
+        record = json.loads((self.ctx.case_dir / 'reports' / 'r1.json')
+                            .read_text(encoding='utf-8'))
+        reading = {
+            'components': [
+                {'id': 'D1', 'type': 'led', 'value': None, 'unit': '',
+                 'nodes': ['gnd', 'n1']},
+                {'id': 'R1', 'type': 'resistor', 'value': 1000,
+                 'unit': 'ohm', 'nodes': ['n1', 'gnd']},
+            ],
+            'nodes': [{'id': 'n1', 'labels': []},
+                      {'id': 'gnd', 'labels': ['ground']}],
+            'ground_node': 'gnd',
+            'uncertainties': [],
+        }
+        self.fake.script = [self.reading_response(reading)]
+        result = verify_image.run(self.ctx, record,
+                                  progress.load(self.case['id']))
+        self.assertEqual(result['status'], 'fail')
+        self.assertIn('D1', [issue['location']
+                             for issue in result['issues']])
+        self.assertIn('Polarity', json.dumps(result['issues']))
+
+    def test_reader_null_value_fails(self):
+        record, case = self.draft_record()
+        reading = divider_reading(nulls=('R2',))
+        self.fake.script = [self.reading_response(reading)]
+        result = verify_image.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'fail')
+        self.assertIn('R2', [issue['location']
+                             for issue in result['issues']])
+
+    def test_reader_null_ok_with_user_answer(self):
+        registry.dispatch('record_evidence', self.ctx,
+                          {'evidence': evidence_obs('R1 reads 10k')})
+        registry.dispatch('record_evidence', self.ctx, {'evidence': {
+            'kind': 'user_answer', 'source_image': 'original', 'region': None,
+            'observation': 'R2 is 10k.', 'confidence': 'high',
+            'uncertainty': None}})
+        registry.dispatch('set_checklist', self.ctx,
+                          {'items': checklist_supported()})
+        graph = divider_graph()
+        for entry in graph['components']:
+            if entry['id'] == 'R2':
+                entry['evidence_ids'] = ['E1', 'E2']
+        registry.dispatch('update_graph', self.ctx, {'graph': graph})
+        report = divider_report()
+        report['original'] = {'graph_version': 1,
+                              'goal_status': 'not_applicable', 'sim_ids': []}
+        report['alternatives'] = []
+        report['findings'] = [{
+            'id': 'F1', 'claim': 'R2 is 10k per the user.',
+            'kind': 'observed', 'evidence_ids': ['E1'], 'sim_ids': [],
+            'checklist_ids': ['C1']}]
+        registry.dispatch('submit_report', self.ctx, {'report': report})
+        record = json.loads((self.ctx.case_dir / 'reports' / 'r1.json')
+                            .read_text(encoding='utf-8'))
+        reading = divider_reading(nulls=('R2',))
+        self.fake.script = [self.reading_response(reading)]
+        result = verify_image.run(self.ctx, record,
+                                  progress.load(self.case['id']))
+        self.assertEqual(result['status'], 'pass')
+
+    def test_assumed_source_ignored(self):
+        registry.dispatch('record_evidence', self.ctx,
+                          {'evidence': evidence_obs('R1 reads 1k')})
+        registry.dispatch('set_checklist', self.ctx,
+                          {'items': checklist_supported()})
+        registry.dispatch('update_graph', self.ctx, {'graph': {
+            'created_by': 'agent', 'note': 'assumed supply',
+            'nodes': [{'id': 'n1', 'labels': []},
+                      {'id': 'gnd', 'labels': ['ground']}],
+            'ground_node': 'gnd',
+            'components': [
+                {'id': 'V9', 'type': 'voltage_source', 'value': 5,
+                 'unit': 'V', 'nodes': ['n1', 'gnd'],
+                 'evidence_ids': ['E1'], 'origin': 'assumed', 'model': None,
+                 'notes': ''},
+                {'id': 'R1', 'type': 'resistor', 'value': 1000, 'unit': 'ohm',
+                 'nodes': ['n1', 'gnd'], 'evidence_ids': ['E1'],
+                 'origin': 'drawn', 'model': None, 'notes': ''},
+            ],
+            'assumptions': [{'id': 'ASM1', 'text': 'Assume a 5 V supply.',
+                             'component_ids': ['V9']}],
+            'uncertainties': []}})
+        report = divider_report()
+        report['original'] = {'graph_version': 1,
+                              'goal_status': 'not_applicable', 'sim_ids': []}
+        report['alternatives'] = []
+        report['findings'] = [{
+            'id': 'F1', 'claim': 'R1 is 1k to ground.',
+            'kind': 'observed', 'evidence_ids': ['E1'], 'sim_ids': [],
+            'checklist_ids': ['C1']}]
+        registry.dispatch('submit_report', self.ctx, {'report': report})
+        record = json.loads((self.ctx.case_dir / 'reports' / 'r1.json')
+                            .read_text(encoding='utf-8'))
+        reading = {
+            'components': [{'id': 'R1', 'type': 'resistor', 'value': 1000,
+                            'unit': 'ohm', 'nodes': ['n1', 'gnd']}],
+            'nodes': [{'id': 'n1', 'labels': []},
+                      {'id': 'gnd', 'labels': ['ground']}],
+            'ground_node': 'gnd',
+            'uncertainties': [],
+        }
+        self.fake.script = [self.reading_response(reading)]
+        result = verify_image.run(self.ctx, record,
+                                  progress.load(self.case['id']))
+        self.assertEqual(result['status'], 'pass')
+
+    def test_malformed_reader_json_is_inconclusive(self):
+        record, case = self.draft_record()
+        self.fake.script = [make_response(text='not json{{')]
+        result = verify_image.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'inconclusive')
+        self.assertIsNotNone(result['model_call'])
+
+    def test_image_api_error_is_inconclusive(self):
+        record, case = self.draft_record()
+        self.fake.script = [ModelServiceError('busy', status_code=503,
+                                              retryable=True)]
+        result = verify_image.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'inconclusive')
+        self.assertIsNone(result['model_call'])
+
+    def test_blind_cache_reused_only_on_full_match(self):
+        record, case = self.draft_record()
+        self.fake.script = [self.reading_response(divider_reading())]
+        first = verify_image.run(self.ctx, record, case)
+        self.assertEqual(first['status'], 'pass')
+        self.assertEqual(len(self.fake.calls), 1)
+        self.assertFalse(first['model_call']['reused'])
+        second = verify_image.run(self.ctx, record, case)
+        self.assertEqual(second['status'], 'pass')
+        self.assertEqual(len(self.fake.calls), 1)
+        self.assertTrue(second['model_call']['reused'])
+        self.assertIn('reused', json.dumps(second['notes']))
+        cache_path = self.ctx.case_dir / 'verification' / 'blind_reading.json'
+        good = json.loads(cache_path.read_text(encoding='utf-8'))
+        for key, bad in (('image_sha256', 'bad'), ('model', 'other-model'),
+                         ('instructions_sha256', 'bad')):
+            with self.subTest(key=key):
+                tampered = dict(good)
+                tampered[key] = bad
+                cache_path.write_text(json.dumps(tampered), encoding='utf-8')
+                calls_before = len(self.fake.calls)
+                self.fake.script = [self.reading_response(divider_reading())]
+                rerun = verify_image.run(self.ctx, record, case)
+                self.assertEqual(rerun['status'], 'pass')
+                self.assertEqual(len(self.fake.calls), calls_before + 1)
+                self.assertFalse(rerun['model_call']['reused'])
+        cache_path.write_text('not json', encoding='utf-8')
+        calls_before = len(self.fake.calls)
+        self.fake.script = [self.reading_response(divider_reading())]
+        rerun = verify_image.run(self.ctx, record, case)
+        self.assertEqual(rerun['status'], 'pass')
+        self.assertEqual(len(self.fake.calls), calls_before + 1)
+
+
+class ClaimsJudgeTests(ModelCase):
+    def test_judge_input_and_all_supported_pass(self):
+        record, case = self.draft_record()
+        self.fake.script = [self.judge_response(judge_all_supported())]
+        result = verify_claims.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'pass')
+        call = self.fake.calls[0]
+        self.assertEqual(call['role'], 'verifier')
+        self.assertEqual(call['instructions'],
+                         verify_claims.CLAIMS_JUDGE_INSTRUCTIONS)
+        kinds = [part['type'] for part in call['messages'][0]['content']]
+        self.assertIn('input_text', kinds)
+        self.assertIn('input_image', kinds)
+        text = call['messages'][0]['content'][0]['text']
+        for expected in ('Reach 6 V at OUT', 'OUT measures 4 V',
+                         'V(out)', 'independent_check'):
+            self.assertIn(expected, text)
+
+    def test_unsupported_finding_fails(self):
+        record, case = self.draft_record()
+        judgment = judge_all_supported()
+        judgment['findings'][0] = {'finding_id': 'F1',
+                                   'verdict': 'unsupported',
+                                   'reason': 'No sim shows 4 V.'}
+        self.fake.script = [self.judge_response(judgment)]
+        result = verify_claims.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'fail')
+        self.assertIn('F1', [issue['location']
+                             for issue in result['issues']])
+
+    def test_uncertain_only_is_inconclusive(self):
+        record, case = self.draft_record()
+        judgment = judge_all_supported()
+        judgment['findings'][0]['verdict'] = 'uncertain'
+        self.fake.script = [self.judge_response(judgment)]
+        result = verify_claims.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'inconclusive')
+
+    def test_missing_verdict_is_inconclusive(self):
+        record, case = self.draft_record()
+        judgment = judge_all_supported()
+        judgment['findings'] = judgment['findings'][:1]
+        self.fake.script = [self.judge_response(judgment)]
+        result = verify_claims.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'inconclusive')
+
+    def test_goal_disagree_fails(self):
+        record, case = self.draft_record()
+        judgment = judge_all_supported()
+        judgment['goal_status']['original'] = 'disagree'
+        self.fake.script = [self.judge_response(judgment)]
+        result = verify_claims.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'fail')
+        self.assertIn('original', [issue['location']
+                                   for issue in result['issues']])
+
+    def test_overclaim_fails(self):
+        record, case = self.draft_record()
+        judgment = judge_all_supported()
+        judgment['overclaims'] = ['Safe to build at home.']
+        self.fake.script = [self.judge_response(judgment)]
+        result = verify_claims.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'fail')
+        self.assertIn('Overclaim', json.dumps(result['issues']))
+
+    def test_task_not_addressed_fails(self):
+        record, case = self.draft_record()
+        judgment = judge_all_supported()
+        judgment['task_coverage'] = {'addressed': False,
+                                     'missing': ['6 V target']}
+        self.fake.script = [self.judge_response(judgment)]
+        result = verify_claims.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'fail')
+        self.assertIn('task', [issue['location']
+                               for issue in result['issues']])
+
+
+class VerifyStep2FlowTests(ModelCase):
+    def test_all_checks_passing_marks_verified(self):
+        self.setup_clean_draft()
+        self.fake.script = [
+            self.reading_response(divider_reading()),
+            self.judge_response(judge_all_supported()),
+        ]
+        case = verification_service.verify_case(self.case['id'])
+        self.assertEqual(case['verification']['overall'], 'passed')
+        self.assertEqual(case['status'], 'verified')
+        self.assertEqual(self.check_statuses(case), {
+            'structure': 'pass', 'simulation': 'pass', 'checklist': 'pass',
+            'image': 'pass', 'claims': 'pass'})
+        stored = json.loads((self.ctx.case_dir / 'verification' / 'v1.json')
+                            .read_text(encoding='utf-8'))
+        self.assertEqual(len(stored['model_calls']), 2)
+
+    def test_activity_set_during_run_and_cleared_after(self):
+        self.setup_clean_draft()
+        self.fake.script = [
+            self.reading_response(divider_reading()),
+            self.judge_response(judge_all_supported()),
+        ]
+        seen = {}
+        real_run = verify_claims.run
+
+        def spy(ctx, report, case):
+            seen.update(progress.load(self.case['id']).get('activity') or {})
+            return real_run(ctx, report, case)
+
+        with patch.object(verify_claims, 'run', side_effect=spy):
+            case = verification_service.verify_case(self.case['id'])
+        self.assertEqual(seen, {'phase': 'verifying', 'step': 'claims review',
+                                'model': 'fake-model'})
+        self.assertIsNone(case.get('activity'))
+
+    def test_verification_usage_added_to_totals(self):
+        self.setup_clean_draft()
+        image_usage = {'input_tokens': 10, 'output_tokens': 5,
+                       'total_tokens': 15}
+        claims_usage = {'input_tokens': 20, 'output_tokens': 7,
+                        'total_tokens': 27}
+        image = self.reading_response(divider_reading(), usage=image_usage)
+        image.duration_s = 1.0
+        judge = self.judge_response(judge_all_supported(), usage=claims_usage)
+        judge.duration_s = 2.0
+        self.fake.script = [image, judge]
+        case = verification_service.verify_case(self.case['id'])
+        self.assertEqual(case['status'], 'verified')
+        total = case['usage_total']
+        self.assertEqual(total['input_tokens'], 30)
+        self.assertEqual(total['output_tokens'], 12)
+        self.assertEqual(total['total_tokens'], 42)
+        self.assertEqual(total['turns'], 2)
+        self.assertAlmostEqual(total['duration_s'], 3.0)
 
 
 if __name__ == '__main__':

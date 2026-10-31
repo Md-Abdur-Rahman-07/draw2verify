@@ -168,6 +168,13 @@ def _pause(case, ctx, reason):
     ctx.save_case(case)
 
 
+def _agent_model():
+    try:
+        return settings.model('agent')
+    except Exception:
+        return None
+
+
 def _run_segments(case_id, limit):
     ctx = ToolContext(case_id)
     case = ctx.load_case()
@@ -192,6 +199,12 @@ def _run_segments(case_id, limit):
             if int(budget.get('used') or 0) >= int(budget.get('limit') or 0):
                 _pause(case, ctx, 'turn_budget')
                 break
+            case['activity'] = {
+                'phase': 'investigating',
+                'turn': len(case.get('turns') or []) + 1,
+                'model': _agent_model(),
+            }
+            ctx.save_case(case)
             try:
                 response = client.respond(
                     role='agent', instructions=instructions,
@@ -245,9 +258,13 @@ def _run_segments(case_id, limit):
                 break
             if output.get('ok') and first.name == 'request_clarification':
                 break
+        case = ctx.load_case()
+        case['activity'] = None
+        ctx.save_case(case)
     except Exception:
         case = ctx.load_case()
         case['status'] = 'execution_failed'
+        case['activity'] = None
         ctx.save_case(case)
         _save_conversation(ctx, conversation)
         raise

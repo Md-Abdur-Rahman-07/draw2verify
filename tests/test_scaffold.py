@@ -48,12 +48,22 @@ class ScaffoldTests(unittest.TestCase):
     def test_evaluation_has_no_fabricated_scores(self):
         self.assertIsNone(self.client.get('/api/evaluation').json['scores'])
         self.assertEqual(self.post('/api/evaluation/run',json={}).status_code,501)
-    def test_verification_step2_checks_not_run(self):
+    def test_verification_model_checks_fail_closed_on_api_error(self):
+        from unittest.mock import patch as mock_patch
+        from agent_kit import client
+        from agent_kit.errors import ModelServiceError
+        from agent_kit.tools.context import ToolContext
         from verification import verify_claims, verify_image
-        for module in (verify_claims, verify_image):
-            result = module.run(None, {}, {})
-            self.assertEqual(result['status'], 'not_run')
-            self.assertNotEqual(result['status'], 'pass')
+        case = progress.create('Explain the circuit')
+        ctx = ToolContext(case['id'])
+        with mock_patch.object(
+                client, 'respond',
+                side_effect=ModelServiceError('down', status_code=503,
+                                              retryable=True)):
+            for module in (verify_claims, verify_image):
+                result = module.run(ctx, {}, {'task': '', 'checklist': []})
+                self.assertEqual(result['status'], 'inconclusive')
+                self.assertNotEqual(result['status'], 'pass')
     def test_pages(self):
         for path in ('/','/evaluation','/static/app.js','/static/style.css'):
             with self.client.get(path) as response:

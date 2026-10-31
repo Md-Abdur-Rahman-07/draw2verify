@@ -189,6 +189,24 @@ class LoopTests(LoopCase):
         self.assertEqual(total['turns'], 2)
         self.assertAlmostEqual(total['duration_s'], 4.0)
 
+    def test_loop_sets_and_clears_activity(self):
+        seen = {}
+
+        def spy(**kwargs):
+            if not seen:
+                seen.update(
+                    progress.load(self.case['id']).get('activity') or {})
+            return self.fake(**kwargs)
+
+        self.fake.script = [make_response(
+            [('call_1', 'request_clarification', {'question': 'Q?'})])]
+        with patch.dict(os.environ, {'AGENT_MODEL': ''}):
+            with patch.object(client, 'respond', side_effect=spy):
+                case = agent_loop.run_agent(self.case['id'])
+        self.assertEqual(seen, {'phase': 'investigating', 'turn': 1,
+                                'model': None})
+        self.assertIsNone(case.get('activity'))
+
     def test_clarification_pause_and_resume(self):
         registry.dispatch('record_evidence', self.ctx,
                           {'evidence': evidence_obs()})

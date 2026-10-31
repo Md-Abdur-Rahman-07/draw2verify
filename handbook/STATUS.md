@@ -10,7 +10,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 2 | Seed dataset | prepared and locally validated (10 dev / 20 heldout) |
 | 3 | Model adapters and tools | done (2026-10-31) |
 | 4 | Agentic investigation loop | done (2026-10-31) |
-| 5 | Independent verification | IN PROGRESS (step 1: report v2 + deterministic checks) |
+| 5 | Independent verification | IN PROGRESS (steps 1-2 done: deterministic + model checks) |
 | 6 | Feedback and tested alternatives | pending |
 | 7 | Complete user experience | pending |
 | 8 | Evaluation and submission | pending |
@@ -242,3 +242,23 @@ not_run, checklist inconclusive); measured-number matching covers V/A
 units only; Continue after failed/inconclusive verification waits for
 Milestone 6.
 Next: Milestone 5, step 2 (model-based checks).
+
+2026-10-31: milestone 5, step 2 (model-based checks) implemented.
+No network calls; fake-model tests only (client.respond always patched;
+settings auto-loads .env so unpatched calls would reach the live API).
+Files: verification/graph_compare.py (blind-vs-agent comparison with node
+renaming, SI values, polarity, capped search), verify_image.py (blind
+reading with role verifier, image-only input, blind_reading.json cache),
+verify_claims.py (judge over task/report/evidence/sims/graphs/image),
+verify_checklist.py (pass-through; coverage judged by claims),
+verification/service.py (activity phases, per-call usage into the record
+and usage_total), agent/loop.py (investigating activity per turn),
+tests/test_verification.py (+22 tests); stale assertions updated
+(checklist pass, image/claims inconclusive-unconfigured).
+Tests: 190 passed (168 pre-existing + 22 new),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+Limitations: blind comparison is structural only (no tolerance for
+equivalent topologies beyond renaming); judge quality unverified against
+the live VERIFIER_MODEL; Continue after failed/inconclusive verification
+waits for Milestone 6.
+Next: Milestone 6, feedback and tested alternatives.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-31 — milestone 5, step 2: model-based verification checks
+Blind second image reading (verifier role, image-only input, cached in
+verification/blind_reading.json) compared against the original graph with
+node renaming, SI normalization, polarity and a capped search; and a claims
+judge over task/report/evidence/sims/graphs/image with supported/
+unsupported/uncertain verdicts, goal agreement, task coverage and overclaim
+flags. Checklist passes its deterministic part; verification and loop turns
+report activity; model-call usage lands in the record and usage_total. A
+clean draft can now verify as passed. 190/190 offline tests pass (fake
+model, crafted artifacts).
+
 ## 2026-10-31 — milestone 5, step 1: report v2 and deterministic verification
 Reports are now v2 (separate original/alternatives goal states, alternatives
 with graph versions and sims, no single outcome) and submit_report records

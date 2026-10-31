@@ -7,7 +7,7 @@ run inconclusive. Reads only stored case artifacts plus the case record.
 import json
 import re
 
-from agent_kit import progress
+from agent_kit import progress, settings
 from agent_kit.tools.context import ToolContext
 from verification import (
     verify_checklist,
@@ -20,6 +20,10 @@ from verification.common import sha256_of
 
 CHECK_MODULES = (verify_structure, verify_simulation, verify_checklist,
                  verify_image, verify_claims)
+PHASES = (('deterministic checks', False,
+           (verify_structure, verify_simulation, verify_checklist)),
+          ('blind image reading', True, (verify_image,)),
+          ('claims review', True, (verify_claims,)))
 STATUSES = ('pass', 'fail', 'inconclusive', 'not_run')
 OVERALL_STATUS = {'passed': 'verified', 'failed': 'verification_failed',
                   'inconclusive': 'verification_inconclusive'}
@@ -115,6 +119,81 @@ def _goal_summary(report):
     }
 
 
+def _verifier_model():
+    try:
+        return settings.model('verifier')
+    except Exception:
+        return None
+
+
+def _set_activity(ctx, step, model):
+    try:
+        case = ctx.load_case()
+    except (ValueError, OSError):
+        return
+    case['activity'] = {'phase': 'verifying', 'step': step, 'model': model}
+    ctx.save_case(case)
+
+
+def _clear_activity(ctx):
+    try:
+        case = ctx.load_case()
+    except (ValueError, OSError):
+        return
+    if case.get('activity') is not None:
+        case['activity'] = None
+        ctx.save_case(case)
+
+
+def _run_one(module, ctx, report, case):
+    try:
+        result = module.run(ctx, report, case)
+    except Exception as exc:
+        return {
+            'check_id': module.CHECK_ID, 'status': 'inconclusive',
+            'issues': [{
+                'issue_id': f'{module.CHECK_ID}-001',
+                'check_id': module.CHECK_ID, 'severity': 'warning',
+                'location': module.CHECK_ID,
+                'message': f'check {module.CHECK_ID} raised '
+                           f'{type(exc).__name__}; treated as inconclusive',
+                'evidence': [],
+                'requested_action': 'Retry verification; if it persists, '
+                                    'report the check id.'}],
+            'notes': []}
+    return _normalize(module.CHECK_ID, result)
+
+
+def _run_phases(ctx, report, case):
+    results = []
+    model = _verifier_model()
+    for step, uses_model, modules in PHASES:
+        _set_activity(ctx, step, model if uses_model else None)
+        for module in modules:
+            results.append(_run_one(module, ctx, report, case))
+    return results
+
+
+def _number(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0
+    return value
+
+
+def _add_usage(case, model_call):
+    usage = model_call.get('usage')
+    usage = usage if isinstance(usage, dict) else {}
+    total = case.setdefault('usage_total', {'input_tokens': 0,
+                                            'output_tokens': 0,
+                                            'total_tokens': 0, 'turns': 0,
+                                            'duration_s': 0.0})
+    for key in ('input_tokens', 'output_tokens', 'total_tokens'):
+        total[key] = _number(total.get(key)) + _number(usage.get(key))
+    total['turns'] = _number(total.get('turns')) + 1
+    total['duration_s'] = (_number(total.get('duration_s'))
+                           + _number(model_call.get('duration_s')))
+
+
 def verify_case(case_id: str) -> dict:
     """Verify the draft report of a live case. Returns the updated case."""
     ctx = ToolContext(case_id)
@@ -138,26 +217,10 @@ def verify_case(case_id: str) -> dict:
         raise ValueError('report file is corrupt')
 
     before = _snapshot(ctx, report_id, report, case)
-    results = []
-    for module in CHECK_MODULES:
-        try:
-            result = module.run(ctx, report, case)
-        except Exception as exc:
-            results.append({
-                'check_id': module.CHECK_ID, 'status': 'inconclusive',
-                'issues': [{
-                    'issue_id': f'{module.CHECK_ID}-001',
-                    'check_id': module.CHECK_ID, 'severity': 'warning',
-                    'location': module.CHECK_ID,
-                    'message': f'check {module.CHECK_ID} raised '
-                               f'{type(exc).__name__}; treated as '
-                               'inconclusive',
-                    'evidence': [],
-                    'requested_action': 'Retry verification; if it persists, '
-                                        'report the check id.'}],
-                'notes': []})
-            continue
-        results.append(_normalize(module.CHECK_ID, result))
+    try:
+        results = _run_phases(ctx, report, case)
+    finally:
+        _clear_activity(ctx)
     after = _snapshot(ctx, report_id, report, case)
     changed = [key for key in before if before[key] != after.get(key)]
 
@@ -183,6 +246,15 @@ def verify_case(case_id: str) -> dict:
             'snapshot_changed': bool(changed),
             'snapshot_changes': changed,
             'checks': results,
+            'model_calls': [
+                {'check_id': result['check_id'],
+                 'model': result['model_call'].get('model'),
+                 'usage': result['model_call'].get('usage'),
+                 'request_id': result['model_call'].get('request_id'),
+                 'duration_s': result['model_call'].get('duration_s'),
+                 'reused': bool(result['model_call'].get('reused'))}
+                for result in results
+                if isinstance(result.get('model_call'), dict)],
             'overall': overall,
             'goal_summary': summary,
             'created_at': progress.now(),
@@ -211,5 +283,10 @@ def verify_case(case_id: str) -> dict:
                     'issues': result['issues']} for result in results],
     }
     case['status'] = OVERALL_STATUS[overall]
+    case['activity'] = None
+    for result in results:
+        model_call = result.get('model_call')
+        if isinstance(model_call, dict) and not model_call.get('reused'):
+            _add_usage(case, model_call)
     ctx.save_case(case)
     return case

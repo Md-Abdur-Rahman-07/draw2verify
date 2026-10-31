@@ -42,7 +42,12 @@ created_at, goal_summary, checks [{check_id, status, issues}]},
 correction_count, report {id, path, graph_version, analysis_status},
 last_answer {question_id, evidence_id, answer, created_at} (consumed on
 resume), turns [{turn, tool, call_id, ok, usage, request_id}],
-budget {segment, limit, used}, pause_reason, created_at, updated_at.
+budget {segment, limit, used}, pause_reason, activity ({phase
+"investigating", turn, model} during loop turns, {phase "verifying", step
+("deterministic checks"|"blind image reading"|"claims review"), model}
+during verification, else null), created_at, updated_at. usage_total sums
+loop turns plus verification model calls (input/output/total tokens,
+duration_s; turns counts both).
 Loop statuses: running while a run executes; draft_ready after an accepted
 submit_report; needs_input while a clarification question is pending; paused
 with pause_reason api_error/turn_budget/no_tool_call/interrupted
@@ -130,7 +135,8 @@ Stored reports/rN.json adds id, label, evidence_sha256 and created_at.
 Simulation result requires graph version,
 analysis/settings/model hashes, units, actual artifact references, assumptions and completion status.
 Verification: immutable verification/vN.json {id, report_id, snapshot
-(report/graph/sim/evidence sha256), snapshot_changed, checks, overall
+(report/graph/sim/evidence sha256), snapshot_changed, checks, model_calls
+[{check_id, model, usage, request_id, duration_s, reused}], overall
 (passed|failed|inconclusive), goal_summary (copied original/alternatives
 goal states, separate from overall), created_at}; case status becomes
 verified | verification_failed | verification_inconclusive. Required checks
@@ -139,8 +145,21 @@ structure, simulation, checklist, image, claims return {check_id, status
 (error|warning), location, message, evidence, requested_action}]}; overall
 passed needs every check pass, any fail means failed, else inconclusive
 (including a changed re-taken snapshot or a check exception, which never
-pass). Model-based image/claims checks report not_run until step 2, so step
-1 can never overall-pass. Verification never edits agent artifacts, never
+pass). Model-based checks use role verifier and cache nothing but the
+blind reading: verification/blind_reading.json {image_sha256, model,
+instructions_sha256, reading, usage, request_id, duration_s}, reused only
+on a full key match. The blind call receives only original.png plus fixed
+neutral instructions (never task/report/graphs/evidence); the reading is
+compared with the original graph ignoring assumed/user_supplied
+components, with node renaming (ground fixed), SI values within 2% and
+diode/led polarity; differences fail, an over-cap search is inconclusive.
+The claims judge receives task, report, cited evidence/sim summaries,
+cited graphs and the image, and replies {findings [{finding_id, verdict
+supported|unsupported|uncertain, reason}], goal_status {original,
+alternatives [{id, assessment}]}, task_coverage {addressed, missing},
+overclaims}; unsupported/disagree/unaddressed/overclaim fail, uncertain is
+inconclusive, else pass. Checklist passes its deterministic part and notes
+that coverage is judged by claims. Verification never edits agent artifacts, never
 reads the agent transcript or per-call records, and never imports the agent
 loop or scoring references; absent checks fail closed.
 Goal status and verification status are separate. Simulation can precede independent verification.
