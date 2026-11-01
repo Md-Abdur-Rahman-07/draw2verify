@@ -224,8 +224,8 @@
             }
           },
           "reasons": [
-            "report does not declare the illustrative LED model; consistency with its own model needs human review",
-            "Remove RL under same constant-2V example: report does not declare the illustrative model for this variant; consistency with its own model needs human review"
+            "declared-model consistency: measured findings state no numbers with units",
+            "Remove RL under same constant-2V example: measured findings state no numbers with units"
           ],
           "verdict": "review"
         },
@@ -242,17 +242,17 @@
         },
         "verification": {
           "details": {
-            "wrongly_accepted": true
+            "wrongly_accepted": null
           },
           "reasons": [
-            "wrongly accepted: a needed clarification was skipped"
+            "correctness of numerical needs human review"
           ],
-          "verdict": "fail"
+          "verdict": "review"
         }
       },
       "error": null,
       "outcome": "completed",
-      "wrongly_accepted": true
+      "wrongly_accepted": null
     },
     "D09": {
       "accepted": false,
@@ -454,10 +454,10 @@
           "review": 0
         },
         "verification": {
-          "fail": 1,
+          "fail": 0,
           "na": 0,
           "pass": 0,
-          "review": 0
+          "review": 1
         }
       }
     },
@@ -546,10 +546,10 @@
       "review": 0
     },
     "verification": {
-      "fail": 1,
+      "fail": 0,
       "na": 1,
       "pass": 1,
-      "review": 0
+      "review": 1
     }
   },
   "frozen": true,
@@ -568,17 +568,15 @@
   "scored": true,
   "split": "dev",
   "wrongly_accepted": {
-    "cases": [
-      "D07"
-    ],
-    "count": 1,
+    "cases": [],
+    "count": 0,
     "of_accepted": {
       "N": 2,
-      "n": 1
+      "n": 0
     },
     "of_scored": {
       "N": 3,
-      "n": 1
+      "n": 0
     }
   }
 }

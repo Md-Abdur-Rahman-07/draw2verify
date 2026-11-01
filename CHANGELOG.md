@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-01 — Milestone 8: scorer fixes from the D07 re-run
+The D07 re-run answer is correct (LED_RED_GENERIC declared, LED about
+8.48 mA with RL and 9.33 mA without, matching the cited sims), but the
+scorer reported "wrongly accepted". Fixes: a report-declared illustrative
+model is now checked for consistency between its measured numbers and its
+cited sims instead of needs-review; clarification items that allow
+conditional answers are satisfied by an explicitly declared illustrative
+basis with no failed forbidden claim, and the wrongly-accepted decision
+follows that rule; case records carry original_graph_version and
+alternative_graph_versions from the final report, which the scorer prefers
+with report fallback. Both dev runs re-scored offline: re-run D07 passes
+numerical/verification (behaviour needs-review on prose gaps only); the
+earlier run keeps its runner-v1 note. 481/481 offline tests pass (5 new).
+
 ## 2026-11-01 — Milestone 8: development trial run fixes (D02 ok, D09 clarification ok, D07 wrongly accepted)
 D07 findings: the agent used 1N4148 for the red LED (never told the allowlist);
 r1's derived LED currents failed unmatched_number (sims reported no device

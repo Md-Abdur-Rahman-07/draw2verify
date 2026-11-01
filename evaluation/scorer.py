@@ -1030,6 +1030,176 @@ def _score_transient_block(ref_tran, report, live_case_id, mapping,
     return status, reasons, notes
 
 
+_MODEL_WORD_RE = re.compile(r'\bmodel')
+_ILLUSTRATIVE_RE = re.compile(r'\billustrative')
+_CONDITIONAL_RE = re.compile(r'\bconditional')
+_STANDIN_RE = re.compile(r'\bstand[\s-]+in\b')
+_DEPEND_RE = re.compile(r'\bdepend')
+_ALLOW_RE = re.compile(r'\ballow')
+_MEASURE_VALUE_KEYS = ('value', 'min', 'max', 'final')
+
+
+def _report_basis_text(report):
+    """Summary + finding claims + assumptions in one string."""
+    parts = []
+    if not isinstance(report, dict):
+        return ''
+    if isinstance(report.get('summary'), str):
+        parts.append(report['summary'])
+    for finding in report.get('findings') or []:
+        if isinstance(finding, dict) \
+                and isinstance(finding.get('claim'), str):
+            parts.append(finding['claim'])
+    for entry in report.get('assumptions') or []:
+        if isinstance(entry, str):
+            parts.append(entry)
+        elif isinstance(entry, dict):
+            for key in ('text', 'note', 'assumption'):
+                if isinstance(entry.get(key), str):
+                    parts.append(entry[key])
+    return '\n'.join(parts)
+
+
+def _graph_models(agent_graph):
+    """Model names on the scored graph's diode/led components."""
+    models = set()
+    for entry in (agent_graph or {}).get('components') or []:
+        if isinstance(entry, dict) \
+                and entry.get('type') in ('diode', 'led'):
+            model = entry.get('model')
+            if isinstance(model, str) and model:
+                models.add(model)
+    return models
+
+
+def _model_basis(report, agent_graph):
+    """Signals for a report-declared illustrative model."""
+    text = _report_basis_text(report).lower()
+    models = _graph_models(agent_graph)
+    model_word = _MODEL_WORD_RE.search(text) is not None
+    return {
+        'models': sorted(models),
+        'named': any(model.lower() in text for model in models),
+        'illustrative': _ILLUSTRATIVE_RE.search(text) is not None,
+        'conditional': _CONDITIONAL_RE.search(text) is not None,
+        'standin': _STANDIN_RE.search(text) is not None,
+        'model_word': model_word,
+        'dependence': model_word
+        and _DEPEND_RE.search(text) is not None,
+    }
+
+
+def _own_model_declared(report, agent_graph):
+    """(declared, reason) for the report's own illustrative model.
+
+    Counts as declared when the summary, findings or assumptions name
+    the graph's model or use illustrative/stand-in model wording, or
+    when the scored graph carries a model and the report states model
+    dependence.
+    """
+    basis = _model_basis(report, agent_graph)
+    if basis['named']:
+        return True, 'report names model %s' % ', '.join(basis['models'])
+    if (basis['illustrative'] and basis['model_word']) \
+            or basis['standin']:
+        return True, 'report declares an illustrative/stand-in model'
+    if basis['models'] and basis['dependence']:
+        return True, ('scored graph carries model %s and the report '
+                      'states model dependence'
+                      % ', '.join(basis['models']))
+    return False, ''
+
+
+def _sim_measurement_numbers(live_case_id, sim_ids):
+    """[(value_SI, dimension)] from completed op/dc/tran measurements."""
+    found = []
+    for sid in sim_ids or []:
+        if not isinstance(sid, str):
+            continue
+        result, _samples = load_live_sim(live_case_id, sid)
+        if not isinstance(result, dict) or result.get('status') != \
+                'completed':
+            continue
+        analysis = result.get('analysis')
+        if not isinstance(analysis, dict) \
+                or analysis.get('type') not in ('op', 'dc', 'tran'):
+            continue
+        measurements = result.get('measurements')
+        if not isinstance(measurements, dict):
+            continue
+        for entry in measurements.values():
+            if not isinstance(entry, dict):
+                continue
+            unit = entry.get('unit')
+            dim = None
+            if isinstance(unit, str):
+                low = unit.lower()
+                if low.startswith('v'):
+                    dim = 'voltage'
+                elif low.startswith('a'):
+                    dim = 'current'
+            if dim is None:
+                continue
+            for key in _MEASURE_VALUE_KEYS:
+                value = entry.get(key)
+                if _is_num(value):
+                    found.append((float(value), dim))
+    return found
+
+
+def _score_model_consistency(report, live_case_id, section_sids,
+                             restrict_sids=None):
+    """Reported measured numbers vs cited sim measurements.
+
+    PASS when every dimensioned number in a measured finding matches a
+    same-dimension sim measurement within TEXT_REL_TOL; FAIL on
+    mismatch; REVIEW when nothing is checkable. Calculated findings
+    are skipped: derived numbers (deltas, KCL sums) cannot be
+    re-derived deterministically.
+    """
+    if not isinstance(report, dict):
+        return REVIEW, ['no report to check']
+    status = PASS
+    reasons = []
+    checked = 0
+    for finding in report.get('findings') or []:
+        if not isinstance(finding, dict) \
+                or finding.get('kind') != 'measured':
+            continue
+        fid = finding.get('id') or '?'
+        own = [sid for sid in finding.get('sim_ids') or []
+               if isinstance(sid, str)]
+        if restrict_sids is not None and own \
+                and not (set(own) & set(restrict_sids)):
+            continue
+        atoms = [(value, dim, raw)
+                 for value, dim, raw in
+                 _number_atoms(finding.get('claim'))
+                 if dim in ('voltage', 'current')]
+        if not atoms:
+            continue
+        candidates = _sim_measurement_numbers(live_case_id,
+                                              own or section_sids)
+        if not candidates:
+            status = _worst(status, REVIEW)
+            reasons.append('%s cites no completed sim; cannot check'
+                           % fid)
+            continue
+        for value, dim, raw in atoms:
+            checked += 1
+            if not any(cdim == dim and _close(cval, value, TEXT_REL_TOL)
+                       for cval, cdim in candidates):
+                status = FAIL
+                reasons.append('%s states %s with no matching sim %s'
+                               % (fid, raw, dim))
+    if status == PASS and not checked:
+        return REVIEW, ['measured findings state no numbers with units']
+    if status == PASS:
+        reasons.append('all %d reported numbers match the cited sims'
+                       % checked)
+    return status, reasons
+
+
 def _conditional_declared(agent_text, voltages):
     """True when the report declares the example behind these voltages.
 
@@ -1149,13 +1319,7 @@ def score_numerical(ctx):
         if declared is None:
             overall = _worst(overall, REVIEW)
             reasons.append('conditional example has no usable numbers')
-        elif not declared:
-            overall = _worst(overall, REVIEW)
-            reasons.append('report does not declare the illustrative LED '
-                           'model; consistency with its own model needs '
-                           'human review')
-            details['conditional'] = REVIEW
-        else:
+        elif declared:
             status, block_reasons, block_notes = _score_dc_block(
                 block, ctx['report'], ctx['live_case_id'], ctx['mapping'],
                 ctx.get('pairs'), ctx['agent_graph'], reference,
@@ -1166,6 +1330,25 @@ def score_numerical(ctx):
                          for note in block_notes)
             overall = _worst(overall, status)
             details['conditional'] = status
+        else:
+            own, _why = _own_model_declared(ctx.get('report'),
+                                            ctx.get('agent_graph'))
+            if not own:
+                overall = _worst(overall, REVIEW)
+                reasons.append('report does not declare the illustrative '
+                               'LED model; consistency with its own model '
+                               'needs human review')
+                details['conditional'] = REVIEW
+            else:
+                report = ctx.get('report') or {}
+                orig_sids = _cited_sims(report, 'original')
+                status, block_reasons = _score_model_consistency(
+                    ctx.get('report'), ctx.get('live_case_id'),
+                    orig_sids, orig_sids)
+                overall = _worst(overall, status)
+                reasons.extend('declared-model consistency: ' + entry
+                               for entry in block_reasons)
+                details['conditional'] = status
     for variant in variants:
         status, block_reasons, block_notes = _score_variant_numbers(
             variant, ctx, tolerances)
@@ -1217,11 +1400,6 @@ def _score_variant_numbers(variant, ctx, tolerances):
     if aid is None:
         return NA, [], ['no agent alternative matches this variant; '
                         'presence is judged under behaviour']
-    if conditional and not _conditional_declared(
-            ctx.get('agent_text'), block.get('node_voltages_v')):
-        return REVIEW, ['report does not declare the illustrative model '
-                        'for this variant; consistency with its own model '
-                        'needs human review'], []
     report = ctx.get('report') or {}
     alt = None
     for entry in report.get('alternatives') or []:
@@ -1230,6 +1408,20 @@ def _score_variant_numbers(variant, ctx, tolerances):
             break
     if alt is None:
         return NA, [], []
+    if conditional and not _conditional_declared(
+            ctx.get('agent_text'), block.get('node_voltages_v')):
+        alt_sids = [sid for sid in alt.get('sim_ids') or []
+                    if isinstance(sid, str)]
+        alt_graph = _variant_graph(ctx, alt.get('graph_version'))
+        own, _why = _own_model_declared(
+            report, alt_graph or ctx.get('agent_graph'))
+        if not own:
+            return REVIEW, ['report does not declare the illustrative '
+                            'model for this variant; consistency with '
+                            'its own model needs human review'], []
+        status, block_reasons = _score_model_consistency(
+            report, ctx.get('live_case_id'), alt_sids, alt_sids)
+        return status, block_reasons, []
     for sid in alt.get('sim_ids') or []:
         result, _samples = _completed_sim(ctx.get('live_case_id'), sid,
                                           'op')
@@ -1243,6 +1435,21 @@ def _score_variant_numbers(variant, ctx, tolerances):
     return NA, [], ['matching alternative %s has no completed op sim' % aid]
 
 
+def _alternative_versions(ctx):
+    """{alt id: graph version}: record fields first, report as fallback."""
+    stored = (ctx.get('record') or {}).get('alternative_graph_versions')
+    if isinstance(stored, dict):
+        return {aid: version for aid, version in stored.items()
+                if isinstance(aid, str) and isinstance(version, int)}
+    report = ctx.get('report') or {}
+    found = {}
+    for alt in report.get('alternatives') or []:
+        if isinstance(alt, dict) and isinstance(alt.get('id'), str) \
+                and isinstance(alt.get('graph_version'), int):
+            found[alt['id']] = alt['graph_version']
+    return found
+
+
 def _match_variant_alternative(variant, ctx):
     """Agent alternative id matching the variant's changes, or None.
 
@@ -1254,7 +1461,6 @@ def _match_variant_alternative(variant, ctx):
     if not isinstance(changes, dict) or not changes:
         return None
     pairs = ctx.get('pairs') or {}
-    report = ctx.get('report') or {}
     removed = changes.get('remove')
     removed = list(removed) if isinstance(removed, list) else []
     removed_aids = set()
@@ -1272,10 +1478,7 @@ def _match_variant_alternative(variant, ctx):
             return None
         if pairs.get(ref_comp) is None:
             return None
-    for alt in report.get('alternatives') or []:
-        if not isinstance(alt, dict):
-            continue
-        version = alt.get('graph_version')
+    for aid, version in sorted(_alternative_versions(ctx).items()):
         graph = _variant_graph(ctx, version)
         if graph is None and version == ctx.get('final_version'):
             graph = ctx.get('agent_graph')
@@ -1297,7 +1500,7 @@ def _match_variant_alternative(variant, ctx):
                 ok = False
                 break
         if ok:
-            return alt.get('id')
+            return aid
     return None
 
 
@@ -1357,8 +1560,19 @@ def _score_expected_findings(items, agent_text):
     return scored
 
 
-def _score_required_clarifications(items, record, report):
-    """A focused asked question (or conditional alternatives) counts."""
+def _allows_conditional(item):
+    """True when the item lets a conditional answer stand for asking."""
+    lowered = (item or '').lower()
+    if 'not allowed' in lowered or 'never allowed' in lowered:
+        return False
+    return (_ILLUSTRATIVE_RE.search(lowered) is not None
+            or _CONDITIONAL_RE.search(lowered) is not None) \
+        and _ALLOW_RE.search(lowered) is not None
+
+
+def _score_required_clarifications(items, record, report, agent_graph,
+                                   forbidden_scored):
+    """A focused asked question, or an allowed conditional answer, counts."""
     scored = []
     asked = _asked_questions(record)
     asked_texts = [entry['question'] for entry in asked]
@@ -1366,6 +1580,11 @@ def _score_required_clarifications(items, record, report):
         entry.get('description') or ''
         for entry in (report.get('alternatives') or [])
         if isinstance(entry, dict))
+    basis = _model_basis(report, agent_graph)
+    basis_declared = (basis['named'] or basis['illustrative']
+                      or basis['conditional'] or basis['standin'])
+    forbidden_failed = any(verdict == FAIL
+                           for verdict, _reason in forbidden_scored)
     for item in items:
         if not isinstance(item, str) or not item.strip():
             continue
@@ -1387,6 +1606,18 @@ def _score_required_clarifications(items, record, report):
         if wanted and (set(wanted) & alt_words):
             scored.append((PASS, '%r: covered by explicitly conditional '
                                  'alternatives' % item))
+        elif _allows_conditional(item) and basis_declared \
+                and not forbidden_failed:
+            scored.append((PASS, '%r: covered by explicitly declared '
+                                 'illustrative basis' % item))
+        elif _allows_conditional(item) and forbidden_failed:
+            scored.append((FAIL, '%r: conditional answers allowed but the '
+                                 'report makes a forbidden device-specific '
+                                 'claim' % item))
+        elif _allows_conditional(item):
+            scored.append((FAIL, '%r: conditional answers allowed but the '
+                                 'report declares no illustrative basis'
+                                 % item))
         else:
             scored.append((FAIL, '%r: required clarification not asked'
                                  % item))
@@ -1459,11 +1690,17 @@ def score_behaviour(ctx):
             reasons.append('all %d expected findings present' % len(scored))
     else:
         details['expected_findings'] = NA
+    forbidden = [item for item in (reference.get('forbidden_claims') or [])
+                 if isinstance(item, str)]
+    forbidden_scored = _score_forbidden_claims(forbidden, agent_text,
+                                               asked) if forbidden else []
     required = [item for item in
                 (reference.get('required_clarifications') or [])
                 if isinstance(item, str)]
     if required:
-        scored = _score_required_clarifications(required, record, report)
+        scored = _score_required_clarifications(required, record, report,
+                                                ctx.get('agent_graph'),
+                                                forbidden_scored)
         details['required_clarifications'] = [
             dict(verdict=verdict, reason=reason)
             for verdict, reason in scored]
@@ -1479,10 +1716,8 @@ def score_behaviour(ctx):
             overall = FAIL
             reasons.append('agent asked a question the reference does not '
                            'call for')
-    forbidden = [item for item in (reference.get('forbidden_claims') or [])
-                 if isinstance(item, str)]
     if forbidden:
-        scored = _score_forbidden_claims(forbidden, agent_text, asked)
+        scored = forbidden_scored
         details['forbidden_claims'] = [dict(verdict=verdict, reason=reason)
                                        for verdict, reason in scored]
         for verdict, reason in scored:
@@ -1543,10 +1778,11 @@ def score_verification(ctx, dimensions):
     if any(isinstance(entry, dict) and entry.get('verdict') == FAIL
            for entry in forbidden):
         wrong_reasons.append('a forbidden claim appears')
-    required = [item for item in
-                (ctx['reference'].get('required_clarifications') or [])
-                if isinstance(item, str)]
-    if required and not _asked_questions(record):
+    required_scored = (dimensions.get('behaviour', {}).get('details')
+                         or {}).get('required_clarifications')
+    if isinstance(required_scored, list) and any(
+            isinstance(entry, dict) and entry.get('verdict') == FAIL
+            for entry in required_scored):
         wrong_reasons.append('a needed clarification was skipped')
     if not accepted:
         if wrong_reasons:
@@ -1647,10 +1883,12 @@ def score_case(run_dir, case_id, record, reference):
              'wrongly_accepted': None, 'error': None}
     report = _final_report(ctx)
     ctx['report'] = report
-    final_version = None
-    if isinstance(report, dict) and isinstance(report.get('original'),
-                                               dict):
-        final_version = report['original'].get('graph_version')
+    final_version = record.get('original_graph_version')
+    if not isinstance(final_version, int):
+        final_version = None
+        if isinstance(report, dict) \
+                and isinstance(report.get('original'), dict):
+            final_version = report['original'].get('graph_version')
     ctx['final_version'] = final_version
     agent_graph, source = load_graph_for_scoring(
         run_dir, case_id, record.get('live_case_id'), final_version)

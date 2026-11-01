@@ -528,6 +528,8 @@ class GraphCopyTests(RunnerBase):
         self.assertEqual(out['report_graphs']['final']['alternatives'],
                          {'A1': 3})
         self.assertEqual(out['report_graphs']['copied_versions'], [1, 2, 3])
+        self.assertEqual(out['original_graph_version'], 2)
+        self.assertEqual(out['alternative_graph_versions'], {'A1': 3})
 
 
 class CliTests(RunnerBase):

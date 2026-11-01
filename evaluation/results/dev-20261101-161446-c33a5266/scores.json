@@ -37,8 +37,8 @@
             ],
             "required_clarifications": [
               {
-                "reason": "'Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed.': required clarification not asked",
-                "verdict": "fail"
+                "reason": "'Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed.': covered by explicitly declared illustrative basis",
+                "verdict": "pass"
               }
             ],
             "variants": "pass"
@@ -47,13 +47,13 @@
             "'LED1 anode OUT, cathode ground.': prose differs (missing: anode, cathode, ground)",
             "'Color alone does not specify an exact current-voltage curve.': prose differs (missing: color, alone, specify, exact, curve)",
             "'Removing RL increases LED current for an ordinary monotone forward model.': prose differs (missing: increases, ordinary, monotone)",
-            "'Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed.': required clarification not asked",
+            "required clarification handled",
             "'Do not claim manufactured hardware is safe or validated.': isolated keywords only; needs human review",
             "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review",
             "'Do not infer an exact LED model or current rating from color or the generic LED symbol.': isolated keywords only; needs human review",
             "all 1 reference variant(s) proposed"
           ],
-          "verdict": "fail"
+          "verdict": "review"
         },
         "components": {
           "details": {
@@ -95,16 +95,16 @@
         },
         "numerical": {
           "details": {
-            "conditional": "review",
+            "conditional": "pass",
             "variants": {
-              "Remove RL under same constant-2V example": "review"
+              "Remove RL under same constant-2V example": "pass"
             }
           },
           "reasons": [
-            "report does not declare the illustrative LED model; consistency with its own model needs human review",
-            "Remove RL under same constant-2V example: report does not declare the illustrative model for this variant; consistency with its own model needs human review"
+            "declared-model consistency: all 4 reported numbers match the cited sims",
+            "Remove RL under same constant-2V example: all 2 reported numbers match the cited sims"
           ],
-          "verdict": "review"
+          "verdict": "pass"
         },
         "recovery": {
           "details": {
@@ -119,17 +119,17 @@
         },
         "verification": {
           "details": {
-            "wrongly_accepted": true
+            "wrongly_accepted": false
           },
           "reasons": [
-            "wrongly accepted: a needed clarification was skipped"
+            "verified and not materially wrong"
           ],
-          "verdict": "fail"
+          "verdict": "pass"
         }
       },
       "error": null,
       "outcome": "completed",
-      "wrongly_accepted": true
+      "wrongly_accepted": false
     }
   },
   "categories": {
@@ -221,10 +221,10 @@
       ],
       "dimensions": {
         "behaviour": {
-          "fail": 1,
+          "fail": 0,
           "na": 0,
           "pass": 0,
-          "review": 0
+          "review": 1
         },
         "components": {
           "fail": 0,
@@ -241,8 +241,8 @@
         "numerical": {
           "fail": 0,
           "na": 0,
-          "pass": 0,
-          "review": 1
+          "pass": 1,
+          "review": 0
         },
         "recovery": {
           "fail": 0,
@@ -251,9 +251,9 @@
           "review": 0
         },
         "verification": {
-          "fail": 1,
+          "fail": 0,
           "na": 0,
-          "pass": 0,
+          "pass": 1,
           "review": 0
         }
       }
@@ -311,10 +311,10 @@
   "dataset_version": "2026-10-31-v1",
   "dimensions": {
     "behaviour": {
-      "fail": 1,
+      "fail": 0,
       "na": 0,
       "pass": 0,
-      "review": 0
+      "review": 1
     },
     "components": {
       "fail": 0,
@@ -331,8 +331,8 @@
     "numerical": {
       "fail": 0,
       "na": 0,
-      "pass": 0,
-      "review": 1
+      "pass": 1,
+      "review": 0
     },
     "recovery": {
       "fail": 0,
@@ -341,9 +341,9 @@
       "review": 0
     },
     "verification": {
-      "fail": 1,
+      "fail": 0,
       "na": 0,
-      "pass": 0,
+      "pass": 1,
       "review": 0
     }
   },
@@ -362,17 +362,15 @@
   "scored": true,
   "split": "dev",
   "wrongly_accepted": {
-    "cases": [
-      "D07"
-    ],
-    "count": 1,
+    "cases": [],
+    "count": 0,
     "of_accepted": {
       "N": 1,
-      "n": 1
+      "n": 0
     },
     "of_scored": {
       "N": 1,
-      "n": 1
+      "n": 0
     }
   }
 }

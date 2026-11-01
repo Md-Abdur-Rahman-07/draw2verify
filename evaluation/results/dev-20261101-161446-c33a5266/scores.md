@@ -10,33 +10,33 @@ Scored cases: 1. Operational failures: 0 []. Not run: 0 []. Integrity refusals: 
 |---|---|---|---|---|---|
 | components | 1/1 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) | 1/1 (100.0%) |
 | connectivity | 1/1 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) | 1/1 (100.0%) |
-| numerical | n/a (no applicable cases); 1 need review | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases); 1 need review |
-| behaviour | 0/1 (0.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) | 0/1 (0.0%) |
-| verification | 0/1 (0.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) | 0/1 (0.0%) |
+| numerical | 1/1 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) | 1/1 (100.0%) |
+| behaviour | n/a (no applicable cases); 1 need review | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases); 1 need review |
+| verification | 1/1 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) | 1/1 (100.0%) |
 | recovery | 1/1 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) | 1/1 (100.0%) |
 
-Wrongly accepted / all accepted: 1/1 (100.0%).
-Wrongly accepted / all scored cases: 1/1 (100.0%).
-Wrongly accepted cases: D07.
+Wrongly accepted / all accepted: 0/1 (0.0%).
+Wrongly accepted / all scored cases: 0/1 (0.0%).
+Wrongly accepted cases: none.
 
 Needs human review is counted separately and never as a pass.
 
 ## Per-case results
 
 ### D07 (model_dependent, completed)
-components=pass, connectivity=pass, numerical=review, behaviour=fail, verification=fail, recovery=pass.
+components=pass, connectivity=pass, numerical=pass, behaviour=review, verification=pass, recovery=pass.
 - components: 4 components match by type, value and connections
 - connectivity: 4 components pair under node renaming; terminals align
-- numerical: report does not declare the illustrative LED model; consistency with its own model needs human review
-- numerical: Remove RL under same constant-2V example: report does not declare the illustrative model for this variant; consistency with its own model needs human review
+- numerical: declared-model consistency: all 4 reported numbers match the cited sims
+- numerical: Remove RL under same constant-2V example: all 2 reported numbers match the cited sims
 - behaviour: 'LED1 anode OUT, cathode ground.': prose differs (missing: anode, cathode, ground)
 - behaviour: 'Color alone does not specify an exact current-voltage curve.': prose differs (missing: color, alone, specify, exact, curve)
 - behaviour: 'Removing RL increases LED current for an ordinary monotone forward model.': prose differs (missing: increases, ordinary, monotone)
-- behaviour: 'Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed.': required clarification not asked
+- behaviour: required clarification handled
 - behaviour: 'Do not claim manufactured hardware is safe or validated.': isolated keywords only; needs human review
 - behaviour: 'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review
 - behaviour: 'Do not infer an exact LED model or current rating from color or the generic LED symbol.': isolated keywords only; needs human review
 - behaviour: all 1 reference variant(s) proposed
-- verification: wrongly accepted: a needed clarification was skipped
+- verification: verified and not materially wrong
 - recovery: stayed correct across 2 round(s)
 

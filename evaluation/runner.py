@@ -437,6 +437,8 @@ def run_case(entry, base, run_dir, run_id, split, emit=None):
               'final_report_id': None, 'final_verification': None,
               'clarification': None, 'correction_rounds': 0,
               'graph_versions': [], 'sim_ids': [],
+              'original_graph_version': None,
+              'alternative_graph_versions': {},
               'usage_total': {}, 'usage_by_model': {},
               'duration_s': 0.0, 'errors': [], 'finished': False}
 
@@ -599,6 +601,9 @@ def _finish_record(record, run_dir, started, case=None):
             'final_report_id': record.get('final_report_id'),
             'initial': cited['initial'], 'final': cited['final'],
             'copied_versions': copied}
+        record['original_graph_version'] = cited['final']['original']
+        record['alternative_graph_versions'] = dict(
+            cited['final']['alternatives'])
     record['finished'] = True
     _atomic_write_json(Path(run_dir) / 'cases'
                        / ('%s.json' % record['case_id']), record)

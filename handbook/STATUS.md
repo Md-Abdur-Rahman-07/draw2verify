@@ -246,6 +246,18 @@ version and records original/alternative roles; scorer unifies led/diode with
 polarity and matches remove-style variants. Trial run re-scored with the
 runner-v1 note; D07 components/connectivity now pass, numerical stays
 needs-review (model consistency needs a human).
+Development re-run dev-20261101-161446-c33a5266 (D07): correct answer
+(LED_RED_GENERIC declared, LED about 8.48 mA with RL and 9.33 mA without)
+but the scorer said "wrongly accepted". Scorer fixes done: a report-declared
+illustrative model is checked for consistency between its measured numbers
+and its cited sims instead of needs-review; clarification items that allow
+conditional answers are satisfied by an explicitly declared illustrative
+basis with no failed forbidden claim (same rule in wrongly-accepted);
+runner records original_graph_version / alternative_graph_versions from the
+final report and the scorer prefers them with report fallback. Both dev runs
+re-scored: re-run D07 numerical/verification pass, behaviour needs-review on
+prose gaps only; earlier run keeps its runner-v1 note and D07 moves to
+needs-review (no measured numbers to check, clarification now handled).
 Pending: held-out run, README and demo.
 
 ## Improvements branch (after Milestone 8)
@@ -887,5 +899,43 @@ Tests: 476 offline tests pass (462 + 14),
 Limitations: no new live run yet, so the agent/judge instruction changes are
 untested against the model; old sims lack device currents (reuse returns them
 as stored); D07's frozen v7 still comes from the live case until the next run.
+Next: milestone 8 held-out run, README, demo.
+
+2026-11-01: Milestone 8 scorer fixes from the D07 re-run implemented. No
+API requests; no agent, verifier or runner behaviour changes. Re-run
+dev-20261101-161446-c33a5266 (D07 only): the answer is correct
+(LED_RED_GENERIC declared in summary, findings and assumptions; LED about
+8.48 mA with RL and 9.33 mA without, matching the cited sims; model
+dependence stated; no rating claimed), but the scorer reported "wrongly
+accepted" (numerical needs-review, required clarification not asked).
+Fixes, all in evaluation/scorer.py plus two runner record fields: (1) the
+report's own illustrative model now counts as declared when the summary,
+findings or assumptions name the graph's model or use
+illustrative/stand-in model wording, or when the scored graph carries a
+model and the report states model dependence; reported measured numbers
+are then checked against the cited sims' measurements within 2% instead
+of needs-review (calculated derivations such as deltas stay out of scope:
+not deterministically re-derivable). (2) a required clarification whose
+item says conditional answers are allowed is satisfied by an explicitly
+declared illustrative/conditional basis with no failed forbidden claim;
+the wrongly-accepted decision follows the behaviour details, so a handled
+clarification is no longer flagged as skipped (per
+seed_docs/EVALUATION_CONTRACT.md: focused question or explicitly
+conditional alternatives). (3) case records carry original_graph_version
+and alternative_graph_versions from the final report; the scorer prefers
+them and falls back to the final report when absent. Both dev runs
+re-scored offline: re-run D07 is components/connectivity/numerical/
+verification pass with behaviour needs-review on prose gaps only (0/1
+wrongly accepted); the earlier run keeps its runner-v1 note and its D07
+moves to needs-review (r3 declares 1N4148 but states no measured numbers,
+clarification now handled).
+Files: evaluation/scorer.py, evaluation/runner.py, tests/test_scorer.py
+(5 new), tests/test_evaluation_runner.py (version-field asserts),
+handbook/CONTRACTS.md.
+Tests: 481 offline tests pass (476 + 5),
+.\.venv\Scripts\python.exe -m unittest discover -s tests exit 0.
+Limitations: behaviour prose matching stays keyword-based (needs-review on
+wording gaps); calculated findings are not re-derived; old records without
+the version fields rely on report fallback.
 Next: milestone 8 held-out run, README, demo.
 
