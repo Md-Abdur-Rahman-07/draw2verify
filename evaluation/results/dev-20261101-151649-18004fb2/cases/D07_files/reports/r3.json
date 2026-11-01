@@ -1,0 +1,131 @@
+{
+  "alternatives": [
+    {
+      "description": "Remove only RL: RL branch open-circuited; R1, illustrative LED1, C1 and assumed 5 V source unchanged.",
+      "goal_status": "not_applicable",
+      "graph_version": 8,
+      "id": "A1",
+      "sim_ids": [
+        "247b688a64afc0b1"
+      ]
+    }
+  ],
+  "analysis_status": "complete",
+  "assumptions": [
+    "+5 V is a label only, not a drawn source symbol; ideal 5 V source VSUP added as explicit simulation assumption.",
+    "LED1 red LED has no part number or I-V data in image; simulated as led type with explicitly stated illustrative model 1N4148 parameters used ONLY as generic illustrative stand-in to estimate DC current.",
+    "C1 is open at DC; contributes no DC current."
+  ],
+  "created_at": "2026-11-01T15:25:41.405160+00:00",
+  "evidence_sha256": {
+    "E1": "5face60e36fae551f1ab761cae0fcc6ee8b5a245257720ccc61593210b1ef4c5",
+    "E2": "1c5da994cdbbb6e430282df6c74bab1753022027cf4bed0d004439df7c57af3d",
+    "E3": "b11d8a064a4546d06094972b0bcb8294d40cbfd6e336b9cf919df6856143b71a",
+    "E4": "40e3aa4b024b0121c7834c13f9b981ca9a9202e84e5c293ca533b0823e394b5e",
+    "E5": "5e91d981d8fc40c5e59b2c66adfb6bd87cdeb3dcb3ec35759e90fe5e93b4aded",
+    "E6": "f048d310d4c9c59b43a7d8cf6da790c63ce68d2b8c0ad097b254436c9d758bf4",
+    "E7": "df46cdd95c516826136cd29d746c0d6f137b0466b7fe352485caacb8579c0005",
+    "E8": "0b145e8fb2870e33840a00d3b699a6a85d21fe44463e80120802a5f1c9db48c4"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "claim": "Drawn topology uses R1 from supply terminal to OUT with three parallel OUT-to-GND branches: LED1 red LED symbol with emission arrows, RL, and C1.",
+      "evidence_ids": [
+        "E1",
+        "E5"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Simulation uses an assumed ideal source for the supply label and explicitly stated illustrative model parameters for LED1.",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F2",
+      "kind": "assumption",
+      "sim_ids": [
+        "a02254dcd6b0347e",
+        "247b688a64afc0b1"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C6"
+      ],
+      "claim": "Original DC operating point probe values are reported by the simulation, with illustrative LED current derived by KCL.",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E6",
+        "E8"
+      ],
+      "id": "F3",
+      "kind": "calculated",
+      "sim_ids": [
+        "a02254dcd6b0347e"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C7"
+      ],
+      "claim": "RL-removed alternative probe values are reported by the simulation, with illustrative LED current equal to the supply magnitude by KCL.",
+      "evidence_ids": [
+        "E7",
+        "E8"
+      ],
+      "id": "F4",
+      "kind": "calculated",
+      "sim_ids": [
+        "247b688a64afc0b1"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C6",
+        "C7",
+        "C8"
+      ],
+      "claim": "The two illustrative LED estimates differ by about the former RL current, so removing only RL slightly increases the illustrative LED current; all such voltage and current results depend on the illustrative model and do not verify any device rating.",
+      "evidence_ids": [
+        "E2",
+        "E6",
+        "E7",
+        "E8"
+      ],
+      "id": "F5",
+      "kind": "calculated",
+      "sim_ids": [
+        "a02254dcd6b0347e",
+        "247b688a64afc0b1"
+      ]
+    }
+  ],
+  "id": "r3",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 7,
+    "sim_ids": [
+      "a02254dcd6b0347e"
+    ]
+  },
+  "summary": "Illustrative DC LED estimate with stated stand-in model is about the supply magnitude minus the RL current originally and about the supply magnitude with RL removed; removal slightly increases illustrative LED current and all results are model-dependent with no rating verified.",
+  "unresolved": [
+    {
+      "checklist_id": "C8",
+      "text": "True red-LED forward characteristic and ratings unknown from image; illustrative values must not be used as device verification."
+    }
+  ]
+}

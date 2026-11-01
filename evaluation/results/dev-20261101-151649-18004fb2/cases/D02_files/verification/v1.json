@@ -1,0 +1,143 @@
+{
+  "changes": null,
+  "checks": [
+    {
+      "check_id": "structure",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "simulation",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "checklist",
+      "issues": [],
+      "notes": [
+        "Task coverage is judged by verify_claims."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "image",
+      "issues": [],
+      "model_call": {
+        "duration_s": 8.094955400010804,
+        "model": "muse-wonder-1.0",
+        "request_id": "e97a549a-fe3f-4c99-9c09-a5f18e2ef567",
+        "reused": false,
+        "usage": {
+          "input_tokens": 2128,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 860,
+          "output_tokens_details": {
+            "reasoning_tokens": 621
+          },
+          "total_tokens": 2988
+        }
+      },
+      "notes": [
+        "Blind reading agrees with the reported original graph (agreement, not proof)."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "claims",
+      "issues": [],
+      "model_call": {
+        "duration_s": 10.059499700000742,
+        "model": "muse-wonder-1.0",
+        "request_id": "8630e7dc-0731-4317-b0e6-1cada1ab7bb1",
+        "reused": false,
+        "usage": {
+          "input_tokens": 4534,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1077,
+          "output_tokens_details": {
+            "reasoning_tokens": 697
+          },
+          "total_tokens": 5611
+        }
+      },
+      "notes": [],
+      "status": "pass"
+    }
+  ],
+  "created_at": "2026-11-01T15:18:51.693415+00:00",
+  "goal_summary": {
+    "alternatives": [],
+    "analysis_status": "complete",
+    "original": {
+      "goal_status": "not_applicable",
+      "graph_version": 1
+    }
+  },
+  "id": "v1",
+  "model_calls": [
+    {
+      "check_id": "image",
+      "duration_s": 8.094955400010804,
+      "model": "muse-wonder-1.0",
+      "request_id": "e97a549a-fe3f-4c99-9c09-a5f18e2ef567",
+      "reused": false,
+      "usage": {
+        "input_tokens": 2128,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 860,
+        "output_tokens_details": {
+          "reasoning_tokens": 621
+        },
+        "total_tokens": 2988
+      }
+    },
+    {
+      "check_id": "claims",
+      "duration_s": 10.059499700000742,
+      "model": "muse-wonder-1.0",
+      "request_id": "8630e7dc-0731-4317-b0e6-1cada1ab7bb1",
+      "reused": false,
+      "usage": {
+        "input_tokens": 4534,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1077,
+        "output_tokens_details": {
+          "reasoning_tokens": 697
+        },
+        "total_tokens": 5611
+      }
+    }
+  ],
+  "overall": "passed",
+  "previous_verification_id": null,
+  "report_id": "r1",
+  "snapshot": {
+    "evidence": {
+      "E1": "15cfb1fa0b2657b3b2d377c0798e25b99e3141ef2ebaf61199110de97ecc7310",
+      "E2": "a1598523d135dce35ba09f8c3bfdfa1b21d72f36b544f9b6cdbdbebdd65b8094",
+      "E3": "0744db9f5746e4cc366984cbc1841ee6aa7d9480f28688cfc1f0451bd8a49ebf"
+    },
+    "graphs": {
+      "1": "cd407c4f043cc463f9a0d9108f670222522a918997d0618b15377b22b2cb942a"
+    },
+    "report": {
+      "id": "r1",
+      "sha256": "bf1bd3ff95c8f6b848029e1e2aeb7ddbbe154e29921b6a5e6b9bca1e40e24304"
+    },
+    "sims": {
+      "ff02bf1e108eb06f": "96497f551a37d3a87d4ac56078c4ee4e175055e8bcb8bb20e848d8b94a639a08"
+    }
+  },
+  "snapshot_changed": false,
+  "snapshot_changes": []
+}

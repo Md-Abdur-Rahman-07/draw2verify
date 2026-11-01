@@ -1,0 +1,110 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "VSUP"
+      ],
+      "id": "A_SUP",
+      "text": "+5 V label is not a drawn source symbol; ideal 5 V source added as assumption."
+    },
+    {
+      "component_ids": [
+        "LED1"
+      ],
+      "id": "A_LED",
+      "text": "LED1 drawn red LED (E5) has no part number; simulated with explicitly stated illustrative model 1N4148 parameters used ONLY as generic illustrative approximation (see E2). All results depend on this model. No rating verified."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "VCC",
+        "OUT"
+      ],
+      "notes": "330 ohm",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 330.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E5",
+        "E2"
+      ],
+      "id": "LED1",
+      "model": "1N4148",
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "illustrative",
+      "origin": "drawn",
+      "type": "led",
+      "unit": "",
+      "value": null
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "100nF open at DC",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-07
+    },
+    {
+      "evidence_ids": [],
+      "id": "VSUP",
+      "model": null,
+      "nodes": [
+        "VCC",
+        "GND"
+      ],
+      "notes": "assumed 5V",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 5.0
+    }
+  ],
+  "created_by": "alternative",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "VCC",
+      "labels": [
+        "+5 V"
+      ]
+    },
+    {
+      "id": "OUT",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "alternative A1 rebased on v7: remove only RL",
+  "parent_version": 7,
+  "uncertainties": [],
+  "version": 8
+}

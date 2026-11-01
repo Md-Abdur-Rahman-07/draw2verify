@@ -1,0 +1,88 @@
+{
+  "duration_s": 8.094955400010804,
+  "image_sha256": "dc7cbaf1ce03d750ce007b5aee4ab5150c6b35a9a2dde95b054d9e19b648e03a",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "R1",
+        "nodes": [
+          "IN",
+          "A"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 2.2
+      },
+      {
+        "id": "R2",
+        "nodes": [
+          "A",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 4.7
+      },
+      {
+        "id": "R3",
+        "nodes": [
+          "A",
+          "OUT"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 1
+      },
+      {
+        "id": "R4",
+        "nodes": [
+          "OUT",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 3.3
+      }
+    ],
+    "ground_node": "GND",
+    "nodes": [
+      {
+        "id": "IN",
+        "labels": [
+          "+9V"
+        ]
+      },
+      {
+        "id": "A",
+        "labels": [
+          "A"
+        ]
+      },
+      {
+        "id": "OUT",
+        "labels": [
+          "OUT"
+        ]
+      },
+      {
+        "id": "GND",
+        "labels": []
+      }
+    ],
+    "uncertainties": []
+  },
+  "request_id": "e97a549a-fe3f-4c99-9c09-a5f18e2ef567",
+  "usage": {
+    "input_tokens": 2128,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 860,
+    "output_tokens_details": {
+      "reasoning_tokens": 621
+    },
+    "total_tokens": 2988
+  }
+}

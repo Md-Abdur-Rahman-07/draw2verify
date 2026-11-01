@@ -7,8 +7,6 @@ __pycache__/
 .pytest_cache/
 runtime/*
 !runtime/.gitkeep
-evaluation/results/*
-!evaluation/results/.gitkeep
 .DS_Store
 Thumbs.db
 *.log

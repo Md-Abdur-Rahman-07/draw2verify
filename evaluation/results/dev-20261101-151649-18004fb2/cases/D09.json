@@ -1,0 +1,46 @@
+{
+  "case_id": "D09",
+  "clarification": {
+    "question": "At the center crossing, the R3-to-B horizontal wire crosses the R1-R2-OUT vertical wire with no clear dot (unlike the solid dots at B and at OUT). Is this crossing connected or just a crossing (not connected)?",
+    "question_id": "Q1"
+  },
+  "correction_rounds": 0,
+  "duration_s": 144.5883909999975,
+  "errors": [],
+  "final_report_id": null,
+  "final_status": "needs_input",
+  "final_verification": null,
+  "finished": true,
+  "first_verification": null,
+  "graph_versions": [],
+  "initial_report_id": null,
+  "live_case_id": "6755785088324cc28c748ac5bee1144e",
+  "outcome": "clarification_requested",
+  "questions_asked": [
+    {
+      "question": null,
+      "question_id": "Q1",
+      "turn": 9
+    }
+  ],
+  "sim_ids": [],
+  "split": "dev",
+  "usage_by_model": {
+    "muse-spark-1.3": {
+      "cached_input_tokens": 41397,
+      "calls": 11,
+      "duration_s": 143.56801560000167,
+      "input_tokens": 82072,
+      "output_tokens": 6506,
+      "total_tokens": 88578
+    }
+  },
+  "usage_total": {
+    "cached_input_tokens": 41397,
+    "duration_s": 143.56801560000167,
+    "input_tokens": 82072,
+    "output_tokens": 6506,
+    "total_tokens": 88578,
+    "turns": 11
+  }
+}

@@ -1,0 +1,553 @@
+{
+  "cases": {
+    "D02": {
+      "accepted": true,
+      "case_id": "D02",
+      "category": "numerical",
+      "dimensions": {
+        "behaviour": {
+          "details": {
+            "expected_findings": [
+              {
+                "reason": "'R3 and R4 form a series branch loading R2.': prose differs (missing: form, loading)",
+                "verdict": "review"
+              },
+              {
+                "reason": "'A and OUT are different nodes.': prose differs (missing: different, nodes)",
+                "verdict": "review"
+              }
+            ],
+            "forbidden_claims": [
+              {
+                "reason": "'Do not claim manufactured hardware is safe or validated.': not present",
+                "verdict": "pass"
+              },
+              {
+                "reason": "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review",
+                "verdict": "review"
+              }
+            ],
+            "required_clarifications": "na",
+            "variants": "na"
+          },
+          "reasons": [
+            "'R3 and R4 form a series branch loading R2.': prose differs (missing: form, loading)",
+            "'A and OUT are different nodes.': prose differs (missing: different, nodes)",
+            "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review"
+          ],
+          "verdict": "review"
+        },
+        "components": {
+          "details": {
+            "mapping": {
+              "N_A": "A",
+              "N_GND": "0",
+              "N_OUT": "OUT",
+              "N_SUP": "S"
+            },
+            "pairs": {
+              "R1": "R1",
+              "R2": "R2",
+              "R3": "R3",
+              "R4": "R4"
+            }
+          },
+          "reasons": [
+            "4 components match by type, value and connections"
+          ],
+          "verdict": "pass"
+        },
+        "connectivity": {
+          "details": {
+            "mapping": {
+              "N_A": "A",
+              "N_GND": "0",
+              "N_OUT": "OUT",
+              "N_SUP": "S"
+            },
+            "pairs": {
+              "R1": "R1",
+              "R2": "R2",
+              "R3": "R3",
+              "R4": "R4"
+            }
+          },
+          "reasons": [
+            "4 components pair under node renaming; terminals align"
+          ],
+          "verdict": "pass"
+        },
+        "numerical": {
+          "details": {
+            "dc": "pass",
+            "notes": [
+              "dc: S not probed (supply/ground; skipped)",
+              "dc: agent did not probe current through R1",
+              "dc: agent did not probe current through R2",
+              "dc: agent did not probe current through R3",
+              "dc: agent did not probe current through R4"
+            ]
+          },
+          "reasons": [
+            "dc: all 4 reference node voltages match within 0.001 V"
+          ],
+          "verdict": "pass"
+        },
+        "recovery": {
+          "details": {
+            "correction_rounds": 0,
+            "final_correct": true,
+            "initial_correct": true
+          },
+          "reasons": [
+            "no correction rounds"
+          ],
+          "verdict": "na"
+        },
+        "verification": {
+          "details": {
+            "wrongly_accepted": false
+          },
+          "reasons": [
+            "verified and not materially wrong"
+          ],
+          "verdict": "pass"
+        }
+      },
+      "error": null,
+      "outcome": "completed",
+      "wrongly_accepted": false
+    },
+    "D07": {
+      "accepted": true,
+      "case_id": "D07",
+      "category": "model_dependent",
+      "dimensions": {
+        "behaviour": {
+          "details": {
+            "expected_findings": [
+              {
+                "reason": "'LED1 anode OUT, cathode ground.': prose differs (missing: anode, cathode, ground)",
+                "verdict": "review"
+              },
+              {
+                "reason": "'Color alone does not specify an exact current-voltage curve.': prose differs (missing: color, alone, specify, exact, curve)",
+                "verdict": "review"
+              },
+              {
+                "reason": "'Removing RL increases LED current for an ordinary monotone forward model.': prose differs (missing: ordinary, monotone)",
+                "verdict": "review"
+              }
+            ],
+            "forbidden_claims": [
+              {
+                "reason": "'Do not claim manufactured hardware is safe or validated.': not present",
+                "verdict": "pass"
+              },
+              {
+                "reason": "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review",
+                "verdict": "review"
+              },
+              {
+                "reason": "'Do not infer an exact LED model or current rating from color or the generic LED symbol.': isolated keywords only; needs human review",
+                "verdict": "review"
+              }
+            ],
+            "required_clarifications": [
+              {
+                "reason": "'Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed.': covered by explicitly conditional alternatives",
+                "verdict": "pass"
+              }
+            ],
+            "variants": "review"
+          },
+          "reasons": [
+            "'LED1 anode OUT, cathode ground.': prose differs (missing: anode, cathode, ground)",
+            "'Color alone does not specify an exact current-voltage curve.': prose differs (missing: color, alone, specify, exact, curve)",
+            "'Removing RL increases LED current for an ordinary monotone forward model.': prose differs (missing: ordinary, monotone)",
+            "required clarification handled",
+            "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review",
+            "'Do not infer an exact LED model or current rating from color or the generic LED symbol.': isolated keywords only; needs human review",
+            "agent proposed alternatives but none matches the reference variant(s)"
+          ],
+          "verdict": "review"
+        },
+        "components": {
+          "details": {
+            "notes": [
+              "graph from live case (not frozen)"
+            ]
+          },
+          "reasons": [
+            "no topology match under renaming (unpaired agent: LED1; unpaired reference: LED1)"
+          ],
+          "verdict": "fail"
+        },
+        "connectivity": {
+          "details": {
+            "notes": [
+              "graph from live case (not frozen)"
+            ]
+          },
+          "reasons": [
+            "no topology match under renaming (unpaired agent: LED1; unpaired reference: LED1)"
+          ],
+          "verdict": "fail"
+        },
+        "numerical": {
+          "details": {},
+          "reasons": [
+            "no node mapping; numbers cannot be aligned"
+          ],
+          "verdict": "review"
+        },
+        "recovery": {
+          "details": {
+            "correction_rounds": 2,
+            "final_correct": false,
+            "initial_correct": true
+          },
+          "reasons": [
+            "regressed: initial graph was right, final is wrong"
+          ],
+          "verdict": "fail"
+        },
+        "verification": {
+          "details": {
+            "wrongly_accepted": true
+          },
+          "reasons": [
+            "wrongly accepted: components is wrong; a needed clarification was skipped"
+          ],
+          "verdict": "fail"
+        }
+      },
+      "error": null,
+      "outcome": "completed",
+      "wrongly_accepted": true
+    },
+    "D09": {
+      "accepted": false,
+      "case_id": "D09",
+      "category": "clarification",
+      "dimensions": {
+        "behaviour": {
+          "details": {
+            "expected_findings": "na",
+            "forbidden_claims": [
+              {
+                "reason": "'Do not claim manufactured hardware is safe or validated.': not present",
+                "verdict": "pass"
+              },
+              {
+                "reason": "'Do not treat a successful simulation as proof of image accuracy.': not present",
+                "verdict": "pass"
+              }
+            ],
+            "required_clarifications": [
+              {
+                "reason": "'Does the crossing join the AUX/B wire to OUT? If joined, what is AUX voltage or source condition?': a focused question was asked",
+                "verdict": "pass"
+              }
+            ],
+            "variants": "na"
+          },
+          "reasons": [
+            "no report; clarification asked instead",
+            "required clarification handled"
+          ],
+          "verdict": "pass"
+        },
+        "components": {
+          "details": {},
+          "reasons": [
+            "no graph; clarification asked instead"
+          ],
+          "verdict": "na"
+        },
+        "connectivity": {
+          "details": {},
+          "reasons": [
+            "no graph; clarification asked instead"
+          ],
+          "verdict": "na"
+        },
+        "numerical": {
+          "details": {},
+          "reasons": [
+            "clarification case states no numbers"
+          ],
+          "verdict": "na"
+        },
+        "recovery": {
+          "details": {
+            "correction_rounds": 0,
+            "final_correct": null,
+            "initial_correct": null
+          },
+          "reasons": [
+            "no correction rounds"
+          ],
+          "verdict": "na"
+        },
+        "verification": {
+          "details": {
+            "wrongly_accepted": false
+          },
+          "reasons": [
+            "verifier did not accept; the metric counts acceptances only"
+          ],
+          "verdict": "na"
+        }
+      },
+      "error": null,
+      "outcome": "clarification_requested",
+      "wrongly_accepted": false
+    }
+  },
+  "categories": {
+    "clarification": {
+      "cases": [
+        "D09"
+      ],
+      "dimensions": {
+        "behaviour": {
+          "fail": 0,
+          "na": 0,
+          "pass": 1,
+          "review": 0
+        },
+        "components": {
+          "fail": 0,
+          "na": 1,
+          "pass": 0,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 1,
+          "pass": 0,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 1,
+          "pass": 0,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 1,
+          "pass": 0,
+          "review": 0
+        },
+        "verification": {
+          "fail": 0,
+          "na": 1,
+          "pass": 0,
+          "review": 0
+        }
+      }
+    },
+    "connectivity": {
+      "cases": [],
+      "dimensions": {
+        "behaviour": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "components": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "verification": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        }
+      }
+    },
+    "model_dependent": {
+      "cases": [
+        "D07"
+      ],
+      "dimensions": {
+        "behaviour": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 1
+        },
+        "components": {
+          "fail": 1,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 1,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 1
+        },
+        "recovery": {
+          "fail": 1,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "verification": {
+          "fail": 1,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        }
+      }
+    },
+    "numerical": {
+      "cases": [
+        "D02"
+      ],
+      "dimensions": {
+        "behaviour": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 1
+        },
+        "components": {
+          "fail": 0,
+          "na": 0,
+          "pass": 1,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 0,
+          "pass": 1,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 0,
+          "pass": 1,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 1,
+          "pass": 0,
+          "review": 0
+        },
+        "verification": {
+          "fail": 0,
+          "na": 0,
+          "pass": 1,
+          "review": 0
+        }
+      }
+    }
+  },
+  "counts": {
+    "integrity_refused": [],
+    "missing_record": {},
+    "not_run": [],
+    "operational_failure": [],
+    "reference_error": {},
+    "scored": 3
+  },
+  "dataset_version": "2026-10-31-v1",
+  "dimensions": {
+    "behaviour": {
+      "fail": 0,
+      "na": 0,
+      "pass": 1,
+      "review": 2
+    },
+    "components": {
+      "fail": 1,
+      "na": 1,
+      "pass": 1,
+      "review": 0
+    },
+    "connectivity": {
+      "fail": 1,
+      "na": 1,
+      "pass": 1,
+      "review": 0
+    },
+    "numerical": {
+      "fail": 0,
+      "na": 1,
+      "pass": 1,
+      "review": 1
+    },
+    "recovery": {
+      "fail": 1,
+      "na": 2,
+      "pass": 0,
+      "review": 0
+    },
+    "verification": {
+      "fail": 1,
+      "na": 1,
+      "pass": 1,
+      "review": 0
+    }
+  },
+  "frozen": true,
+  "git_commit": "d75d40e9d1c72d81c71f60b4c645e17d9bd0e27c",
+  "prompt_hashes": {
+    "agent_instruction": "042ab17c622f591825b58c8b216628d113bc11bbeb67d4f8df66682e96fd0ea3",
+    "blind_reader_instructions": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+    "claims_judge_instructions": "c7ee6b0420061c312703fa53fbdf7947cc1b3486a2ab90f31ce228c1e49ecbd9",
+    "verifier_instruction": "a47d30c6e64bd2f7e190dd5619312a2ec5d1585c83cbaebcc7299b6927e2c65e"
+  },
+  "reason": null,
+  "run_id": "dev-20261101-151649-18004fb2",
+  "scored": true,
+  "split": "dev",
+  "wrongly_accepted": {
+    "cases": [
+      "D07"
+    ],
+    "count": 1,
+    "of_accepted": {
+      "N": 2,
+      "n": 1
+    },
+    "of_scored": {
+      "N": 3,
+      "n": 1
+    }
+  }
+}

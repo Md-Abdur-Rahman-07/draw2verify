@@ -1,0 +1,290 @@
+{
+  "changes": {
+    "added_evidence": [
+      "E5",
+      "E6",
+      "E7"
+    ],
+    "added_sims": [
+      "247b688a64afc0b1",
+      "a02254dcd6b0347e"
+    ],
+    "added_versions": [
+      7,
+      8
+    ],
+    "removed_evidence": [
+      "E3",
+      "E4"
+    ],
+    "removed_sims": [
+      "0ad26e315fd78974",
+      "638b17783936d9c9"
+    ],
+    "removed_versions": [
+      5,
+      6
+    ],
+    "report_fields": [
+      "summary",
+      "original",
+      "alternatives",
+      "findings",
+      "assumptions",
+      "unresolved"
+    ]
+  },
+  "checks": [
+    {
+      "check_id": "structure",
+      "issues": [
+        {
+          "check_id": "structure",
+          "evidence": [],
+          "issue_id": "structure-001",
+          "location": "F3",
+          "message": "cited_in_prose: '7065147763179755' appears in the claim but not in that finding\u2019s ID fields",
+          "requested_action": "Move the ID into the matching ID field or remove it from the prose.",
+          "severity": "error"
+        },
+        {
+          "check_id": "structure",
+          "evidence": [],
+          "issue_id": "structure-002",
+          "location": "F4",
+          "message": "cited_in_prose: '7078137962370109' appears in the claim but not in that finding\u2019s ID fields",
+          "requested_action": "Move the ID into the matching ID field or remove it from the prose.",
+          "severity": "error"
+        }
+      ],
+      "notes": [],
+      "status": "fail"
+    },
+    {
+      "check_id": "simulation",
+      "issues": [
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-001",
+          "location": "a02254dcd6b0347e",
+          "message": "sim a02254dcd6b0347e: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-002",
+          "location": "247b688a64afc0b1",
+          "message": "sim 247b688a64afc0b1: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-003",
+          "location": "a02254dcd6b0347e",
+          "message": "sim a02254dcd6b0347e: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-004",
+          "location": "247b688a64afc0b1",
+          "message": "sim 247b688a64afc0b1: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-005",
+          "location": "a02254dcd6b0347e",
+          "message": "sim a02254dcd6b0347e: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-006",
+          "location": "247b688a64afc0b1",
+          "message": "sim 247b688a64afc0b1: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-007",
+          "location": "a02254dcd6b0347e",
+          "message": "sim a02254dcd6b0347e: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-008",
+          "location": "247b688a64afc0b1",
+          "message": "sim 247b688a64afc0b1: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        }
+      ],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "checklist",
+      "issues": [],
+      "notes": [
+        "Task coverage is judged by verify_claims."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "image",
+      "issues": [],
+      "model_call": {
+        "duration_s": 16.427790599991567,
+        "model": "muse-wonder-1.0",
+        "request_id": "06504937-f582-4b35-a330-a7cc0fd6ba76",
+        "reused": true,
+        "usage": {
+          "input_tokens": 2214,
+          "input_tokens_details": {
+            "cached_tokens": 116
+          },
+          "output_tokens": 1120,
+          "output_tokens_details": {
+            "reasoning_tokens": 891
+          },
+          "total_tokens": 3334
+        }
+      },
+      "notes": [
+        "Blind reading reused from verification/blind_reading.json.",
+        "Blind reading agrees with the reported original graph (agreement, not proof)."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "claims",
+      "issues": [
+        {
+          "check_id": "claims",
+          "evidence": [],
+          "issue_id": "claims-001",
+          "location": "task",
+          "message": "Task not addressed: Explicit numeric DC LED current estimate for the original circuit and for the RL-removed alternative computed from E6/E7 (e.g. |I(VSUP)|-V(OUT)/2200 and |I(VSUP)| respectively), and an explicit comparison of the effect of removing only RL on that current",
+          "requested_action": "Cover the missing point or record why it cannot be covered.",
+          "severity": "error"
+        }
+      ],
+      "model_call": {
+        "duration_s": 14.61387420000392,
+        "model": "muse-wonder-1.0",
+        "request_id": "bdfc873b-9a65-45ed-8cbd-bbbdd885f8b7",
+        "reused": false,
+        "usage": {
+          "input_tokens": 6241,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1441,
+          "output_tokens_details": {
+            "reasoning_tokens": 985
+          },
+          "total_tokens": 7682
+        }
+      },
+      "notes": [],
+      "status": "fail"
+    }
+  ],
+  "created_at": "2026-11-01T15:25:07.476687+00:00",
+  "goal_summary": {
+    "alternatives": [
+      {
+        "goal_status": "not_applicable",
+        "graph_version": 8,
+        "id": "A1"
+      }
+    ],
+    "analysis_status": "complete",
+    "original": {
+      "goal_status": "not_applicable",
+      "graph_version": 7
+    }
+  },
+  "id": "v2",
+  "model_calls": [
+    {
+      "check_id": "image",
+      "duration_s": 16.427790599991567,
+      "model": "muse-wonder-1.0",
+      "request_id": "06504937-f582-4b35-a330-a7cc0fd6ba76",
+      "reused": true,
+      "usage": {
+        "input_tokens": 2214,
+        "input_tokens_details": {
+          "cached_tokens": 116
+        },
+        "output_tokens": 1120,
+        "output_tokens_details": {
+          "reasoning_tokens": 891
+        },
+        "total_tokens": 3334
+      }
+    },
+    {
+      "check_id": "claims",
+      "duration_s": 14.61387420000392,
+      "model": "muse-wonder-1.0",
+      "request_id": "bdfc873b-9a65-45ed-8cbd-bbbdd885f8b7",
+      "reused": false,
+      "usage": {
+        "input_tokens": 6241,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1441,
+        "output_tokens_details": {
+          "reasoning_tokens": 985
+        },
+        "total_tokens": 7682
+      }
+    }
+  ],
+  "overall": "failed",
+  "previous_verification_id": "v1",
+  "report_id": "r2",
+  "snapshot": {
+    "evidence": {
+      "E1": "5face60e36fae551f1ab761cae0fcc6ee8b5a245257720ccc61593210b1ef4c5",
+      "E2": "1c5da994cdbbb6e430282df6c74bab1753022027cf4bed0d004439df7c57af3d",
+      "E5": "5e91d981d8fc40c5e59b2c66adfb6bd87cdeb3dcb3ec35759e90fe5e93b4aded",
+      "E6": "f048d310d4c9c59b43a7d8cf6da790c63ce68d2b8c0ad097b254436c9d758bf4",
+      "E7": "df46cdd95c516826136cd29d746c0d6f137b0466b7fe352485caacb8579c0005"
+    },
+    "graphs": {
+      "7": "f9aaa348a66ef31c5f82b10e8c0d3296a46790d0ccafb73fd848645be15624c3",
+      "8": "2e48468c22fa2e52e49d0c747c89949d3616e9291a88640724938375ca3183b6"
+    },
+    "report": {
+      "id": "r2",
+      "sha256": "370190cc2ecc51aa291a896e5ae5743eacf016bfba331e884ee1bc01ce129ca1"
+    },
+    "sims": {
+      "247b688a64afc0b1": "ed73b350fdcd46421039b8e45cef180a319c6eb887607265b63297cd8f86dfa1",
+      "a02254dcd6b0347e": "b4326d4e06b847afecd9305f169603bb52ab8ef5cc131b82aea74ae08a70795d"
+    }
+  },
+  "snapshot_changed": false,
+  "snapshot_changes": []
+}

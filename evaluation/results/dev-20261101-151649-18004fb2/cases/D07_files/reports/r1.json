@@ -1,0 +1,123 @@
+{
+  "alternatives": [
+    {
+      "description": "Remove only RL: RL branch open-circuited; R1, illustrative LED1, C1 and assumed 5 V source unchanged. Tests redistribution of ~0.32 mA to LED branch.",
+      "goal_status": "not_applicable",
+      "graph_version": 6,
+      "id": "A1",
+      "sim_ids": [
+        "0ad26e315fd78974"
+      ]
+    }
+  ],
+  "analysis_status": "complete",
+  "assumptions": [
+    "+5 V is a label only, not a drawn source symbol; ideal 5 V source VSUP added as explicit simulation assumption.",
+    "LED1 red LED has no part number or I-V data in image; simulated as diode type with explicitly stated illustrative model 1N4148, used ONLY as generic illustrative stand-in to estimate DC current.",
+    "C1 (100 nF) is open at DC; contributes no DC current."
+  ],
+  "created_at": "2026-11-01T15:22:27.594001+00:00",
+  "evidence_sha256": {
+    "E1": "5face60e36fae551f1ab761cae0fcc6ee8b5a245257720ccc61593210b1ef4c5",
+    "E2": "1c5da994cdbbb6e430282df6c74bab1753022027cf4bed0d004439df7c57af3d",
+    "E3": "b11d8a064a4546d06094972b0bcb8294d40cbfd6e336b9cf919df6856143b71a",
+    "E4": "40e3aa4b024b0121c7834c13f9b981ca9a9202e84e5c293ca533b0823e394b5e"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "claim": "Drawn topology: R1 330 ohm from +5V terminal to OUT; three parallel OUT-to-GND branches: LED1 (anode OUT, cathode GND), RL 2.2k, C1 100nF.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Simulation uses assumed ideal 5 V source for the +5V label and illustrative diode model 1N4148 for LED1.",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F2",
+      "kind": "assumption",
+      "sim_ids": [
+        "638b17783936d9c9",
+        "0ad26e315fd78974"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C6"
+      ],
+      "claim": "Original DC operating point (illustrative): V(OUT) 0.707 V, supply current 13.01 mA; calculated I(RL) 0.32 mA and illustrative I(LED) about 12.69 mA.",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "638b17783936d9c9"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C7"
+      ],
+      "claim": "With only RL removed: V(OUT) 0.708 V, supply/R1 current 13.01 mA all flowing in illustrative LED branch, about 0.32 mA higher than with RL present.",
+      "evidence_ids": [
+        "E4"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "0ad26e315fd78974"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C8",
+        "C6",
+        "C7"
+      ],
+      "claim": "V(OUT), LED current, supply current split, and the RL-removal delta all depend on the illustrative 1N4148 forward characteristic, not a true red-LED Vf; no device current rating or safety is verified.",
+      "evidence_ids": [
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "id": "F5",
+      "kind": "assumption",
+      "sim_ids": [
+        "638b17783936d9c9",
+        "0ad26e315fd78974"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 5,
+    "sim_ids": [
+      "638b17783936d9c9"
+    ]
+  },
+  "summary": "Illustrative DC estimate with 1N4148 stand-in for red LED: ~12.7 mA LED current with RL present, ~13.0 mA with only RL removed; all voltage/current values are model-dependent and no rating is verified.",
+  "unresolved": [
+    {
+      "checklist_id": "C8",
+      "text": "True red-LED Vf and ratings unknown from image; illustrative values must not be used as device verification."
+    }
+  ]
+}

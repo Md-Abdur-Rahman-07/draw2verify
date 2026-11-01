@@ -1,0 +1,81 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "A1: Ideal 9V source V1 (9V N_SUP to GND) added for simulation; +9V in image is an open terminal label, not a drawn source symbol."
+  ],
+  "created_at": "2026-11-01T15:18:33.442182+00:00",
+  "evidence_sha256": {
+    "E1": "15cfb1fa0b2657b3b2d377c0798e25b99e3141ef2ebaf61199110de97ecc7310",
+    "E2": "a1598523d135dce35ba09f8c3bfdfa1b21d72f36b544f9b6cdbdbebdd65b8094",
+    "E3": "0744db9f5746e4cc366984cbc1841ee6aa7d9480f28688cfc1f0451bd8a49ebf"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2"
+      ],
+      "claim": "Drawn circuit: R1 2.2k +9V-to-A, R2 4.7k A-to-GND, R3 1k A-to-OUT, R4 3.3k OUT-to-GND; two ground symbols are common GND",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "Ideal 9V supply modeled as added voltage source V1 (9V N_SUP to GND); +9V label alone is not a drawn source symbol",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F2",
+      "kind": "assumption",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "DC OP: VA=4.55V (4.546V sim), VOUT=3.49V (3.489V sim) with ideal 9V supply",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "ff02bf1e108eb06f"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "R3-R4 branch (4.3k series) parallels R2 (4.7k) giving ~2.25k from A to GND, so divider drops from unloaded 6.13V to loaded 4.55V; OUT is VA subdivided by R3/R4 (3.3/4.3=0.767), drawing extra current through R1 and R3",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F4",
+      "kind": "calculated",
+      "sim_ids": [
+        "ff02bf1e108eb06f"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "ff02bf1e108eb06f"
+    ]
+  },
+  "summary": "Loaded divider: VA~4.55V, VOUT~3.49V. R3+R4 loads A by paralleling R2, lowering effective lower-arm resistance from 4.7k to ~2.25k.",
+  "unresolved": []
+}

@@ -1,0 +1,241 @@
+{
+  "changes": {
+    "added_evidence": [
+      "E8"
+    ],
+    "added_sims": [],
+    "added_versions": [],
+    "removed_evidence": [],
+    "removed_sims": [],
+    "removed_versions": [],
+    "report_fields": [
+      "summary",
+      "findings"
+    ]
+  },
+  "checks": [
+    {
+      "check_id": "structure",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "simulation",
+      "issues": [
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-001",
+          "location": "a02254dcd6b0347e",
+          "message": "sim a02254dcd6b0347e: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-002",
+          "location": "247b688a64afc0b1",
+          "message": "sim 247b688a64afc0b1: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-003",
+          "location": "a02254dcd6b0347e",
+          "message": "sim a02254dcd6b0347e: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-004",
+          "location": "247b688a64afc0b1",
+          "message": "sim 247b688a64afc0b1: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-005",
+          "location": "a02254dcd6b0347e",
+          "message": "sim a02254dcd6b0347e: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-006",
+          "location": "247b688a64afc0b1",
+          "message": "sim 247b688a64afc0b1: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-007",
+          "location": "a02254dcd6b0347e",
+          "message": "sim a02254dcd6b0347e: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-008",
+          "location": "247b688a64afc0b1",
+          "message": "sim 247b688a64afc0b1: independent physics check not applicable (circuit has nonlinear devices (diode/led))",
+          "requested_action": "No action required; treat the values with care.",
+          "severity": "warning"
+        }
+      ],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "checklist",
+      "issues": [],
+      "notes": [
+        "Task coverage is judged by verify_claims."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "image",
+      "issues": [],
+      "model_call": {
+        "duration_s": 16.427790599991567,
+        "model": "muse-wonder-1.0",
+        "request_id": "06504937-f582-4b35-a330-a7cc0fd6ba76",
+        "reused": true,
+        "usage": {
+          "input_tokens": 2214,
+          "input_tokens_details": {
+            "cached_tokens": 116
+          },
+          "output_tokens": 1120,
+          "output_tokens_details": {
+            "reasoning_tokens": 891
+          },
+          "total_tokens": 3334
+        }
+      },
+      "notes": [
+        "Blind reading reused from verification/blind_reading.json.",
+        "Blind reading agrees with the reported original graph (agreement, not proof)."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "claims",
+      "issues": [],
+      "model_call": {
+        "duration_s": 14.491325699986191,
+        "model": "muse-wonder-1.0",
+        "request_id": "1c7c6aad-c75a-4c35-ac1d-7750c6e107a6",
+        "reused": false,
+        "usage": {
+          "input_tokens": 6308,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1603,
+          "output_tokens_details": {
+            "reasoning_tokens": 1125
+          },
+          "total_tokens": 7911
+        }
+      },
+      "notes": [],
+      "status": "pass"
+    }
+  ],
+  "created_at": "2026-11-01T15:25:55.994664+00:00",
+  "goal_summary": {
+    "alternatives": [
+      {
+        "goal_status": "not_applicable",
+        "graph_version": 8,
+        "id": "A1"
+      }
+    ],
+    "analysis_status": "complete",
+    "original": {
+      "goal_status": "not_applicable",
+      "graph_version": 7
+    }
+  },
+  "id": "v3",
+  "model_calls": [
+    {
+      "check_id": "image",
+      "duration_s": 16.427790599991567,
+      "model": "muse-wonder-1.0",
+      "request_id": "06504937-f582-4b35-a330-a7cc0fd6ba76",
+      "reused": true,
+      "usage": {
+        "input_tokens": 2214,
+        "input_tokens_details": {
+          "cached_tokens": 116
+        },
+        "output_tokens": 1120,
+        "output_tokens_details": {
+          "reasoning_tokens": 891
+        },
+        "total_tokens": 3334
+      }
+    },
+    {
+      "check_id": "claims",
+      "duration_s": 14.491325699986191,
+      "model": "muse-wonder-1.0",
+      "request_id": "1c7c6aad-c75a-4c35-ac1d-7750c6e107a6",
+      "reused": false,
+      "usage": {
+        "input_tokens": 6308,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1603,
+        "output_tokens_details": {
+          "reasoning_tokens": 1125
+        },
+        "total_tokens": 7911
+      }
+    }
+  ],
+  "overall": "passed",
+  "previous_verification_id": "v2",
+  "report_id": "r3",
+  "snapshot": {
+    "evidence": {
+      "E1": "5face60e36fae551f1ab761cae0fcc6ee8b5a245257720ccc61593210b1ef4c5",
+      "E2": "1c5da994cdbbb6e430282df6c74bab1753022027cf4bed0d004439df7c57af3d",
+      "E5": "5e91d981d8fc40c5e59b2c66adfb6bd87cdeb3dcb3ec35759e90fe5e93b4aded",
+      "E6": "f048d310d4c9c59b43a7d8cf6da790c63ce68d2b8c0ad097b254436c9d758bf4",
+      "E7": "df46cdd95c516826136cd29d746c0d6f137b0466b7fe352485caacb8579c0005",
+      "E8": "0b145e8fb2870e33840a00d3b699a6a85d21fe44463e80120802a5f1c9db48c4"
+    },
+    "graphs": {
+      "7": "f9aaa348a66ef31c5f82b10e8c0d3296a46790d0ccafb73fd848645be15624c3",
+      "8": "2e48468c22fa2e52e49d0c747c89949d3616e9291a88640724938375ca3183b6"
+    },
+    "report": {
+      "id": "r3",
+      "sha256": "1ab71d6bb0c12dc8fb94cfa597eb15e24ec9e4012c51c91bb908054b789a6e55"
+    },
+    "sims": {
+      "247b688a64afc0b1": "ed73b350fdcd46421039b8e45cef180a319c6eb887607265b63297cd8f86dfa1",
+      "a02254dcd6b0347e": "b4326d4e06b847afecd9305f169603bb52ab8ef5cc131b82aea74ae08a70795d"
+    }
+  },
+  "snapshot_changed": false,
+  "snapshot_changes": []
+}

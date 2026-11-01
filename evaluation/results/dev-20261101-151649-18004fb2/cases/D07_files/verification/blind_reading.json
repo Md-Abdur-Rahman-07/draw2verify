@@ -1,0 +1,82 @@
+{
+  "duration_s": 16.427790599991567,
+  "image_sha256": "16f909ba59be2c21bf5d85da0701f321848a3247b80f509056b8f023617d29a3",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "R1",
+        "nodes": [
+          "N_5V",
+          "N_OUT"
+        ],
+        "type": "resistor",
+        "unit": "\u03a9",
+        "value": 330
+      },
+      {
+        "id": "LED1",
+        "nodes": [
+          "N_OUT",
+          "GND"
+        ],
+        "type": "led",
+        "unit": null,
+        "value": "red"
+      },
+      {
+        "id": "RL",
+        "nodes": [
+          "N_OUT",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 2.2
+      },
+      {
+        "id": "C1",
+        "nodes": [
+          "N_OUT",
+          "GND"
+        ],
+        "type": "capacitor",
+        "unit": "nF",
+        "value": 100
+      }
+    ],
+    "ground_node": "GND",
+    "nodes": [
+      {
+        "id": "N_5V",
+        "labels": [
+          "+5 V"
+        ]
+      },
+      {
+        "id": "N_OUT",
+        "labels": [
+          "OUT"
+        ]
+      },
+      {
+        "id": "GND",
+        "labels": []
+      }
+    ],
+    "uncertainties": []
+  },
+  "request_id": "06504937-f582-4b35-a330-a7cc0fd6ba76",
+  "usage": {
+    "input_tokens": 2214,
+    "input_tokens_details": {
+      "cached_tokens": 116
+    },
+    "output_tokens": 1120,
+    "output_tokens_details": {
+      "reasoning_tokens": 891
+    },
+    "total_tokens": 3334
+  }
+}
