@@ -314,6 +314,25 @@ button.primary {
 
 #voice-status:empty { display: none; }
 
+#voice-partial:empty, #voice-note:empty { display: none; }
+
+/* Small "model working" dot next to live labels. Neutral grey only; the
+ * prefers-reduced-motion rule below disables the pulse. */
+.pulse-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text);
+  margin-right: 8px;
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
 ul, ol { padding-left: 24px; }
 
 li { margin: 4px 0; overflow-wrap: anywhere; }

@@ -1,16 +1,20 @@
 """Local scaffold UI. Live agent runs execute in a background worker."""
 import io, json, math, re, wave
 from threading import RLock
+from urllib.parse import urlsplit
+from flask_sock import Sock
 from flask import Flask, request, jsonify, render_template, send_file, abort
 from PIL import Image, UnidentifiedImageError
 from agent_kit.progress import create, save, load, list_cases, directory, answer_clarification
 from agent_kit import client, settings
 from agent_kit.errors import ConfigError, FeatureNotImplemented, ModelResponseError, ModelServiceError
 from agent_kit.tools.context import ToolContext, ToolError
+from agent_kit.voice_stream import relay_voice_stream
 from agent.loop import verification_feedback
 from ui.demo import transition
 from ui.jobs import start_investigate, start_resume, start_verify, recover_interrupted, is_active, JobConflict
 app = Flask(__name__, template_folder='templates', static_folder='static')
+sock = Sock(app)
 app.config['MAX_CONTENT_LENGTH'] = 12 * 1024 * 1024
 LOCK = RLock()
 recover_interrupted()
@@ -407,6 +411,40 @@ def transcribe():
     except (ModelServiceError, ModelResponseError) as exc:
         return jsonify(error='Transcription service problem: %s' % exc), 502
     return jsonify(text=text)
+
+def _stream_origin_ok():
+    """Local-only gate for the voice socket (WebSockets send no X-Draw2Verify).
+
+    Accept only when the request host is loopback and the Origin header is
+    http://127.0.0.1:<port> or http://localhost:<port> with this page's port.
+    """
+    host = request.host or ''
+    if host.split(':')[0] not in ('127.0.0.1', 'localhost'):
+        return False
+    origin = request.headers.get('Origin') or ''
+    try:
+        parts = urlsplit(origin)
+        port = parts.port
+    except ValueError:
+        return False
+    if parts.scheme != 'http' or parts.hostname not in ('127.0.0.1', 'localhost'):
+        return False
+    host_port = host.rsplit(':', 1)[1] if ':' in host else ''
+    return (host_port or '80') == (str(port) if port else '80')
+
+def handle_voice_stream(ws):
+    """Run one realtime session; factored out so tests can pass a fake socket."""
+    if not _stream_origin_ok():
+        try:
+            ws.close()
+        except Exception:
+            pass
+        return
+    relay_voice_stream(ws)
+
+@sock.route('/api/transcribe/stream')
+def transcribe_stream(ws):
+    handle_voice_stream(ws)
 
 @app.get('/api/cases/<case_id>/snapshot')
 def snapshot(case_id):

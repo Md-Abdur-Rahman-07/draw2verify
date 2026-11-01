@@ -3,3 +3,5 @@ python-dotenv>=1,<2
 Pillow>=11,<13
 requests>=2.32,<3
 jsonschema>=4,<5
+flask-sock>=0.7,<1
+websockets>=16,<17

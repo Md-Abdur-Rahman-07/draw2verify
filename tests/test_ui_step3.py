@@ -442,7 +442,7 @@ class Step3PageTests(unittest.TestCase):
             self.assertNotIn(gone, page)
         script = self.script('app.js')
         for marker in ('mic-btn', 'toggleVoice', 'encodeWav',
-                       'recordingToWav', 'Transcribing…',
+                       'recordingToWav', 'Muse Voice transcribing…',
                        'Microphone permission was denied.',
                        'No speech was recognised.'):
             self.assertIn(marker, script)

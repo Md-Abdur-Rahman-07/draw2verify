@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-01 — milestone 7, step 4: realtime voice, working labels
+Upload reply shape CONFIRMED from the owner's live reply (saved as a
+test fixture). Real-time voice via Muse Voice streaming: a server relay
+(WebSocket /api/transcribe/stream, loopback Origin check, key never in
+the browser, 120 s / 16 KB limits) forwards AudioWorklet PCM chunks
+upstream and streams partials/finals back; the browser shows live
+partials, moves finals into the task box, and falls back to
+record-then-upload if streaming fails. Consistent working labels
+everywhere (Muse Spark analyzing, Muse Wonder verifying, Muse Voice
+listening/transcribing) with a neutral pulse dot. 311/311 offline tests
+pass (27 new). Live upstream test still pending.
+
 ## 2026-11-01 — milestone 7, step 3: voice input, usage books, fixes
 Voice input with Muse Transcribe: a mic button in the task box records
 up to 60 s, converts to WAV PCM 16-bit mono 24 kHz in the browser, and

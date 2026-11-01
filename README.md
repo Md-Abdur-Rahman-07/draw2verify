@@ -20,6 +20,11 @@ then Verify again. This demonstrates feedback states with synthetic outcomes, no
 Upload a photo to test local saving. A missing task prompts for clarification. Live Investigate
 returns “not implemented” until the loop is built. Evaluation page is at /evaluation.
 Edit your local .env later; models are defined there, not in the new Python code.
+Realtime voice transcription streams microphone audio over a WebSocket
+(/api/transcribe/stream) to a server relay that talks to Muse Voice; the
+API key never reaches the browser. It needs the flask-sock and websockets
+packages from requirements.txt (installed by the setup above) and works
+with the same launcher; the record-then-upload endpoint stays as fallback.
 
 ## Main folders
 ```text
@@ -32,7 +37,7 @@ Draw2Verify/
     system_instruction.md   Runtime agent prompt
     loop.py                 TODO: real agentic loop + resume
   agent_kit/
-    client.py               TODO: model and voice adapters
+    client.py               Model and voice adapters
     settings.py             Working env config
     progress.py             Working local persistence
     tools/                  Allowlist and eight explicit tool stubs

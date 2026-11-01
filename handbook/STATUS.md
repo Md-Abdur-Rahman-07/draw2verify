@@ -12,7 +12,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 4 | Agentic investigation loop | done (2026-10-31) |
 | 5 | Independent verification | done (2026-10-31) |
 | 6 | Feedback and tested alternatives | done (2026-10-31) |
-| 7 | Complete user experience | done 2026-11-01 except improvements branch (sidebar, delete, list status) and UNCONFIRMED transcription reply |
+| 7 | Complete user experience | steps 1-4 done 2026-11-01 except improvements branch (sidebar, delete, list status); realtime voice live test pending |
 | 8 | Evaluation and submission | pending |
 
 ## Working now
@@ -54,8 +54,9 @@ Still UNCONFIRMED: response status/incomplete_details handling beyond the
 "completed" value seen so far. Transcription endpoint and model ID are
 unknown; TRANSCRIBE_MODEL is now muse-voice-transcribe-1.0 and the
 transcription request is CONFIRMED (POST {base}/asr/transcribe), but the
-reply shape is UNCONFIRMED (candidate shapes in client.parse_transcript;
-sanitized reply saved for confirmation).
+upload reply shape is CONFIRMED (live test 2026-11-01; fixture
+tests/fixtures/live_transcribe_response.json). Realtime voice contract
+CONFIRMED from the dashboard example; live test pending.
 
 ## Not implemented
 - Remaining tool test_alternative (Milestone 6) and interactive
@@ -79,8 +80,8 @@ Do not publish demo values as evaluation scores or verified results.
 * Mic icon inside the task text box: record voice, transcribe with Muse
   Transcribe, show editable text, never auto-start. Needs the transcription
   model ID and API format. [done in step 3: request CONFIRMED, reply
-  UNCONFIRMED; sanitized reply saved to
-  runtime/last_transcribe_response.json for confirmation]
+  upload reply CONFIRMED live 2026-11-01; realtime streaming added in
+  step 4, live test pending]
 * One action from upload to investigation (no separate "Create
   investigation" then "Investigate"); a first-time user should need one
   click.
@@ -142,6 +143,20 @@ with tokens and seconds.
 Pending: improvements branch (left sidebar, delete cases, obvious list
 status); owner confirmation of the transcription reply shape against
 runtime/last_transcribe_response.json.
+
+## Milestone 7, step 4 status (2026-11-01, done except live test)
+Done: upload reply shape CONFIRMED (owner's live reply saved as
+tests/fixtures/live_transcribe_response.json, parsed by
+parse_transcript). Real-time voice via Muse Voice streaming
+(contract CONFIRMED from the dashboard example): server relay at
+WebSocket /api/transcribe/stream (flask-sock; loopback host + Origin
+check; key never reaches the browser; 120 s / 16 KB limits; upstream
+always closed), browser capture with an AudioWorklet posting 3840-byte
+PCM chunks, live partial line + finals into the task box, automatic
+fallback to record-then-upload, consistent Muse Spark/Wonder/Voice
+working labels with a neutral pulse dot. Upload endpoint kept.
+Pending: live test of a real upstream socket (sandbox forbids
+listen(); unit-tested with stub sockets instead).
 
 ## Known cost issue (to address before Milestone 8)
 Each agent turn re-sends the whole conversation including the base64 image
@@ -493,3 +508,30 @@ usage_by_model/model_calls missing on older cases (UI falls back to
 turns, without old verification calls); per-model time in m:ss; no
 sidebar/delete yet (improvements branch).
 Next: Milestone 8 (downloads) or the improvements branch.
+
+2026-11-01: milestone 7, step 4 (realtime voice, labels) implemented.
+No network in tests; stub sockets only. Upload reply CONFIRMED from the
+owner's live reply (tests/fixtures/live_transcribe_response.json).
+Files: agent_kit/voice_stream.py (new: realtime URL/handshake,
+VoiceStream open/send/read/end/close, relay_voice_stream with reader
+thread, 120 s / 16 KB limits, upstream always closed), ui/app.py
+(flask-sock /api/transcribe/stream, loopback host + Origin check),
+requirements.txt (flask-sock, websockets), ui/static/pcm-worklet.js
+(new: mono mix, 24 kHz resample, Int16 3840-byte chunks),
+ui/static/app.js (streaming voice with partial line, finals into the
+task box, upload fallback, Muse Voice labels), ui/templates/index.html
+(partial/note lines), ui/static/style.css (pulse dot, off under
+prefers-reduced-motion), tests/test_voice_stream.py (27 tests);
+stale 'Transcribing…' marker updated to 'Muse Voice transcribing…'.
+Tests: 311 offline tests pass (284 + 27),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0;
+node --check clean; 23 stub-DOM checks on the real app.js (labels,
+dot, streaming flow incl. fallback) and 6 worklet DSP checks pass
+(48 kHz stereo -> mono 24 kHz Int16, sample values exact).
+Limitations: no real upstream socket opened yet (contract CONFIRMED
+from the dashboard example only; sandbox forbids listen(), so even the
+localhost relay smoke test could not run); WS route needs a
+WebSocket-capable server (standard launcher works via simple-websocket
+werkzeug mode); unconfirmed partials never enter the task box.
+Next: live voice test with the owner, then Milestone 8 (downloads) or
+the improvements branch.

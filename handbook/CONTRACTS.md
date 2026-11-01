@@ -43,7 +43,8 @@ by a failed job becomes execution_failed. At app start, live cases stuck in
 "running" become paused/interrupted and resume from there. Demo cases are
 never touched by the worker or recovery.
 Never route an uploaded live case through demo functions.
-Transcribe: POST {META_API_BASE_URL}/asr/transcribe (CONFIRMED request: multipart "request" JSON {model, audioEncoding WAV, mode PUSH_TO_TALK} + "audio" WAV as recording.wav; model TRANSCRIBE_MODEL=muse-voice-transcribe-1.0); reply shape UNCONFIRMED (top-level transcript/text or segments candidates in client.parse_transcript; empty text never succeeds).
+Transcribe: POST {META_API_BASE_URL}/asr/transcribe (CONFIRMED request: multipart "request" JSON {model, audioEncoding WAV, mode PUSH_TO_TALK} + "audio" WAV as recording.wav; model TRANSCRIBE_MODEL=muse-voice-transcribe-1.0); upload reply CONFIRMED live 2026-11-01 (top-level transcript; fixture tests/fixtures/live_transcribe_response.json; empty text never succeeds).
+Realtime voice (CONFIRMED dashboard contract, live test pending): wss://<host>/v1/asr/realtime?sessionId=stream-<uuid4>, host derived from META_API_BASE_URL (https -> wss). First frame is JSON text {"authorization": {"accessToken": "Bearer <key>"}, "audioEncoding": "PCM_24KHZ", "model", "mode": "PUSH_TO_TALK"}; first reply must contain sessionId. Then binary 16-bit LE mono PCM 24 kHz frames (~80 ms, 3840 bytes). Server text events {"type": "transcript", "transcript", "final"} and {"type": "error", "message"}; server binary ignored. Finish with text {"type": "endStream"}, read until close 1000. Relayed by the server (key never reaches the browser) at WebSocket /api/transcribe/stream: loopback host + http loopback Origin required (no X-Draw2Verify on sockets); browser sends binary PCM + final {"type": "stop"}; server sends {"type": "partial"/"final", "text"}, {"type": "error", "message"}, {"type": "done"}; limits 120 s audio, 16 KB frames, one upstream session per socket, upstream always closed on disconnect. Upload stays as fallback.
 
 ## Stored data
 Case: id, mode, task, image_name (uploaded file basename, max 120 chars, may be absent on older cases), status, revision, selected {kind (original|
@@ -205,5 +206,5 @@ loop or scoring references; absent checks fail closed.
 Goal status and verification status are separate. Simulation can precede independent verification.
 
 ## UI integration
-Render uploaded data as text, not innerHTML. Keep demo watermark and provenance. Disable final
+Render uploaded data as text, not innerHTML (also in pcm-worklet.js, which has no DOM). Working labels: Muse Spark analyzing, Muse Wonder verifying, Muse Voice listening/transcribing, with a neutral CSS pulse dot (off under prefers-reduced-motion). Keep demo watermark and provenance. Disable final
 exports until package service exists. UI snapshot is a developer preview, not a construction file.

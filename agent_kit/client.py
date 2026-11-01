@@ -423,7 +423,7 @@ TRANSCRIBE_REQUEST = {'audioEncoding': 'WAV', 'mode': 'PUSH_TO_TALK'}
 
 
 def parse_transcript(data):
-    """Extract transcript text from a reply (UNCONFIRMED shape candidates).
+    """Extract transcript text from a reply (CONFIRMED live 2026-11-01).
 
     Tries a top-level "transcript"/"text" string, then a segments list of
     objects with "transcript"/"text". Never returns an empty string.
@@ -473,9 +473,9 @@ def transcribe(*, wav_bytes):
 
     POST {base}/asr/transcribe (CONFIRMED request shape) with multipart
     "request" JSON + "audio" WAV parts. Same timeouts, bounded retries
-    and safe records as respond(). The reply shape is UNCONFIRMED: see
-    parse_transcript. Raises ConfigError, ModelServiceError (transport/
-    HTTP) or ModelResponseError (unusable reply).
+    and safe records as respond(). The reply shape is CONFIRMED live
+    (fixture tests/fixtures/live_transcribe_response.json). Raises ConfigError,
+    ModelServiceError or ModelResponseError on failure.
     """
     if not isinstance(wav_bytes, (bytes, bytearray)) or not wav_bytes:
         raise ValueError('wav_bytes must be non-empty bytes')
