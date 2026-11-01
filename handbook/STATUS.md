@@ -13,7 +13,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 5 | Independent verification | done (2026-10-31) |
 | 6 | Feedback and tested alternatives | done (2026-10-31) |
 | 7 | Complete user experience | done (2026-11-01) |
-| 8 | Evaluation and submission | IN PROGRESS (steps 1-3 done; scorer next) |
+| 8 | Evaluation and submission | IN PROGRESS (steps 1-4 done; held-out run next) |
 
 ## Working now
 - Meta model API adapter: text/image requests, bounded retries, safe records.
@@ -205,7 +205,19 @@ a time with progress and per-case rows; scores still "Not scored yet".
 Polish: CSV fills node voltages fixed by an ideal source to ground;
 PDF drawing fills the page and source labels sit beside the symbol;
 ZIP README version line cleaned.
-Pending: scorer, held-out run, README and demo.
+Step 4 done: post-run scorer plus results view. evaluation/scorer.py
+scores finished runs against ground_truth/<split>/<case>.json (image
+sha checked vs the manifest hash): six dimensions per case (components,
+connectivity, numerical, behaviour, verification, recovery) with
+pass/fail/na/needs-review verdicts, category breakdowns with numerators
+and denominators, both wrongly-accepted ratios, and separate counts for
+operational failures, not-run and integrity cases; empty runs get no
+score. Judgement is deterministic (renaming-tolerant pairing with
+pinned anchors, reference tolerances, number/keyword text checks); the
+unclear becomes needs-review, never a guess; no model calls. UI scores
+via a separate process and shows summary + per-case reasons; non-frozen
+runs are labelled development-only.
+Pending: held-out run, README and demo.
 
 ## Improvements branch (after Milestone 8)
 Owner will review the UI there.
@@ -729,3 +741,37 @@ Limitations: no scorer yet (no scores anywhere); runner is synchronous
 one-case-at-a-time; heldout needs a clean tree; source-label move is
 PDF-only (browser unchanged).
 Next: milestone 8 scorer, held-out run, README, demo.
+2026-11-01: Milestone 8 step 4 (post-run scorer, results view)
+implemented. No network calls; runner/agent/tools/verification/prompts
+untouched. evaluation/scorer.py + CLI (python -m evaluation.scorer
+RUN_ID) refuse unfinished runs, check each reference's image sha256
+against the manifest hash, and score six dimensions per case:
+components (type/value/connection pairing, ids may differ, LED polarity
+ordered, null stays null), connectivity (net equivalence under renaming
+with OUT/supply/ground anchors pinned), numerical (cited sims only:
+dc/ac/transient/conditional-LED/variant numbers under the reference's
+own tolerances), behaviour (expected findings, required clarifications,
+forbidden claims, variant proposals via numbers + keywords), verification
+(wrongly accepted = verified but materially wrong), recovery (initial vs
+final across correction rounds). Special cases are data-driven from
+reference fields (partial graphs, null endpoints/values, conditional LED
+models, asking allowed); no hard-coded answers. Non-deterministic items
+become needs-review. Output scores.json + scores.md with per-dimension
+n/N per category, both wrongly-accepted ratios, separate failure counts,
+frozen flag and hashes; empty runs get no score. UI: Score-this-run
+button runs the scorer as a separate process (only when idle), then
+shows the summary table, breakdowns and per-case reasons; non-frozen
+runs labelled "Not frozen: development numbers only"; reference content
+never shown before scoring.
+Files: evaluation/scorer.py, ui/app.py, ui/templates/index.html,
+ui/static/app.js, tests/test_scorer.py (39 new, synthetic references
+only).
+Tests: 454 offline tests pass,
+.\.venv\Scripts\python.exe -m unittest discover -s tests exit 0;
+node --check clean on app.js.
+Limitations: initial graphs and sims come from the live case dir when
+the frozen copies lack them (deleted cases score needs-review there);
+prose-heavy findings often need review; variant numbers need cited
+alternative sims; scorer untested against real held-out runs (no live
+run yet).
+Next: milestone 8 held-out run, README, demo.

@@ -1,5 +1,5 @@
 """Local scaffold UI. Live agent runs execute in a background worker."""
-import io, json, math, re, time, wave, zipfile
+import io, json, math, re, subprocess, sys, time, wave, zipfile
 from threading import RLock
 from urllib.parse import urlsplit
 from flask_sock import Sock
@@ -773,9 +773,38 @@ def snapshot(case_id):
     return send_file(io.BytesIO(payload),mimetype='application/json',as_attachment=True,download_name='developer-case-snapshot.json')
 @app.get('/api/evaluation')
 def evaluation():
+    runs = eval_runner.list_runs()
+    for run in runs:
+        run['scores'] = _scores_flag(run.get('run_id'))
     return jsonify(scores=None, note='Not scored yet',
-                       active=eval_runner.active_run(),
-                       runs=eval_runner.list_runs())
+                   active=eval_runner.active_run(), runs=runs)
+
+
+_RUN_ID = re.compile(r'\A[A-Za-z0-9][A-Za-z0-9_.-]*\Z')
+
+
+def _scores_flag(run_id):
+    if not isinstance(run_id, str) or not _RUN_ID.match(run_id):
+        return None
+    try:
+        scores = json.loads((eval_runner.RESULTS / run_id / 'scores.json'
+                             ).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(scores, dict) or scores.get('run_id') != run_id:
+        return None
+    return {'scored': bool(scores.get('scored')),
+            'reason': scores.get('reason')}
+
+
+def _score_path(run_id):
+    if not isinstance(run_id, str) or not _RUN_ID.match(run_id):
+        raise ValueError('Invalid run ID')
+    base = eval_runner.RESULTS.resolve()
+    target = (eval_runner.RESULTS / run_id).resolve()
+    if target.parent != base:
+        raise ValueError('Invalid run ID')
+    return target
 @app.post('/api/evaluation/run')
 def run_evaluation():
     with LOCK:
@@ -793,3 +822,45 @@ def run_evaluation():
             token_budget=data.get('token_budget'))
         get_executor().submit(eval_runner.execute_run, run['run_id'])
         return jsonify(run), 202
+
+
+@app.get('/api/evaluation/runs/<run_id>/scores')
+def evaluation_scores(run_id):
+    path = _score_path(run_id) / 'scores.json'
+    if not path.is_file():
+        return jsonify(error='Run has not been scored yet'), 404
+    try:
+        scores = json.loads(path.read_text(encoding='utf-8'))
+    except ValueError:
+        return jsonify(error='Score file is corrupt'), 502
+    if not isinstance(scores, dict):
+        return jsonify(error='Score file is corrupt'), 502
+    return jsonify(scores)
+
+
+@app.post('/api/evaluation/runs/<run_id>/score')
+def score_run(run_id):
+    with LOCK:
+        target = _score_path(run_id)
+        if eval_runner.active_run() is not None or any_active():
+            raise eval_runner.EvalConflict(
+                'finish the active job before scoring')
+        try:
+            run = json.loads((target / 'run.json').read_text(
+                encoding='utf-8'))
+        except (OSError, ValueError):
+            raise ValueError('Unknown run')
+        if not isinstance(run, dict) or not run.get('finished_at'):
+            raise ValueError('Score only after the run is finished')
+        try:
+            proc = subprocess.run(
+                [sys.executable, '-m', 'evaluation.scorer', run_id],
+                cwd=str(settings.ROOT), capture_output=True, text=True,
+                timeout=300)
+        except subprocess.TimeoutExpired:
+            return jsonify(error='Scorer timed out'), 502
+        if proc.returncode != 0:
+            tail = (proc.stderr or proc.stdout or '').strip()[-300:]
+            return jsonify(error='Scorer failed: %s'
+                                 % (tail or 'unknown error')), 502
+        return jsonify(_scores_flag(run_id) or {'scored': False}), 200

@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-01 — Milestone 8 step 4: post-run scorer and results view
+New evaluation/scorer.py (+ CLI `python -m evaluation.scorer RUN_ID`)
+scores finished runs against the reviewed references: six dimensions
+per case (components, connectivity, numerical, behaviour, verification,
+recovery) with pass/fail/na/needs-review verdicts and reasons. Pairing
+tolerates node renaming with OUT/supply/ground anchors pinned; numbers
+come from cited sims under each reference's own tolerances; text claims
+use numbers-with-units plus keywords, and anything unclear becomes
+needs-review instead of a guess. Special cases are data-driven from
+reference fields; no hard-coded answers, no model calls. scores.json +
+scores.md carry per-dimension n/N per category, both wrongly-accepted
+ratios, separate failure counts, and the frozen flag with hashes; empty
+runs get no score. Evaluation page: Score-this-run button (separate
+process, idle only), summary table, breakdowns, per-case reasons, and
+"Not frozen: development numbers only" labels. 454/454 offline tests
+pass (39 new, synthetic references only).
+
 ## 2026-11-01 — Milestone 8 step 3: evaluation runner (no scoring) + export polish
 New evaluation/runner.py runs seed cases through the live workflow one at
 a time (analyze -> verify -> feedback -> re-verify within the correction
