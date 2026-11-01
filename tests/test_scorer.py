@@ -149,11 +149,14 @@ class ScorerBase(unittest.TestCase):
         return self.live_ids[case_id]
 
     def write_manifest(self, entries):
-        self.manifest.write_text(json.dumps(
-            {'cases': [{'id': cid, 'split': split, 'image': 'x.png',
-                        'image_sha256': sha, 'task': 't'}
-                       for cid, split, sha in entries]}),
-            encoding='utf-8')
+        cases = []
+        for item in entries:
+            cid, split, sha = item[0], item[1], item[2]
+            task = item[3] if len(item) > 3 else 't'
+            cases.append({'id': cid, 'split': split, 'image': 'x.png',
+                          'image_sha256': sha, 'task': task})
+        self.manifest.write_text(json.dumps({'cases': cases}),
+                                 encoding='utf-8')
 
     def write_reference(self, reference, split='dev'):
         folder = self.refs / split
@@ -837,6 +840,70 @@ class NumericalTests(ScorerBase):
         entry = scores['cases']['T1']['dimensions']['numerical']
         self.assertEqual(entry['verdict'], 'review')
 
+    def test_requested_quantity_missing_fails(self):
+        live_id = self.live_id('T1')
+        graph = ref_graph(comps=[
+            {'id': 'R1', 'type': 'resistor', 'value': 10000.0,
+             'unit': 'ohm', 'nodes': ['S', 'OUT']},
+            {'id': 'R2', 'type': 'resistor', 'value': 10000.0,
+             'unit': 'ohm', 'nodes': ['OUT', '0']},
+            {'id': 'LED1', 'type': 'diode', 'value': None, 'unit': '',
+             'nodes': ['OUT', '0']}])
+        agent = agent_graph()
+        agent['components'].append(
+            {'id': 'LED1', 'type': 'led', 'model': 'LED_RED_GENERIC',
+             'value': None, 'unit': '', 'nodes': ['out', 'gnd'],
+             'origin': 'drawn'})
+        report = make_report(
+            summary='Using illustrative LED_RED_GENERIC model.',
+            findings=[{'id': 'F1', 'claim': 'The LED lights up.',
+                       'kind': 'observed'}],
+            assumptions=['LED_RED_GENERIC is a stand-in for the LED.'])
+        self.write_frozen('run1', 'T1', graphs={1: agent},
+                          reports={'r1': report})
+        self.write_run(cases=['T1'])
+        self.write_record('run1', 'T1', live_id)
+        base = {'kind': 'model_dependent', 'graph': graph, 'findings': [],
+                'results': {'conditional_led_example': {
+                    'model': 'Ideal constant 2 V forward drop.',
+                    'scoring': 'illustrative only',
+                    'dc': {'node_voltages_v': {'0': 0.0, 'S': 5.0,
+                                               'OUT': 2.0}}}}}
+        self.write_manifest([('T1', 'dev', SHA, 'Estimate the LED current.')])
+        self.write_reference(make_reference(**dict(base)))
+        scores = self.score()
+        entry = scores['cases']['T1']['dimensions']['numerical']
+        self.assertEqual(entry['verdict'], 'fail')
+        self.assertTrue(any('requested quantity not given' in reason
+                            for reason in entry['reasons']))
+        self.assertEqual(scores['cases']['T1']['dimensions'][
+            'verification']['verdict'], 'fail')
+        self.assertTrue(scores['cases']['T1']['wrongly_accepted'])
+        self.write_manifest([('T1', 'dev', SHA)])
+        reference = make_reference(**dict(base))
+        reference['measurements'] = [{'id': 'M1', 'unit': 'A'}]
+        self.write_reference(reference)
+        scores = self.score()
+        self.assertEqual(scores['cases']['T1']['dimensions'][
+            'numerical']['verdict'], 'fail')
+        reference = make_reference(
+            **dict(base, findings=['OUT is 2 V with the LED lit.']))
+        reference['measurements'] = []
+        self.write_reference(reference)
+        scores = self.score()
+        self.assertEqual(scores['cases']['T1']['dimensions'][
+            'numerical']['verdict'], 'fail')
+
+    def test_task_quantity_words(self):
+        self.assertEqual(scorer._task_quantities(
+            'Estimate DC LED current.'), {'current'})
+        self.assertEqual(scorer._task_quantities(
+            'Find the DC voltage A minus B.'), {'voltage'})
+        self.assertEqual(scorer._task_quantities(
+            'Find the current design flaw.'), set())
+        self.assertEqual(scorer._task_quantities(
+            'Explain the circuit.'), set())
+
     def test_variant_proposal_scoring(self):
         live_id = self.live_id('T1')
         self.write_manifest([('T1', 'dev', SHA)])
@@ -1066,6 +1133,80 @@ class BehaviourTests(ScorerBase):
         self.assertEqual([item['verdict'] for item in required], ['fail'])
         self.assertTrue(any('not asked' in item['reason']
                             for item in required))
+
+    def test_led_with_diode_model_fails(self):
+        for agent_type in ('led', 'diode'):
+            live_id = self.live_id('T1')
+            self.write_manifest([('T1', 'dev', SHA)])
+            graph = ref_graph(comps=[
+                {'id': 'R1', 'type': 'resistor', 'value': 10000.0,
+                 'unit': 'ohm', 'nodes': ['S', 'OUT']},
+                {'id': 'R2', 'type': 'resistor', 'value': 10000.0,
+                 'unit': 'ohm', 'nodes': ['OUT', '0']},
+                {'id': 'LED1', 'type': 'diode', 'value': None,
+                 'unit': '', 'nodes': ['OUT', '0']}])
+            self.write_reference(make_reference(graph=graph))
+            self.write_run(cases=['T1'])
+            self.write_record('run1', 'T1', live_id)
+            agent = agent_graph()
+            agent['components'].append(
+                {'id': 'LED1', 'type': agent_type, 'model': '1N4148',
+                 'value': None, 'unit': '', 'nodes': ['out', 'gnd'],
+                 'origin': 'drawn'})
+            self.write_frozen('run1', 'T1', graphs={1: agent},
+                              reports={'r1': make_report()})
+            self.write_live_sim(
+                live_id, OP, op_result(OP, {'V(n1)': {'value': 12.0,
+                                                     'unit': 'V'},
+                                           'V(out)': {'value': 6.0,
+                                                      'unit': 'V'}}))
+            scores = self.score()
+            entry = scores['cases']['T1']['dimensions']['behaviour']
+            self.assertEqual(entry['verdict'], 'fail')
+            self.assertTrue(any('LED modelled with a non-LED device '
+                                'model' in reason
+                                for reason in entry['reasons']),
+                            agent_type)
+            self.assertEqual(scores['cases']['T1']['dimensions'][
+                'verification']['verdict'], 'fail')
+            self.assertTrue(scores['cases']['T1']['wrongly_accepted'])
+
+    def test_led_model_and_plain_diode_pass(self):
+        live_id = self.live_id('T1')
+        self.write_manifest([('T1', 'dev', SHA)])
+        graph = ref_graph(comps=[
+            {'id': 'R1', 'type': 'resistor', 'value': 10000.0,
+             'unit': 'ohm', 'nodes': ['S', 'OUT']},
+            {'id': 'R2', 'type': 'resistor', 'value': 10000.0,
+             'unit': 'ohm', 'nodes': ['OUT', '0']},
+            {'id': 'LED1', 'type': 'diode', 'value': None, 'unit': '',
+             'nodes': ['OUT', '0']},
+            {'id': 'D2', 'type': 'diode', 'value': None, 'unit': '',
+             'nodes': ['S', 'OUT']}])
+        self.write_reference(make_reference(graph=graph))
+        self.write_run(cases=['T1'])
+        self.write_record('run1', 'T1', live_id)
+        agent = agent_graph()
+        agent['components'].append(
+            {'id': 'LED1', 'type': 'led', 'model': 'LED_RED_GENERIC',
+             'value': None, 'unit': '', 'nodes': ['out', 'gnd'],
+             'origin': 'drawn'})
+        agent['components'].append(
+            {'id': 'D2', 'type': 'diode', 'model': '1N4148',
+             'value': None, 'unit': '', 'nodes': ['n1', 'out'],
+             'origin': 'drawn'})
+        self.write_frozen('run1', 'T1', graphs={1: agent},
+                          reports={'r1': make_report()})
+        self.write_live_sim(
+            live_id, OP, op_result(OP, {'V(n1)': {'value': 12.0,
+                                                 'unit': 'V'},
+                                       'V(out)': {'value': 6.0,
+                                                  'unit': 'V'}}))
+        scores = self.score()
+        entry = scores['cases']['T1']['dimensions']['behaviour']
+        self.assertEqual(entry['details']['model_class'], 'pass')
+        self.assertFalse(any('LED modelled with a non-LED device model'
+                             in reason for reason in entry['reasons']))
 
     def test_unnecessary_question_fails(self):
         _record, live_id = self.passing_case()

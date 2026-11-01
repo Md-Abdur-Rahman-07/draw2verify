@@ -35,6 +35,7 @@
                 "verdict": "review"
               }
             ],
+            "model_class": "pass",
             "required_clarifications": [
               {
                 "reason": "'Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed.': covered by explicitly declared illustrative basis",

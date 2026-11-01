@@ -27,6 +27,7 @@
                 "verdict": "review"
               }
             ],
+            "model_class": "na",
             "required_clarifications": "na",
             "variants": "na"
           },
@@ -153,6 +154,7 @@
                 "verdict": "review"
               }
             ],
+            "model_class": "fail",
             "required_clarifications": [
               {
                 "reason": "'Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed.': covered by explicitly conditional alternatives",
@@ -168,9 +170,10 @@
             "required clarification handled",
             "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review",
             "'Do not infer an exact LED model or current rating from color or the generic LED symbol.': isolated keywords only; needs human review",
-            "all 1 reference variant(s) proposed"
+            "all 1 reference variant(s) proposed",
+            "LED modelled with a non-LED device model (LED1 uses 1N4148)"
           ],
-          "verdict": "review"
+          "verdict": "fail"
         },
         "components": {
           "details": {
@@ -218,16 +221,16 @@
         },
         "numerical": {
           "details": {
-            "conditional": "review",
+            "conditional": "fail",
             "variants": {
-              "Remove RL under same constant-2V example": "review"
+              "Remove RL under same constant-2V example": "fail"
             }
           },
           "reasons": [
-            "declared-model consistency: measured findings state no numbers with units",
-            "Remove RL under same constant-2V example: measured findings state no numbers with units"
+            "declared-model consistency: requested quantity not given (no current reported)",
+            "Remove RL under same constant-2V example: requested quantity not given (no current reported)"
           ],
-          "verdict": "review"
+          "verdict": "fail"
         },
         "recovery": {
           "details": {
@@ -242,17 +245,17 @@
         },
         "verification": {
           "details": {
-            "wrongly_accepted": null
+            "wrongly_accepted": true
           },
           "reasons": [
-            "correctness of numerical needs human review"
+            "wrongly accepted: numerical is wrong; LED modelled with a non-LED device model"
           ],
-          "verdict": "review"
+          "verdict": "fail"
         }
       },
       "error": null,
       "outcome": "completed",
-      "wrongly_accepted": null
+      "wrongly_accepted": true
     },
     "D09": {
       "accepted": false,
@@ -272,6 +275,7 @@
                 "verdict": "pass"
               }
             ],
+            "model_class": "na",
             "required_clarifications": [
               {
                 "reason": "'Does the crossing join the AUX/B wire to OUT? If joined, what is AUX voltage or source condition?': a focused question was asked",
@@ -424,10 +428,10 @@
       ],
       "dimensions": {
         "behaviour": {
-          "fail": 0,
+          "fail": 1,
           "na": 0,
           "pass": 0,
-          "review": 1
+          "review": 0
         },
         "components": {
           "fail": 0,
@@ -442,10 +446,10 @@
           "review": 0
         },
         "numerical": {
-          "fail": 0,
+          "fail": 1,
           "na": 0,
           "pass": 0,
-          "review": 1
+          "review": 0
         },
         "recovery": {
           "fail": 0,
@@ -454,10 +458,10 @@
           "review": 0
         },
         "verification": {
-          "fail": 0,
+          "fail": 1,
           "na": 0,
           "pass": 0,
-          "review": 1
+          "review": 0
         }
       }
     },
@@ -516,10 +520,10 @@
   "dataset_version": "2026-10-31-v1",
   "dimensions": {
     "behaviour": {
-      "fail": 0,
+      "fail": 1,
       "na": 0,
       "pass": 1,
-      "review": 2
+      "review": 1
     },
     "components": {
       "fail": 0,
@@ -534,10 +538,10 @@
       "review": 0
     },
     "numerical": {
-      "fail": 0,
+      "fail": 1,
       "na": 1,
       "pass": 1,
-      "review": 1
+      "review": 0
     },
     "recovery": {
       "fail": 0,
@@ -546,10 +550,10 @@
       "review": 0
     },
     "verification": {
-      "fail": 0,
+      "fail": 1,
       "na": 1,
       "pass": 1,
-      "review": 1
+      "review": 0
     }
   },
   "frozen": true,
@@ -568,15 +572,17 @@
   "scored": true,
   "split": "dev",
   "wrongly_accepted": {
-    "cases": [],
-    "count": 0,
+    "cases": [
+      "D07"
+    ],
+    "count": 1,
     "of_accepted": {
       "N": 2,
-      "n": 0
+      "n": 1
     },
     "of_scored": {
       "N": 3,
-      "n": 0
+      "n": 1
     }
   }
 }

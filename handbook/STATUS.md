@@ -258,6 +258,12 @@ final report and the scorer prefers them with report fallback. Both dev runs
 re-scored: re-run D07 numerical/verification pass, behaviour needs-review on
 prose gaps only; earlier run keeps its runner-v1 note and D07 moves to
 needs-review (no measured numbers to check, clarification now handled).
+Scorer strictness fixes (2026-11-01): the earlier D07 (no numbers although
+the task asks to estimate LED current; red LED simulated with 1N4148) now
+fails instead of needs-review. New rules: a requested dimension with no
+reported number fails numerical as "requested quantity not given" (material:
+wrongly accepted if verified); an LED on a non-LED device model fails
+behaviour (wrongly accepted if verified). Re-run D07 unchanged (pass).
 Pending: held-out run, README and demo.
 
 ## Improvements branch (after Milestone 8)
@@ -937,5 +943,40 @@ Tests: 481 offline tests pass (476 + 5),
 Limitations: behaviour prose matching stays keyword-based (needs-review on
 wording gaps); calculated findings are not re-derived; old records without
 the version fields rely on report fallback.
+Next: milestone 8 held-out run, README, demo.
+
+2026-11-01: Milestone 8 scorer strictness fixes implemented. No API
+requests; scorer only (no agent, verifier or runner changes). The earlier
+D07 run was too lenient: r3 gave no numbers although the task asks to
+"estimate DC LED current" (numerical needs-review), and it simulated the
+red LED with 1N4148 (unjudged). New deterministic rules, both material
+(wrongly accepted if verified): (1) requested quantity missing — when the
+task or reference asks for a numerical result (reference measurement
+units, dimensions of numbers in expected findings with unitless/ratio
+atoms excluded, or task estimate/calculate/find/determine/compute/measure
+verbs with a quantity word) and the report's measured findings state no
+number with units for a requested dimension, numerical fails with
+"requested quantity not given"; applies in the declared-model path, so
+undeclared numberless reports stay needs-review. (2) model class mismatch
+— an agent type-led component, or a component paired to a reference LED
+(reference type led or diode with an LED* id), carrying a non-LED model
+(not LED*-named) fails behaviour with "LED modelled with a non-LED
+device model"; null models cannot be judged and plain diodes with diode
+models are fine. Task text is threaded from the seed manifest through
+score_run into score_case for verb detection. Both dev runs re-scored
+offline: earlier D07 is now numerical/behaviour/verification fail and
+wrongly accepted (D02/D09 unchanged; runner-v1 note kept); re-run D07
+unchanged (numerical/verification pass, behaviour needs-review on prose
+only). Needs-review remains for prose wording, undeclared models, and
+uncheckable cases (no sims, unusable reference numbers).
+Files: evaluation/scorer.py, tests/test_scorer.py (4 new:
+requested-missing fail across all three triggers, task quantity words,
+LED-with-diode-model fail for led+diode agent types, LED-model and
+plain-diode pass), handbook/CONTRACTS.md.
+Tests: 485 offline tests pass (481 + 4),
+.\.venv\Scripts\python.exe -m unittest discover -s tests exit 0.
+Limitations: calculated derivations still not re-derived; power units (W)
+not parseable so never requested; behaviour prose matching stays
+keyword-based.
 Next: milestone 8 held-out run, README, demo.
 

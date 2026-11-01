@@ -12,14 +12,14 @@ Note: scored with runner v1 (alternative-only graph copy); original/alternative 
 |---|---|---|---|---|---|
 | components | 2/2 (100.0%) | 1/1 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | 1/1 (100.0%) |
 | connectivity | 2/2 (100.0%) | 1/1 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | 1/1 (100.0%) |
-| numerical | 1/1 (100.0%); 1 need review | 1/1 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases); 1 need review |
-| behaviour | 1/1 (100.0%); 2 need review | n/a (no applicable cases); 1 need review | 1/1 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases); 1 need review |
-| verification | 1/1 (100.0%); 1 need review | 1/1 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases); 1 need review |
+| numerical | 1/2 (50.0%) | 1/1 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | 0/1 (0.0%) |
+| behaviour | 1/2 (50.0%); 1 need review | n/a (no applicable cases); 1 need review | 1/1 (100.0%) | n/a (no applicable cases) | 0/1 (0.0%) |
+| verification | 1/2 (50.0%) | 1/1 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | 0/1 (0.0%) |
 | recovery | 1/1 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) | 1/1 (100.0%) |
 
-Wrongly accepted / all accepted: 0/2 (0.0%).
-Wrongly accepted / all scored cases: 0/3 (0.0%).
-Wrongly accepted cases: none.
+Wrongly accepted / all accepted: 1/2 (50.0%).
+Wrongly accepted / all scored cases: 1/3 (33.3%).
+Wrongly accepted cases: D07.
 
 Needs human review is counted separately and never as a pass.
 
@@ -37,11 +37,11 @@ components=pass, connectivity=pass, numerical=pass, behaviour=review, verificati
 - recovery: no correction rounds
 
 ### D07 (model_dependent, completed)
-components=pass, connectivity=pass, numerical=review, behaviour=review, verification=review, recovery=pass.
+components=pass, connectivity=pass, numerical=fail, behaviour=fail, verification=fail, recovery=pass.
 - components: 4 components match by type, value and connections
 - connectivity: 4 components pair under node renaming; terminals align
-- numerical: declared-model consistency: measured findings state no numbers with units
-- numerical: Remove RL under same constant-2V example: measured findings state no numbers with units
+- numerical: declared-model consistency: requested quantity not given (no current reported)
+- numerical: Remove RL under same constant-2V example: requested quantity not given (no current reported)
 - behaviour: 'LED1 anode OUT, cathode ground.': prose differs (missing: anode, cathode, ground)
 - behaviour: 'Color alone does not specify an exact current-voltage curve.': prose differs (missing: color, alone, specify, exact, curve)
 - behaviour: 'Removing RL increases LED current for an ordinary monotone forward model.': prose differs (missing: ordinary, monotone)
@@ -49,7 +49,8 @@ components=pass, connectivity=pass, numerical=review, behaviour=review, verifica
 - behaviour: 'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review
 - behaviour: 'Do not infer an exact LED model or current rating from color or the generic LED symbol.': isolated keywords only; needs human review
 - behaviour: all 1 reference variant(s) proposed
-- verification: correctness of numerical needs human review
+- behaviour: LED modelled with a non-LED device model (LED1 uses 1N4148)
+- verification: wrongly accepted: numerical is wrong; LED modelled with a non-LED device model
 - recovery: stayed correct across 2 round(s)
 
 ### D09 (clarification, clarification_requested)

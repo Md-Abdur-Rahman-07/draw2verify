@@ -97,6 +97,18 @@ def category(reference):
     return 'connectivity'
 
 
+def _manifest_tasks(manifest_path):
+    manifest = _read_json(manifest_path)
+    if manifest is None or not isinstance(manifest.get('cases'), list):
+        raise ScoreRefused('cannot read seed manifest %s' % manifest_path)
+    tasks = {}
+    for entry in manifest['cases']:
+        if isinstance(entry, dict) and entry.get('id'):
+            tasks[(entry.get('split'), entry['id'])] = \
+                entry.get('task')
+    return tasks
+
+
 def _manifest_hashes(manifest_path):
     manifest = _read_json(manifest_path)
     if manifest is None or not isinstance(manifest.get('cases'), list):
@@ -1037,6 +1049,77 @@ _STANDIN_RE = re.compile(r'\bstand[\s-]+in\b')
 _DEPEND_RE = re.compile(r'\bdepend')
 _ALLOW_RE = re.compile(r'\ballow')
 _MEASURE_VALUE_KEYS = ('value', 'min', 'max', 'final')
+_REQUESTABLE_DIMS = ('voltage', 'current', 'resistance', 'capacitance',
+                     'inductance', 'frequency', 'time', 'gain_db')
+_TASK_VERB_RE = re.compile(r'\b(estimat\w*|calculat\w*|find\w*|'
+                           r'determin\w*|comput\w*|measur\w*)\b')
+_QUANTITY_DIM_RE = (
+    (re.compile(r'\bcurrents?\b'), 'current'),
+    (re.compile(r'\bvoltages?\b'), 'voltage'),
+    (re.compile(r'\bresistance\b'), 'resistance'),
+    (re.compile(r'\bcapacitance\b'), 'capacitance'),
+    (re.compile(r'\binductance\b'), 'inductance'),
+    (re.compile(r'\bfrequenc(?:y|ies)\b'), 'frequency'),
+    (re.compile(r'\bcutoff\b'), 'frequency'),
+    (re.compile(r'\bbandwidth\b'), 'frequency'),
+)
+# 'current' as an adjective ("current design") requests no numbers.
+_CURRENT_ADJECTIVE_RE = re.compile(
+    r'\bcurrents?\s+(?:design|circuit|state|status|setup|'
+    r'version|configuration|picture|image|drawing)\b')
+
+
+def _unit_dim(unit):
+    """Dimension for a reference measurement unit, or None."""
+    if not isinstance(unit, str):
+        return None
+    key = unit.lower()
+    if key in _UNIT_TABLE:
+        return _UNIT_TABLE[key][0]
+    for alias, dim in (('volt', 'voltage'), ('volts', 'voltage'),
+                       ('amp', 'current'), ('amps', 'current'),
+                       ('second', 'time'), ('seconds', 'time')):
+        if key == alias:
+            return dim
+    return None
+
+
+def _task_quantities(task):
+    """Dimensions the task text asks to estimate/calculate/find/...."""
+    lowered = ' ' + (task or '').lower() + ' '
+    if _TASK_VERB_RE.search(lowered) is None:
+        return set()
+    dims = set()
+    for pattern, dim in _QUANTITY_DIM_RE:
+        for match in pattern.finditer(lowered):
+            if dim == 'current' and _CURRENT_ADJECTIVE_RE.match(
+                    lowered, match.start()):
+                continue
+            dims.add(dim)
+    return dims
+
+
+def _requested_dims(reference, task):
+    """Dimensions with requested numerical results.
+
+    Union of reference measurement units, dimensions of numbers in
+    reference expected findings (unitless and ratio atoms excluded:
+    formula fragments and tolerances request nothing), and quantities
+    named by task verbs.
+    """
+    dims = set()
+    for entry in (reference.get('measurements') or []):
+        if isinstance(entry, dict):
+            dim = _unit_dim(entry.get('unit'))
+            if dim is not None:
+                dims.add(dim)
+    for item in (reference.get('expected_findings') or []):
+        if isinstance(item, str):
+            for _value, dim, _raw in _number_atoms(item):
+                if dim in _REQUESTABLE_DIMS:
+                    dims.add(dim)
+    dims |= _task_quantities(task)
+    return dims
 
 
 def _report_basis_text(report):
@@ -1148,20 +1231,22 @@ def _sim_measurement_numbers(live_case_id, sim_ids):
 
 
 def _score_model_consistency(report, live_case_id, section_sids,
-                             restrict_sids=None):
+                             restrict_sids=None, requested=()):
     """Reported measured numbers vs cited sim measurements.
 
     PASS when every dimensioned number in a measured finding matches a
     same-dimension sim measurement within TEXT_REL_TOL; FAIL on
-    mismatch; REVIEW when nothing is checkable. Calculated findings
-    are skipped: derived numbers (deltas, KCL sums) cannot be
-    re-derived deterministically.
+    mismatch, and FAIL "requested quantity not given" when a requested
+    dimension has no reported number at all; REVIEW when nothing is
+    checkable. Calculated findings are skipped: derived numbers
+    (deltas, KCL sums) cannot be re-derived deterministically.
     """
     if not isinstance(report, dict):
         return REVIEW, ['no report to check']
     status = PASS
     reasons = []
     checked = 0
+    present = set()
     for finding in report.get('findings') or []:
         if not isinstance(finding, dict) \
                 or finding.get('kind') != 'measured':
@@ -1176,6 +1261,9 @@ def _score_model_consistency(report, live_case_id, section_sids,
                  for value, dim, raw in
                  _number_atoms(finding.get('claim'))
                  if dim in ('voltage', 'current')]
+        for _value, dim, _raw in _number_atoms(finding.get('claim')):
+            if dim in _REQUESTABLE_DIMS:
+                present.add(dim)
         if not atoms:
             continue
         candidates = _sim_measurement_numbers(live_case_id,
@@ -1192,6 +1280,11 @@ def _score_model_consistency(report, live_case_id, section_sids,
                 status = FAIL
                 reasons.append('%s states %s with no matching sim %s'
                                % (fid, raw, dim))
+    for dim in sorted(set(requested)):
+        if dim not in present:
+            status = FAIL
+            reasons.append('requested quantity not given (no %s reported)'
+                           % dim)
     if status == PASS and not checked:
         return REVIEW, ['measured findings state no numbers with units']
     if status == PASS:
@@ -1342,9 +1435,10 @@ def score_numerical(ctx):
             else:
                 report = ctx.get('report') or {}
                 orig_sids = _cited_sims(report, 'original')
+                requested = _requested_dims(reference, ctx.get('task'))
                 status, block_reasons = _score_model_consistency(
                     ctx.get('report'), ctx.get('live_case_id'),
-                    orig_sids, orig_sids)
+                    orig_sids, orig_sids, requested)
                 overall = _worst(overall, status)
                 reasons.extend('declared-model consistency: ' + entry
                                for entry in block_reasons)
@@ -1419,8 +1513,10 @@ def _score_variant_numbers(variant, ctx, tolerances):
             return REVIEW, ['report does not declare the illustrative '
                             'model for this variant; consistency with '
                             'its own model needs human review'], []
+        requested = _requested_dims(ctx['reference'], ctx.get('task'))
         status, block_reasons = _score_model_consistency(
-            report, ctx.get('live_case_id'), alt_sids, alt_sids)
+            report, ctx.get('live_case_id'), alt_sids, alt_sids,
+            requested)
         return status, block_reasons, []
     for sid in alt.get('sim_ids') or []:
         result, _samples = _completed_sim(ctx.get('live_case_id'), sid,
@@ -1659,6 +1755,64 @@ def _sentence_offends(sentence, distinctive):
     return sum(1 for word in distinctive if word in sentence) >= 3
 
 
+def _is_led_model(model):
+    return isinstance(model, str) and model.lower().startswith('led')
+
+
+def _ref_drawn_as_led(entry):
+    return (isinstance(entry, dict) and entry.get('type') == 'diode'
+            and isinstance(entry.get('id'), str)
+            and entry.get('id').lower().startswith('led'))
+
+
+def _score_model_class(pairs, agent_graph, reference):
+    """FAIL when an LED runs on a non-LED device model.
+
+    Covers agent type-led components and reference diodes drawn as
+    LEDs (LED* ids, or reference type led); a null model cannot be
+    judged and plain diodes with diode models are fine. Returns
+    (verdict, reasons), NA when no LED is involved at all.
+    """
+    reasons = []
+    involved = False
+    agent_comps = {}
+    for entry in (agent_graph or {}).get('components') or []:
+        if isinstance(entry, dict) and isinstance(entry.get('id'), str):
+            agent_comps[entry['id']] = entry
+    ref_comps = {}
+    graph = reference.get('graph') if isinstance(reference, dict) else None
+    for entry in (graph or {}).get('components') or []:
+        if isinstance(entry, dict) and isinstance(entry.get('id'), str):
+            ref_comps[entry['id']] = entry
+    checked = set()
+
+    def check(aid):
+        if aid in checked:
+            return
+        checked.add(aid)
+        model = agent_comps[aid].get('model')
+        if model is None:
+            return
+        if not _is_led_model(model):
+            reasons.append('LED modelled with a non-LED device model '
+                           '(%s uses %s)' % (aid, model))
+
+    for aid, entry in agent_comps.items():
+        if entry.get('type') == 'led':
+            involved = True
+            check(aid)
+    for rid, aid in (pairs or {}).items():
+        ref = ref_comps.get(rid)
+        if ref is None or aid not in agent_comps:
+            continue
+        if ref.get('type') == 'led' or _ref_drawn_as_led(ref):
+            involved = True
+            check(aid)
+    if reasons:
+        return FAIL, reasons
+    return (PASS if involved else NA), []
+
+
 def score_behaviour(ctx):
     """Behaviour dimension verdict for a scored case context."""
     reference = ctx['reference']
@@ -1752,6 +1906,12 @@ def score_behaviour(ctx):
                            'proposed none; needs human review')
     else:
         details['variants'] = NA
+    model_verdict, model_reasons = _score_model_class(
+        ctx.get('pairs'), ctx.get('agent_graph'), reference)
+    details['model_class'] = model_verdict
+    if model_verdict == FAIL:
+        overall = _worst(overall, FAIL)
+        reasons.extend(model_reasons)
     if overall == PASS and not reasons:
         reasons.append('behaviour matches the reference')
     return _verdict(overall, reasons, details)
@@ -1784,6 +1944,10 @@ def score_verification(ctx, dimensions):
             isinstance(entry, dict) and entry.get('verdict') == FAIL
             for entry in required_scored):
         wrong_reasons.append('a needed clarification was skipped')
+    model_class = (dimensions.get('behaviour', {}).get('details')
+                   or {}).get('model_class')
+    if model_class == FAIL:
+        wrong_reasons.append('LED modelled with a non-LED device model')
     if not accepted:
         if wrong_reasons:
             return _verdict(NA, ['verifier did not accept a wrong result'],
@@ -1871,11 +2035,12 @@ def _final_report(ctx):
     return None
 
 
-def score_case(run_dir, case_id, record, reference):
+def score_case(run_dir, case_id, record, reference, task=None):
     """Full per-case score entry (dimensions + wrongly-accepted flag)."""
     ctx = {'run_dir': Path(run_dir), 'case_id': case_id, 'record': record,
            'reference': reference,
            'live_case_id': record.get('live_case_id'),
+           'task': task if isinstance(task, str) else '',
            'reports': load_frozen_reports(run_dir, case_id)}
     entry = {'case_id': case_id, 'category': category(reference),
              'outcome': record.get('outcome'), 'dimensions': {},
@@ -1957,6 +2122,7 @@ def score_run(run_id, results_dir=None, reference_dir=None,
         raise ScoreRefused('run %s is not finished; score only after '
                            'run.json carries finished_at' % run_id)
     hashes = _manifest_hashes(manifest_path)
+    tasks = _manifest_tasks(manifest_path)
     split = run.get('split')
     scores = {
         'run_id': run_id, 'split': split, 'scored': False, 'reason': None,
@@ -2007,7 +2173,8 @@ def score_run(run_id, results_dir=None, reference_dir=None,
         if error is not None:
             scores['counts']['reference_error'][case_id] = error
             continue
-        entry = score_case(run_dir, case_id, record, reference)
+        entry = score_case(run_dir, case_id, record, reference,
+                           task=tasks.get((split, case_id)))
         if 'report_graphs' not in record:
             runner_v1 = True
         scores['cases'][case_id] = entry

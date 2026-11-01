@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-01 — Milestone 8: scorer strictness (requested quantity, LED model class)
+The earlier D07 (no numbers although the task asks to estimate LED
+current; red LED simulated with 1N4148) failed too softly as
+needs-review. New deterministic rules, both material when verified: a
+requested dimension with no reported number fails numerical as
+"requested quantity not given" (requested = reference measurements,
+numeric expected findings, or task estimate/calculate/find/determine
+verbs with a quantity word); an LED on a non-LED device model fails
+behaviour. Both dev runs re-scored offline: earlier D07 is now
+numerical/behaviour/verification fail and wrongly accepted (D02/D09
+unchanged); re-run D07 unchanged (pass). 485/485 offline tests pass
+(4 new).
+
 ## 2026-11-01 — Milestone 8: scorer fixes from the D07 re-run
 The D07 re-run answer is correct (LED_RED_GENERIC declared, LED about
 8.48 mA with RL and 9.33 mA without, matching the cited sims), but the
