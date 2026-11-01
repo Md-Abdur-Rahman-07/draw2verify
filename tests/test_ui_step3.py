@@ -15,7 +15,7 @@ from unittest.mock import MagicMock, patch
 
 from PIL import Image
 
-from agent_kit import client, progress, settings
+from agent_kit import client, progress, settings, transcriptions
 from agent_kit.errors import ConfigError, ModelResponseError, ModelServiceError
 from agent.loop import run_agent
 from scripts import preflight
@@ -225,6 +225,12 @@ class Step3Case(unittest.TestCase):
 
 
 class TranscribeRouteTests(Step3Case):
+    def setUp(self):
+        super().setUp()
+        patcher = patch.object(transcriptions, 'DIR',
+                               Path(self.tmp.name) / 'voices')
+        patcher.start()
+        self.addCleanup(patcher.stop)
     def test_success_returns_text(self):
         with patch('agent_kit.client.transcribe',
                    return_value='turn it up') as mocked:
@@ -232,7 +238,14 @@ class TranscribeRouteTests(Step3Case):
                                  data={'audio': (io.BytesIO(wav_bytes()),
                                                  'recording.wav')})
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json, {'text': 'turn it up'})
+        self.assertEqual(response.json['text'], 'turn it up')
+        record_id = response.json['transcription_id']
+        self.assertRegex(record_id, r'\A[0-9a-f]{32}\Z')
+        saved = json.loads((Path(self.tmp.name) / 'voices' / (
+            record_id + '.json')).read_text(encoding='utf-8'))
+        self.assertEqual(saved['mode'], 'upload')
+        self.assertIsNone(saved['usage'])
+        self.assertEqual(saved['audio_seconds'], 1.0)
         sent = mocked.call_args[1]['wav_bytes']
         self.assertTrue(sent.startswith(b'RIFF'))
 
@@ -414,8 +427,8 @@ class Step3PageTests(unittest.TestCase):
 
     def test_plot_outside_technical_details(self):
         page = self.page()
-        start = page.index('<details id="technical">')
-        end = page.index('</details>', start)
+        start = page.index('<section id="tab-technical"')
+        end = page.index('</section>', start)
         technical = page[start:end]
         self.assertIn('id="plot"', page)
         self.assertIn('id="plot-sim"', page)

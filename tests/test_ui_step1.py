@@ -1,7 +1,8 @@
 """Milestone 7 step 1: one-click start, page structure, no innerHTML.
 
 Fake model (patched client.respond) and synchronous fake worker only; no
-network, no real threads.
+network, no real threads. Step-1 layout assertions were updated for the
+final dashboard (sidebar, tabs, single light theme).
 """
 import io
 import os
@@ -115,12 +116,13 @@ class Step1PageTests(unittest.TestCase):
             with self.client.get(path) as response:
                 self.assertEqual(response.status_code, 200)
 
-    def test_theme_toggle_present(self):
+    def test_no_theme_toggle_present(self):
         with self.client.get('/') as response:
             page = response.text
-        self.assertIn('id="theme-toggle"', page)
-        for value in ('value="system"', 'value="light"', 'value="dark"'):
-            self.assertIn(value, page)
+        self.assertNotIn('id="theme-toggle"', page)
+        self.assertNotIn('data-theme', page)
+        with self.client.get('/static/app.js') as response:
+            self.assertNotIn('draw2verify-theme', response.text)
 
     def test_step1_structure_present(self):
         with self.client.get('/') as response:
@@ -128,18 +130,19 @@ class Step1PageTests(unittest.TestCase):
         for marker in ('id="dropzone"', 'id="preview"', 'id="file-name"',
                        'id="working-line"', 'id="usage-summary"',
                        'Model usage for this case', 'id="show-demos"',
-                       '1 · Investigation', '2 · Draft report',
-                       '3 · Independent verification', '4 · Choose your design',
-                       '5 · Downloads', 'coming in Milestone 8',
-                       'id="technical"', 'Show demo cases'):
+                       'id="sidebar"', 'role="tablist"',
+                       'Available in Milestone 8.',
+                       'id="tab-technical"', 'Show demo cases'):
             self.assertIn(marker, page)
 
     def test_neutral_theme_tokens_served(self):
         with self.client.get('/static/style.css') as response:
             css = response.text
-        for marker in (':root', '[data-theme="dark"]',
-                       'prefers-color-scheme', 'system-ui'):
+        for marker in (':root', 'system-ui'):
             self.assertIn(marker, css)
+        for gone in ('[data-theme="dark"]', 'data-theme',
+                     'prefers-color-scheme'):
+            self.assertNotIn(gone, css)
 
     def test_no_inner_html_in_app_js(self):
         with self.client.get('/static/app.js') as response:
@@ -151,8 +154,7 @@ class Step1PageTests(unittest.TestCase):
             script = response.text
         for marker in (' · turn ', 'tokens in ', 'last turn',
                        'turn ', ' of ', 'a.step', 'model-calls',
-                       'usage_by_model', 'show-demos',
-                       'draw2verify-theme'):
+                       'usage_by_model', 'show-demos'):
             self.assertIn(marker, script)
 
 

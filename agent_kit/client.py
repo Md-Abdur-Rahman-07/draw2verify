@@ -468,6 +468,19 @@ def _save_transcribe_reply(data):
         pass
 
 
+class Transcript(str):
+    """Transcribed text carrying the reply's token usage ({} when absent).
+
+    A plain str for every existing caller; the upload route reads .usage
+    for the transcription record.
+    """
+
+    def __new__(cls, text, usage):
+        self = super().__new__(cls, text)
+        self.usage = usage if isinstance(usage, dict) else {}
+        return self
+
+
 def transcribe(*, wav_bytes):
     """Transcribe WAV audio with Muse Transcribe; return the text.
 
@@ -549,7 +562,9 @@ def transcribe(*, wav_bytes):
                               if isinstance(data, dict) else {},
                               attempts=attempts, started=started)
         try:
-            return parse_transcript(data)
+            return Transcript(parse_transcript(data),
+                                extract_usage(data)
+                                if isinstance(data, dict) else {})
         except ModelResponseError as exc:
             exc.record = record
             raise

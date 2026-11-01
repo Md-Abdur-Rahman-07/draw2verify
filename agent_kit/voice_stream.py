@@ -14,19 +14,20 @@ each (3840 bytes), paced at about real time. Server text events are
 To finish, send the text frame {"type": "endStream"} and keep reading
 until the server closes the socket (close code 1000).
 
-Live test pending: no real socket has been opened yet.
+Live-tested by the owner on 2026-11-01.
 
 The API key and audio never reach logs or error records.
 """
 import json
 import threading
+import time
 import uuid
 from urllib.parse import urlparse
 
 from websockets.exceptions import ConnectionClosed
 from websockets.sync.client import connect as _ws_connect
 
-from agent_kit import settings
+from agent_kit import settings, transcriptions
 from agent_kit.errors import ConfigError, ModelServiceError
 
 REALTIME_PATH = '/asr/realtime'
@@ -197,10 +198,12 @@ def relay_voice_stream(browser_ws, *, upstream=None,
 
     Browser -> server: binary PCM frames and a final {"type": "stop"}
     text message. Server -> browser: {"type": "partial"/"final", "text"},
-    {"type": "error", "message"} and a terminal {"type": "done"} after a
+    {"type": "error", "message"} and a terminal {"type": "done",
+    "transcription_id"} (usage record id) after a
     clean stop. Limits: max_seconds of audio, 16 KB per frame. The
     upstream connection is always closed before returning.
     """
+    started = time.monotonic()
     stream = upstream if upstream is not None else VoiceStream()
     try:
         stream.open()
@@ -274,7 +277,20 @@ def relay_voice_stream(browser_ws, *, upstream=None,
             stream.close()
             worker.join(timeout=5)
             if not failed:
-                _browser_send(browser_ws, {'type': 'done'})
+                transcription_id = None
+                try:
+                    record = transcriptions.save_record(
+                        model=settings.model('transcribe'),
+                        mode='realtime',
+                        audio_seconds=audio_bytes / PCM_BYTES_PER_SECOND,
+                        duration_s=time.monotonic() - started,
+                        usage=None)
+                    transcription_id = record['id']
+                except Exception:
+                    transcription_id = None
+                _browser_send(browser_ws, {'type': 'done',
+                                           'transcription_id':
+                                           transcription_id})
         else:
             stream.close()
             worker.join(timeout=5)

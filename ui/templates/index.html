@@ -9,20 +9,29 @@
 <body>
 <header>
 <a class="brand" href="/">Draw2Verify</a>
-<nav><a href="/">Investigation</a><a href="/evaluation">Evaluation</a></nav>
-<label class="theme">Theme
-<select id="theme-toggle" aria-label="Colour theme">
-<option value="system">System</option>
-<option value="light">Light</option>
-<option value="dark">Dark</option>
-</select>
-</label>
+<nav><a href="/">Analysis</a><a href="/evaluation">Evaluation</a></nav>
+<button id="how-btn" type="button">How it works</button>
 </header>
 <main>
 <div id="message" role="status" aria-live="polite"></div>
+<div class="layout">
+<aside id="sidebar" aria-label="Saved analyses">
+<button id="new-analysis" class="primary" type="button">New analysis</button>
+<div id="history-filter" role="group" aria-label="Filter saved analyses">
+<button type="button" data-f="all" aria-pressed="true">All</button>
+<button type="button" data-f="verified" aria-pressed="false">Verified</button>
+<button type="button" data-f="attention" aria-pressed="false">Needs attention</button>
+<button type="button" data-f="notstarted" aria-pressed="false">Not started</button>
+</div>
+<label class="demo-toggle"><input type="checkbox" id="show-demos"> Show demo cases</label>
+<div id="history"></div>
+</aside>
+<div class="content">
+<button id="sidebar-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Saved analyses</button>
 <section id="investigation">
+<section id="new-view" aria-label="New analysis">
 <article>
-<h2>New investigation</h2>
+<h2>New analysis</h2>
 <form id="upload">
 <div id="dropzone" tabindex="0" role="button" aria-label="Circuit photograph: drag and drop an image here, or activate to browse">
 <input type="file" id="image-input" name="image" accept="image/png,image/jpeg,image/webp" hidden>
@@ -40,20 +49,23 @@
 <p id="voice-status" class="muted" role="status"></p>
 <p id="voice-note" class="muted"></p>
 <div class="actions"><button class="primary" type="submit" id="investigate-new">Analyze circuit</button></div>
-<p class="muted">One click creates the case and starts the investigation.</p>
+<p class="muted">One click creates the case and starts the analysis.</p>
 </form>
-<hr>
-<button id="demo" type="button">Open labelled UI demo</button>
-<p class="muted">The demo is a synthetic walkthrough labelled DEMO. It runs no models and reads no photo.</p>
 </article>
-<article>
-<div class="row"><h2 id="case-title">Workspace</h2><span id="status" class="pill">READY</span></div>
+</section>
+<section id="case-view" aria-label="Open case" hidden>
+<article class="case-header">
+<div class="row"><h2 id="case-title">Circuit analysis</h2><span id="status" class="chip">– Not started</span></div>
 <div class="case-head">
-<div id="original" class="photo">Original photograph appears here</div>
-<div><h3>Task</h3><p id="task-text">Start a new investigation above, or open a saved one below.</p></div>
+<button id="original" class="photo" type="button" aria-label="Circuit photograph: activate to view larger">No photograph yet</button>
+<div>
+<p id="image-name" class="muted"></p>
+<h3>Task</h3>
+<p id="task-text">Start a new analysis, or open a saved one.</p>
+</div>
 </div>
 <div id="clarification" hidden>
-<label>What should we investigate?<textarea id="clarify-text" rows="2"></textarea></label>
+<label>What should we analyze?<textarea id="clarify-text" rows="2"></textarea></label>
 <button id="save-task" type="button">Save task</button>
 </div>
 <div id="question-box" hidden>
@@ -71,22 +83,56 @@
 </div>
 <p id="action-error" class="error" role="alert"></p>
 <p id="correction-round" class="muted"></p>
-<p class="muted">The verifier is separate from the investigating agent. A draft is not independently checked.</p>
+<p class="muted">The verifier is separate from the analyzing agent. A draft is not independently checked.</p>
+<h3>Case overview</h3>
+<div class="step">
+<h4>1 · Analysis</h4>
+<p id="step-analysis-status"></p>
+<p id="step-analysis-turns" class="muted"></p>
+<p id="step-analysis-checklist" class="muted"></p>
+<p id="step-analysis-report"></p>
+</div>
+<div class="step">
+<h4>2 · Verification</h4>
+<p id="step-verification-overall"></p>
+<div id="step-checks"></div>
+<p id="step-verification-issues" class="muted"></p>
+<p id="step-verification-round" class="muted"></p>
+</div>
+<div class="step">
+<h4>3 · Design</h4>
+<p id="step-design-original"></p>
+<ul id="step-design-alts"></ul>
+<p id="step-design-selected" class="muted"></p>
+</div>
+<div class="step">
+<h4>4 · Usage</h4>
+<p id="step-usage-total"></p>
+<ul id="step-usage-models"></ul>
+</div>
+<div class="step">
+<h4>5 · Downloads</h4>
+<div class="actions">
+<button type="button" disabled>Schematic PDF</button>
+<button type="button" disabled>Parts list CSV</button>
+<button type="button" disabled>Simulation ZIP</button>
+</div>
+<p class="muted">Available in Milestone 8.</p>
+<p class="muted">Demo outcomes are never construction-ready files.</p>
+</div>
 </article>
+<div class="tabs" id="case-tabs" role="tablist" aria-label="Case details">
+<button type="button" role="tab" id="tabbtn-report" data-tab="report" aria-controls="tab-report" aria-selected="true">Report</button>
+<button type="button" role="tab" id="tabbtn-verification" data-tab="verification" aria-controls="tab-verification" aria-selected="false" tabindex="-1">Verification</button>
+<button type="button" role="tab" id="tabbtn-compare" data-tab="compare" aria-controls="tab-compare" aria-selected="false" tabindex="-1">Compare &amp; simulate</button>
+<button type="button" role="tab" id="tabbtn-usage" data-tab="usage" aria-controls="tab-usage" aria-selected="false" tabindex="-1">Model usage</button>
+<button type="button" role="tab" id="tabbtn-technical" data-tab="technical" aria-controls="tab-technical" aria-selected="false" tabindex="-1">Technical</button>
+</div>
+<section id="tab-report" role="tabpanel" aria-labelledby="tabbtn-report" tabindex="0">
 <article>
-<h2>1 · Investigation</h2>
-<p id="investigation-empty" class="muted">No investigation yet. Upload a photo and press Analyze circuit.</p>
-<h3>Investigation checklist</h3>
-<ul id="checklist"><li>Waiting for investigation</li></ul>
-<h3>Draft findings</h3>
-<ul id="findings"><li>No findings yet</li></ul>
-<h3>Model calls</h3>
-<div class="table-scroll"><table id="model-calls-table"><thead><tr><th>#</th><th>Model</th><th>Did</th><th>In</th><th>Out</th><th>Total</th><th>Time</th></tr></thead><tbody id="model-calls"><tr><td colspan="7">No model calls yet</td></tr></tbody></table></div>
-</article>
-<article>
-<h2>2 · Draft report</h2>
+<h2>Draft report</h2>
 <p id="report-banner" class="banner" hidden>Draft: not independently verified</p>
-<p id="report-summary">No draft report yet. It appears here after the investigation submits one.</p>
+<p id="report-summary">No draft report yet. It appears here after the analysis submits one.</p>
 <p id="report-outcome" class="muted"></p>
 <h3>Findings</h3>
 <ul id="report-findings"></ul>
@@ -94,15 +140,25 @@
 <ul id="report-assumptions"></ul>
 <h3>Unresolved</h3>
 <ul id="report-unresolved"></ul>
+<h3>Investigation checklist</h3>
+<ul id="checklist"><li>Waiting for analysis</li></ul>
+<h3>Draft findings</h3>
+<ul id="findings"><li>No findings yet</li></ul>
 </article>
+</section>
+<section id="tab-verification" role="tabpanel" aria-labelledby="tabbtn-verification" tabindex="0" hidden>
 <article>
-<h2>3 · Independent verification</h2>
+<h2>Independent verification</h2>
 <p id="review">No verification performed. Press Verify result once a draft report exists.</p>
 <ul id="checks"></ul>
 <ul id="issues"></ul>
+<h3>Correction history</h3>
+<ul id="verify-history"><li>No verifications yet.</li></ul>
 </article>
+</section>
+<section id="tab-compare" role="tabpanel" aria-labelledby="tabbtn-compare" tabindex="0" hidden>
 <article>
-<h2>4 · Choose your design</h2>
+<h2>Choose your design</h2>
 <p>Keep the original or choose a tested proposal. Selection does not change its test status.</p>
 <label>Design
 <select id="selection" disabled>
@@ -114,7 +170,7 @@
 </article>
 <article>
 <h2>Compare designs</h2>
-<p id="compare-empty" class="muted">No report yet. The original and the selected proposal appear here once the investigation submits a draft report.</p>
+<p id="compare-empty" class="muted">No report yet. The original and the selected proposal appear here once the analysis submits a draft report.</p>
 <div id="compare-cols" class="compare-cols" hidden>
 <div>
 <h3 id="compare-title-a">Original</h3>
@@ -143,25 +199,21 @@
 <label>Plot<select id="plot-sim"></select></label>
 <div id="plot" class="plot"></div>
 </article>
+</section>
+<section id="tab-usage" role="tabpanel" aria-labelledby="tabbtn-usage" tabindex="0" hidden>
 <article>
-<h2>5 · Downloads</h2>
-<div class="actions">
-<button type="button" disabled>Schematic PDF</button>
-<button type="button" disabled>Parts list CSV</button>
-<button type="button" disabled>Simulation ZIP</button>
-</div>
-<p class="muted">Final exports are coming in Milestone 8. Demo outcomes are never construction-ready files.</p>
+<h2>Model calls</h2>
+<div class="table-scroll"><table id="model-calls-table"><thead><tr><th>#</th><th>Model</th><th>Did</th><th>Result</th><th>In</th><th>Out</th><th>Total</th><th>Time</th></tr></thead><tbody id="model-calls"><tr><td colspan="8">No model calls yet</td></tr></tbody></table></div>
 </article>
 <article id="usage-card" hidden>
 <h2>Model usage for this case</h2>
 <div class="table-scroll"><table><thead><tr><th>Model</th><th>Calls</th><th>In</th><th>Out</th><th>Total</th><th>Time</th></tr></thead><tbody id="usage-summary"></tbody></table></div>
 <p id="usage-turns" class="muted"></p>
 </article>
+</section>
+<section id="tab-technical" role="tabpanel" aria-labelledby="tabbtn-technical" tabindex="0" hidden>
 <article>
-<details id="technical">
-<summary>Technical details</summary>
-<h3>Agent activity</h3>
-<ol id="turns"><li>No agent turns yet</li></ol>
+<h2>Technical</h2>
 <h3 id="graph-title">Current graph</h3>
 <label>Version<select id="graph-version"></select></label>
 <div class="table-scroll">
@@ -177,13 +229,18 @@
 <p><a id="snapshot" hidden>Download developer snapshot</a></p>
 <h3>Case data</h3>
 <pre id="raw">No case selected.</pre>
-</details>
+<h3>Delete this case</h3>
+<button id="delete-case" type="button">Delete</button>
+<div id="delete-confirm" hidden>
+<p>Delete this case and all its files? This cannot be undone.</p>
+<div class="actions">
+<button id="delete-yes" class="danger" type="button">Delete</button>
+<button id="delete-no" type="button">Cancel</button>
+</div>
+</div>
 </article>
-<article>
-<h2>Saved investigations</h2>
-<label><input type="checkbox" id="show-demos"> Show demo cases</label>
-<div id="history"></div>
-</article>
+</section>
+</section>
 </section>
 <section id="evaluation" hidden>
 <article>
@@ -203,7 +260,39 @@
 </div>
 </article>
 </section>
+</div>
+</div>
 </main>
+<dialog id="image-dialog" aria-labelledby="image-dialog-title">
+<h2 id="image-dialog-title">Circuit photograph</h2>
+<img id="image-full" alt="Uploaded circuit photograph, enlarged">
+<p><button type="button" id="image-close">Close</button></p>
+</dialog>
+<dialog id="how-analysis" aria-labelledby="how-analysis-title">
+<h2 id="how-analysis-title">How analysis works</h2>
+<ol>
+<li>Upload a photo of your circuit and type or speak your question.</li>
+<li>Analyze: Muse Spark reads the drawing, asks you if something is unclear, builds the circuit, runs ngspice simulations and writes a draft report.</li>
+<li>Verify: Muse Wonder checks the work independently (blind second reading of the image, evidence and numbers checks, claims review).</li>
+<li>If verification fails, Continue with feedback lets the agent fix the specific issues (up to 3 rounds).</li>
+<li>Compare the original with any tested proposal and choose your design.</li>
+<li>Download (coming soon).</li>
+</ol>
+<p>Verified means the analysis is supported by evidence and simulation; it is not a hardware test.</p>
+<p><button type="button" id="demo" class="linklike">See a sample walkthrough (no AI used)</button></p>
+<p class="muted">The demo is a synthetic walkthrough labelled DEMO. It runs no models and reads no photo.</p>
+<p><button type="button" id="how-analysis-close">Close</button></p>
+</dialog>
+<dialog id="how-evaluation" aria-labelledby="how-evaluation-title">
+<h2 id="how-evaluation-title">How evaluation works</h2>
+<ul>
+<li>Evaluation runs the same agent and verifier on prepared test images and tasks.</li>
+<li>Development cases help tune the system; held-out cases are the final test.</li>
+<li>The agent and verifier never see the answer keys; the scorer compares each run to the key afterwards.</li>
+<li>Scores appear here only after a real run. Nothing is filled in by hand.</li>
+</ul>
+<p><button type="button" id="how-evaluation-close">Close</button></p>
+</dialog>
 <footer>Draw2Verify · saved locally · simulation assumptions and evidence must accompany conclusions</footer>
 <script src="/static/schematic.js"></script>
 <script src="/static/plots.js"></script>

@@ -4,6 +4,7 @@ The upstream Meta socket is always a stub object; the browser socket is a
 fake. No test opens a real connection.
 """
 import json
+import tempfile
 import os
 import re
 import unittest
@@ -14,6 +15,7 @@ from unittest.mock import patch
 from websockets.exceptions import ConnectionClosedError, ConnectionClosedOK
 from websockets.frames import Close
 
+from agent_kit import transcriptions
 from agent_kit.client import parse_transcript
 from agent_kit.errors import ConfigError, ModelServiceError
 from agent_kit.voice_stream import (
@@ -256,7 +258,27 @@ class VoiceStreamTests(unittest.TestCase):
         self.assertFalse(stream.connected)
 
 
+class _AnyId:
+    def __eq__(self, other):
+        return isinstance(other, str) and bool(
+            re.fullmatch(r'[0-9a-f]{32}', other))
+
+    def __repr__(self):
+        return '<any transcription id>'
+
+
 class RelayTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        patcher = patch.object(transcriptions, 'DIR',
+                               Path(self.tmp.name))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        env = patch.dict(os.environ,
+                         {'TRANSCRIBE_MODEL': 'test-transcribe-model'})
+        env.start()
+        self.addCleanup(env.stop)
     def test_stop_flow_forwards_and_drains(self):
         upstream = StubUpstream(events=[('transcript', 'hel', False),
                                         ('transcript', 'hello', True)])
@@ -269,7 +291,13 @@ class RelayTests(unittest.TestCase):
             [json.loads(text) for text in browser.sent],
             [{'type': 'partial', 'text': 'hel'},
              {'type': 'final', 'text': 'hello'},
-             {'type': 'done'}])
+             {'type': 'done', 'transcription_id': _AnyId()}])
+        files = list(Path(self.tmp.name).glob('*.json'))
+        self.assertEqual(len(files), 1)
+        record = json.loads(files[0].read_text(encoding='utf-8'))
+        self.assertEqual(record['mode'], 'realtime')
+        self.assertIsNone(record['usage'])
+        self.assertEqual(record['model'], 'test-transcribe-model')
 
     def test_error_event_forwarded_to_browser(self):
         upstream = StubUpstream(
@@ -317,7 +345,7 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(upstream.sent_audio, [])
         self.assertEqual(
             [json.loads(text) for text in browser.sent],
-            [{'type': 'done'}])
+            [{'type': 'done', 'transcription_id': _AnyId()}])
 
     def test_open_config_error_reported(self):
         upstream = StubUpstream(

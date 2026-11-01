@@ -1,5 +1,36 @@
 # Changelog
 
+## 2026-11-01 — Milestone 7: combined overview, usage rebuild
+Main case card now holds a five-step overview (Analysis, Verification,
+Design, Usage, Downloads); the separate Overview tab is gone and detail
+tabs open on Report. Model usage tab merges agent turns and verification
+calls into one table with a result column; the Agent activity list is
+removed. Older cases get Wonder rows rebuilt read-only from saved
+verification records, and any gap versus the total shows as
+"Other / not itemized". 336/336 offline tests pass (6 new).
+
+## 2026-11-01 — Milestone 7 complete
+Light dashboard (25/75 sidebar, combined overview card with five step
+summaries, detail tabs Report/Verification/Compare & simulate/Model usage/
+Technical), How it works dialogs, one-click "Analyze circuit", live model
+labels (Muse Spark analyzing / Muse Wonder verifying / Muse Voice
+transcribing), merged per-call usage incl. rebuilt older Wonder calls and
+Muse Voice calls, per-model totals, schematic from the graph, real ngspice
+plots, original vs proposal comparison, image names, status chips, delete
+cases, voice input (upload reply CONFIRMED; real-time streaming live-tested
+2026-11-01, grey live text in the task box). 343/343 offline tests pass.
+Next: Milestone 8, evaluation and submission (cost reduction first).
+
+## 2026-11-01 — Milestone 7 dashboard step
+Single light theme dashboard: sidebar with filters and status chips, case
+header card with thumbnail viewer, six tabs (Overview, Report,
+Verification, Compare & simulate, Model usage, Technical), How it works
+dialogs for Analysis and Evaluation with the demo inside, one-click
+"Analyze circuit", live model labels, per-call and per-model usage,
+schematics from the graph, real ngspice plots, original vs proposal
+comparison, and case deletion with inline confirmation. 327/327 offline
+tests pass (16 new). Realtime voice live-tested by the owner.
+
 ## 2026-11-01 — milestone 7, step 4 follow-up: live words inside the task box
 Owner request: while recording, streamed words now appear INSIDE the
 task box in muted grey via a mirror overlay (same font, padding,

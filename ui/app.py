@@ -1,12 +1,12 @@
 """Local scaffold UI. Live agent runs execute in a background worker."""
-import io, json, math, re, wave
+import io, json, math, re, time, wave
 from threading import RLock
 from urllib.parse import urlsplit
 from flask_sock import Sock
 from flask import Flask, request, jsonify, render_template, send_file, abort
 from PIL import Image, UnidentifiedImageError
-from agent_kit.progress import create, save, load, list_cases, directory, answer_clarification
-from agent_kit import client, settings
+from agent_kit.progress import create, save, load, list_cases, directory, answer_clarification, delete_case
+from agent_kit import client, settings, transcriptions
 from agent_kit.errors import ConfigError, FeatureNotImplemented, ModelResponseError, ModelServiceError
 from agent_kit.tools.context import ToolContext, ToolError
 from agent_kit.voice_stream import relay_voice_stream
@@ -18,13 +18,14 @@ sock = Sock(app)
 app.config['MAX_CONTENT_LENGTH'] = 12 * 1024 * 1024
 LOCK = RLock()
 recover_interrupted()
+transcriptions.prune_stale()
 
 @app.before_request
 def local_only():
     # Local development only; not a substitute for production authentication.
     if request.host.split(':')[0] not in ('127.0.0.1','localhost'):
         abort(403)
-    if request.method == 'POST' and request.headers.get('X-Draw2Verify') != 'local-ui':
+    if request.method in ('POST', 'DELETE') and request.headers.get('X-Draw2Verify') != 'local-ui':
         abort(403)
 
 @app.errorhandler(FeatureNotImplemented)
@@ -46,6 +47,18 @@ def cases(): return jsonify(list_cases())
 def _image_name(filename):
     return (filename or '').replace('\\', '/').rsplit('/', 1)[-1].strip()[:120] or None
 
+def _transcription_ids(raw):
+    if raw is None or raw == '':
+        return []
+    try:
+        parsed = json.loads(raw)
+    except ValueError:
+        raise ValueError('transcription_ids must be a JSON list of ids')
+    if not isinstance(parsed, list) or any(
+            not isinstance(v, str) for v in parsed):
+        raise ValueError('transcription_ids must be a JSON list of ids')
+    return parsed
+
 @app.post('/api/cases')
 def new_case():
     task = request.form.get('task','').strip()[:10000]
@@ -60,11 +73,16 @@ def new_case():
             im.load(); normalized=im.convert('RGB')
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as e:
         raise ValueError('Invalid image') from e
+    voice_ids = _transcription_ids(request.form.get('transcription_ids'))
+    if voice_ids:
+        transcriptions.validate_ids(voice_ids)
     c=create(task)
     name = _image_name(upload.filename)
     if name:
         c['image_name'] = name
         save(c)
+    if voice_ids:
+        transcriptions.attach_records(c, voice_ids)
     normalized.save(directory(c['id'])/'original.png')
     if request.form.get('start') == '1' and task:
         with LOCK:
@@ -77,6 +95,14 @@ def demo():
     return jsonify(c),201
 @app.get('/api/cases/<case_id>')
 def get_case(case_id): return jsonify(public_case(load(case_id)))
+@app.delete('/api/cases/<case_id>')
+def remove_case(case_id):
+    with LOCK:
+        c = load(case_id)
+        if is_active(case_id) or c.get('status') == 'running':
+            raise JobConflict('cannot delete a case while a job is running')
+        delete_case(case_id)
+        return '', 204
 
 def _report_record(case_id, report):
     number = str(report.get('id') or '')
@@ -110,10 +136,267 @@ def _report_summary(case_id, report):
         'alternatives': alternatives, 'findings': findings,
         'assumptions': assumptions, 'unresolved': unresolved}
 
+def _verification_history(case_id):
+    """One row per saved verification (oldest first); read-only."""
+    try:
+        folder = ToolContext(case_id).resolve('verification')
+    except (ValueError, ToolError):
+        return []
+    if not folder.is_dir():
+        return []
+    records = []
+    for path in folder.glob('v*.json'):
+        try:
+            number = int(path.stem[1:])
+            record = json.loads(path.read_text(encoding='utf-8'))
+        except (ValueError, OSError):
+            continue
+        if isinstance(record, dict):
+            records.append((number, record))
+    out = []
+    for _, record in sorted(records):
+        out.append({'id': record.get('id'),
+                    'report_id': record.get('report_id'),
+                    'overall': record.get('overall'),
+                    'created_at': record.get('created_at')})
+    return out
+
+
+_VERIFY_CHECK_PURPOSES = {'image': 'blind image reading',
+                           'claims': 'claims review'}
+_VERIFY_PURPOSE_CHECKS = {'blind image reading': 'image',
+                           'claims review': 'claims'}
+_OTHER_ROW = 'Other / not itemized'
+_REBUILT_NOTE = 'from saved verification records'
+
+
+def _num(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0
+    return value
+
+
+def _saved_verification_records(case_id):
+    """Saved verification/vN.json records, oldest first; read-only."""
+    try:
+        folder = ToolContext(case_id).resolve('verification')
+    except (ValueError, ToolError):
+        return []
+    if not folder.is_dir():
+        return []
+    found = []
+    for path in folder.glob('v*.json'):
+        try:
+            number = int(path.stem[1:])
+            record = json.loads(path.read_text(encoding='utf-8'))
+        except (ValueError, OSError):
+            continue
+        if isinstance(record, dict):
+            found.append((number, record))
+    return [record for _, record in sorted(found)]
+
+
+def _submit_report_turns(case_id, turns):
+    """Map report id -> submitting turn via saved call outputs (read-only)."""
+    mapping = {}
+    try:
+        ctx = ToolContext(case_id)
+    except (ValueError, ToolError):
+        return mapping
+    for t in turns:
+        if t.get('tool') != 'submit_report' or not t.get('ok'):
+            continue
+        call_id = t.get('call_id')
+        if not isinstance(call_id, str) or not call_id:
+            continue
+        try:
+            output = json.loads(ctx.resolve(
+                'calls', call_id + '.json').read_text(encoding='utf-8'))
+        except (OSError, ValueError, ToolError):
+            continue
+        result = output.get('result') if isinstance(output, dict) else None
+        report_id = result.get('report_id') if isinstance(result, dict) else None
+        if (isinstance(report_id, str) and report_id
+                and t.get('turn') is not None):
+            mapping.setdefault(report_id, t['turn'])
+    return mapping
+
+
+def _merge_rebuilt_calls(calls, rebuilt):
+    """Insert rebuilt calls after their report's submit turn (time order).
+
+    Base calls keep their relative order (voice first, then agent turns,
+    then any stored verification calls); each rebuilt entry sorts right
+    after the submit_report turn for its record's report_id. Entries with
+    no determinable anchor go last, oldest record first.
+    """
+    keyed = []
+    agent_pos = 0
+    for seq, m in enumerate(calls):
+        if m.get('purpose') == transcriptions.VOICE_PURPOSE:
+            keyed.append(((-1, 0, 0, seq), m))
+        elif m.get('purpose') in _VERIFY_PURPOSE_CHECKS:
+            keyed.append(((float('inf'), 0, 0, seq), m))
+        else:
+            agent_pos += 1
+            keyed.append(((agent_pos, 0, 0, seq), m))
+    for pos, entry in enumerate(rebuilt):
+        anchor = entry.pop('anchor')
+        record_no = entry.pop('record_no')
+        if anchor is None:
+            key = (float('inf'), 2, record_no, pos)
+        else:
+            key = (anchor, 1, record_no, pos)
+        keyed.append((key, entry))
+    keyed.sort(key=lambda item: item[0])
+    return [m for _, m in keyed]
+
+
+def _backfill_usage_books(case_id, public):
+    """Complete usage_by_model/model_calls for the UI; never writes files.
+
+    Old cases lack usage_by_model/model_calls: agent rows come from turns
+    and verification rows (inserted after their report's submit turn)
+    from saved verification records (skipping reused
+    readings, which never entered the books). Rebuilt verification rows
+    carry a note. Every call gets result ok/failed. Any remaining gap
+    versus usage_total is shown as "Other / not itemized", never hidden.
+    """
+    total = public.get('usage_total')
+    if not isinstance(total, dict):
+        return
+    records = _saved_verification_records(case_id)
+    turns = [t for t in (public.get('turns') or []) if isinstance(t, dict)]
+    stored_by = public.get('usage_by_model')
+    if isinstance(stored_by, dict) and stored_by:
+        by_model = {k: dict(v) for k, v in stored_by.items()
+                    if isinstance(v, dict)}
+    else:
+        by_model = {}
+        for t in turns:
+            entry = by_model.setdefault(
+                t.get('model') or 'unknown',
+                {'calls': 0, 'input_tokens': 0, 'output_tokens': 0,
+                 'total_tokens': 0, 'duration_s': 0.0})
+            usage = t.get('usage') if isinstance(t.get('usage'), dict) else {}
+            for field in ('input_tokens', 'output_tokens', 'total_tokens'):
+                entry[field] += _num(usage.get(field))
+            entry['calls'] += 1
+            entry['duration_s'] += _num(t.get('duration_s'))
+    stored_calls = public.get('model_calls')
+    if isinstance(stored_calls, list) and stored_calls:
+        calls = [dict(m) for m in stored_calls if isinstance(m, dict)]
+    else:
+        calls = []
+        for t in turns:
+            usage = t.get('usage') if isinstance(t.get('usage'), dict) else {}
+            calls.append({'n': t.get('turn'),
+                          'model': t.get('model') or 'unknown',
+                          'purpose': t.get('tool') or 'no tool call',
+                          'usage': dict(usage),
+                          'duration_s': _num(t.get('duration_s')),
+                          'request_id': t.get('request_id')})
+    known_requests = {m.get('request_id') for m in calls if m.get('request_id')}
+    report_turn = _submit_report_turns(case_id, turns)
+    rebuilt = []
+    for record_no, record in enumerate(records):
+        entries = record.get('model_calls')
+        if not isinstance(entries, list):
+            continue
+        for entry in entries:
+            if not isinstance(entry, dict) or entry.get('reused'):
+                continue
+            usage = entry.get('usage')
+            if not isinstance(usage, dict):
+                continue
+            model = entry.get('model') or 'unknown'
+            request_id = entry.get('request_id')
+            if model in by_model and (not request_id
+                                      or request_id in known_requests):
+                continue
+            check_id = entry.get('check_id')
+            rebuilt.append({'model': model,
+                            'purpose': _VERIFY_CHECK_PURPOSES.get(
+                                check_id, check_id or 'verification'),
+                            'usage': dict(usage),
+                            'duration_s': _num(entry.get('duration_s')),
+                            'request_id': request_id,
+                            'created_at': record.get('created_at'),
+                            'record_no': record_no,
+                            'anchor': report_turn.get(
+                                record.get('report_id')),
+                            'note': _REBUILT_NOTE})
+            if request_id:
+                known_requests.add(request_id)
+            row = by_model.setdefault(
+                model, {'calls': 0, 'input_tokens': 0, 'output_tokens': 0,
+                        'total_tokens': 0, 'duration_s': 0.0})
+            row['note'] = _REBUILT_NOTE
+            for field in ('input_tokens', 'output_tokens', 'total_tokens'):
+                row[field] += _num(usage.get(field))
+            row['calls'] += 1
+            row['duration_s'] += _num(entry.get('duration_s'))
+    verdicts = {}
+    latest_checks = {}
+    for record in records:
+        checks = {}
+        for check in (record.get('checks') or []):
+            if isinstance(check, dict) and check.get('check_id'):
+                checks[check['check_id']] = check.get('status')
+        for entry in (record.get('model_calls') or []):
+            if (isinstance(entry, dict) and entry.get('request_id')
+                    and entry.get('check_id') in checks):
+                verdicts[entry['request_id']] = checks[entry['check_id']]
+        latest_checks = checks
+    if rebuilt:
+        calls = _merge_rebuilt_calls(calls, rebuilt)
+    ordered_turns = sorted(turns, key=lambda t: t.get('turn') or 0)
+    agent_index = 0
+    for m in calls:
+        if m.get('purpose') == transcriptions.VOICE_PURPOSE:
+            m.setdefault('result', 'ok')
+        elif m.get('purpose') in _VERIFY_PURPOSE_CHECKS:
+            status = verdicts.get(m.get('request_id'))
+            if status is None:
+                status = latest_checks.get(
+                    _VERIFY_PURPOSE_CHECKS[m['purpose']])
+            m['result'] = 'failed' if status == 'fail' else 'ok'
+        else:
+            if agent_index < len(ordered_turns):
+                m['result'] = ('ok' if ordered_turns[agent_index].get('ok')
+                               else 'failed')
+            else:
+                m.setdefault('result', 'ok')
+            agent_index += 1
+    if rebuilt:
+        for pos, m in enumerate(calls, 1):
+            m['n'] = pos
+    gaps = {}
+    for field in ('input_tokens', 'output_tokens', 'total_tokens'):
+        gaps[field] = _num(total.get(field)) - sum(
+            _num(e.get(field)) for e in by_model.values())
+    gaps['duration_s'] = _num(total.get('duration_s')) - sum(
+        _num(e.get('duration_s')) for e in by_model.values())
+    if abs(gaps['duration_s']) < 1e-9:
+        gaps['duration_s'] = 0
+    gap_calls = int(_num(total.get('turns'))) - sum(
+        int(_num(e.get('calls'))) for e in by_model.values())
+    if any(gaps.values()) or gap_calls:
+        by_model[_OTHER_ROW] = {
+            'calls': gap_calls, 'input_tokens': gaps['input_tokens'],
+            'output_tokens': gaps['output_tokens'],
+            'total_tokens': gaps['total_tokens'],
+            'duration_s': gaps['duration_s']}
+    public['usage_by_model'] = by_model
+    public['model_calls'] = calls
+
+
 def public_case(case):
     """Case JSON safe for the browser: no file paths, no conversation, no image data."""
     public = dict(case)
     public['job_active'] = is_active(case['id'])
+    public['verification_history'] = _verification_history(case['id'])
+    _backfill_usage_books(case['id'], public)
     report = public.get('report')
     if isinstance(report, dict):
         public['report'] = {k: v for k, v in report.items() if k != 'path'}
@@ -405,12 +688,27 @@ def transcribe():
     if frames / rate > 120:
         raise ValueError('Audio exceeds 120 seconds')
     try:
-        text = client.transcribe(wav_bytes=raw)
+        started = time.monotonic()
+        result = client.transcribe(wav_bytes=raw)
     except ConfigError:
         return jsonify(error='Voice transcription is not configured'), 502
     except (ModelServiceError, ModelResponseError) as exc:
         return jsonify(error='Transcription service problem: %s' % exc), 502
-    return jsonify(text=text)
+    usage = getattr(result, 'usage', None)
+    if not isinstance(usage, dict) or not usage:
+        usage = None
+    else:
+        usage = {key: usage.get(key) for key in
+                 ('input_tokens', 'output_tokens', 'total_tokens')}
+    try:
+        record = transcriptions.save_record(
+            model=settings.model('transcribe'), mode='upload',
+            audio_seconds=frames / rate,
+            duration_s=time.monotonic() - started, usage=usage)
+        transcription_id = record['id']
+    except (OSError, ConfigError):
+        transcription_id = None
+    return jsonify(text=str(result), transcription_id=transcription_id)
 
 def _stream_origin_ok():
     """Local-only gate for the voice socket (WebSockets send no X-Draw2Verify).

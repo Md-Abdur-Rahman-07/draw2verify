@@ -1,5 +1,5 @@
 """Working local case persistence. No model messages or secrets are exposed by this module."""
-import json, os, re, uuid
+import json, os, re, shutil, uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from agent_kit.settings import ROOT
@@ -29,6 +29,25 @@ def create(task='', mode='live', scenario='proposal'):
 
 def load(case_id):
     return json.loads((directory(case_id) / 'case.json').read_text(encoding='utf-8'))
+
+
+def delete_case(case_id):
+    """Delete one case folder and nothing else.
+
+    The id is validated by directory(); the resolved target must sit
+    directly inside runtime/runs/, so nothing outside one case folder
+    can ever be removed.
+    """
+    folder = directory(case_id)
+    base = RUNS.resolve()
+    target = folder.resolve()
+    if target.parent != base:
+        raise ValueError('Invalid case ID')
+    if not target.is_dir():
+        raise FileNotFoundError('Case not found')
+    shutil.rmtree(target)
+    return True
+
 
 def _num(value):
     if isinstance(value, bool) or not isinstance(value, (int, float)):

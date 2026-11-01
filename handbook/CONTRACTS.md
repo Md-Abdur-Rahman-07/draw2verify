@@ -10,7 +10,7 @@ All paths are server-owned and resolved under this case via ToolContext.resolve;
 escapes are rejected, so tools can never reach ground_truth/ or evaluation/.
 
 ## UI API
-GET /api/cases; POST /api/cases (multipart image, task); GET /api/cases/<id>.
+GET /api/cases; POST /api/cases (multipart image, task); GET /api/cases/<id>; DELETE /api/cases/<id> (X-Draw2Verify header required; 409 while a job is active or status is running; removes only that case folder under runtime/runs/; 204).
 POST /api/cases/<id>/task {task}; POST /api/cases/<id>/investigate;
 POST /api/cases/<id>/verify; POST /api/cases/<id>/continue;
 POST /api/cases/<id>/answer {question_id, answer} (stores the answer, then
@@ -27,14 +27,15 @@ POST /api/cases/<id>/select {selected} (live: "original" or an alternative
 id from the latest report, requires a report; demo keeps original|proposal).
 Live selection stores selected {kind, alternative_id, graph_version} and
 never changes statuses, goals or files.
-POST /api/transcribe (multipart audio: WAV RIFF/WAVE PCM 16-bit mono, max 10 MB and 120 s) returns {"text"}; 400 bad audio, 502 service problem or unconfigured; the audio is never stored. GET /api/evaluation; POST /api/evaluation/run.
+POST /api/transcribe (multipart audio: WAV RIFF/WAVE PCM 16-bit mono, max 10 MB and 120 s) returns {"text", "transcription_id"}; 400 bad audio, 502 service problem or unconfigured; the audio is never stored. Every completed transcription writes runtime/transcriptions/<uuid>.json {id, model, mode, audio_seconds, duration_s, usage or null, created_at}; POST /api/cases moves listed transcription_ids into the new case (voice calls first, 24 h expiry, attach once); stale records are pruned at app start. GET /api/evaluation; POST /api/evaluation/run.
 Live investigate/continue/answer start a background job and return 202 at
 once (never run the loop inside a request); a second job for a running case
 returns 409. Live verify (draft_ready only, else 400) starts a background
 verification job and returns 202. Demo actions stay
 synchronous with 200. GET /api/cases/<id> returns the case plus
+verification_history (one row per saved verification, oldest first: id, report_id, overall, created_at) and
 report_summary (id, label, summary, analysis_status, original,
-alternatives, findings, assumptions, unresolved) when a report exists;
+alternatives, findings, assumptions, unresolved) when a report exists; usage_by_model/model_calls are completed read-only from turns and saved verification records (rebuilt verification rows carry note "from saved verification records"; any gap versus usage_total appears as "Other / not itemized"; every call carries result ok/failed; rebuilt calls are inserted after their report's submit turn, renumbered in merged order);
 responses never contain conversation.json
 content, base64 image data, or filesystem paths (report.path is stripped).
 One worker thread per app process (ui/jobs.py, injectable executor for
@@ -44,7 +45,7 @@ by a failed job becomes execution_failed. At app start, live cases stuck in
 never touched by the worker or recovery.
 Never route an uploaded live case through demo functions.
 Transcribe: POST {META_API_BASE_URL}/asr/transcribe (CONFIRMED request: multipart "request" JSON {model, audioEncoding WAV, mode PUSH_TO_TALK} + "audio" WAV as recording.wav; model TRANSCRIBE_MODEL=muse-voice-transcribe-1.0); upload reply CONFIRMED live 2026-11-01 (top-level transcript; fixture tests/fixtures/live_transcribe_response.json; empty text never succeeds).
-Realtime voice (CONFIRMED dashboard contract, live test pending): wss://<host>/v1/asr/realtime?sessionId=stream-<uuid4>, host derived from META_API_BASE_URL (https -> wss). First frame is JSON text {"authorization": {"accessToken": "Bearer <key>"}, "audioEncoding": "PCM_24KHZ", "model", "mode": "PUSH_TO_TALK"}; first reply must contain sessionId. Then binary 16-bit LE mono PCM 24 kHz frames (~80 ms, 3840 bytes). Server text events {"type": "transcript", "transcript", "final"} and {"type": "error", "message"}; server binary ignored. Finish with text {"type": "endStream"}, read until close 1000. Relayed by the server (key never reaches the browser) at WebSocket /api/transcribe/stream: loopback host + http loopback Origin required (no X-Draw2Verify on sockets); browser sends binary PCM + final {"type": "stop"}; server sends {"type": "partial"/"final", "text"}, {"type": "error", "message"}, {"type": "done"}; limits 120 s audio, 16 KB frames, one upstream session per socket, upstream always closed on disconnect. Upload stays as fallback.
+Realtime voice (CONFIRMED dashboard contract, live-tested by the owner on 2026-11-01): wss://<host>/v1/asr/realtime?sessionId=stream-<uuid4>, host derived from META_API_BASE_URL (https -> wss). First frame is JSON text {"authorization": {"accessToken": "Bearer <key>"}, "audioEncoding": "PCM_24KHZ", "model", "mode": "PUSH_TO_TALK"}; first reply must contain sessionId. Then binary 16-bit LE mono PCM 24 kHz frames (~80 ms, 3840 bytes). Server text events {"type": "transcript", "transcript", "final"} and {"type": "error", "message"}; server binary ignored. Finish with text {"type": "endStream"}, read until close 1000. Relayed by the server (key never reaches the browser) at WebSocket /api/transcribe/stream: loopback host + http loopback Origin required (no X-Draw2Verify on sockets); browser sends binary PCM + final {"type": "stop"}; server sends {"type": "partial"/"final", "text"}, {"type": "error", "message"}, {"type": "done", "transcription_id"}; limits 120 s audio, 16 KB frames, one upstream session per socket, upstream always closed on disconnect. Upload stays as fallback.
 
 ## Stored data
 Case: id, mode, task, image_name (uploaded file basename, max 120 chars, may be absent on older cases), status, revision, selected {kind (original|

@@ -15,10 +15,11 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m scripts.preflight
 .\.venv\Scripts\python.exe app.py
 ```
-Open http://127.0.0.1:5000. Click **Open labelled UI demo**, Investigate, Verify, Continue,
-then Verify again. This demonstrates feedback states with synthetic outcomes, not real AI.
-Upload a photo to test local saving. A missing task prompts for clarification. Live Investigate
-returns “not implemented” until the loop is built. Evaluation page is at /evaluation.
+Open http://127.0.0.1:5000. Click **How it works**, then **See a sample walkthrough
+(no AI used)**, Analyze circuit, Verify result, Continue with feedback, then Verify result again.
+This demonstrates feedback states with synthetic outcomes, not real AI.
+Upload a photo to test local saving. A missing task prompts for clarification.
+Evaluation page is at /evaluation.
 Edit your local .env later; models are defined there, not in the new Python code.
 Realtime voice transcription streams microphone audio over a WebSocket
 (/api/transcribe/stream) to a server relay that talks to Muse Voice; the

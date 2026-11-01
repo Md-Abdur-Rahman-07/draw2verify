@@ -12,7 +12,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 4 | Agentic investigation loop | done (2026-10-31) |
 | 5 | Independent verification | done (2026-10-31) |
 | 6 | Feedback and tested alternatives | done (2026-10-31) |
-| 7 | Complete user experience | steps 1-4 done 2026-11-01 except improvements branch (sidebar, delete, list status); realtime voice live test pending |
+| 7 | Complete user experience | done (2026-11-01) |
 | 8 | Evaluation and submission | pending |
 
 ## Working now
@@ -56,7 +56,7 @@ unknown; TRANSCRIBE_MODEL is now muse-voice-transcribe-1.0 and the
 transcription request is CONFIRMED (POST {base}/asr/transcribe), but the
 upload reply shape is CONFIRMED (live test 2026-11-01; fixture
 tests/fixtures/live_transcribe_response.json). Realtime voice contract
-CONFIRMED from the dashboard example; live test pending.
+CONFIRMED from the dashboard example; live-tested by the owner on 2026-11-01.
 
 ## Not implemented
 - Remaining tool test_alternative (Milestone 6) and interactive
@@ -93,7 +93,7 @@ Do not publish demo values as evaluation scores or verified results.
 * Show correction history (each round: report id, verification result,
   issues, REPEATED markers).
 * More requirements to come from the owner.
-* Improvements branch (added 2026-11-01, pending): saved investigations
+* Improvements branch (added 2026-11-01, done in the final step): saved investigations
   in a left sidebar; delete unwanted cases; make each case's status
   obvious in the list.
 
@@ -160,8 +160,8 @@ muted grey via a mirror overlay while recording (box read-only, caret
 hidden); on stop the words commit to normal colour with focus at the
 end; the separate partial line is removed; errors keep finals. No
 server changes.
-Pending: live test of a real upstream socket (sandbox forbids
-listen(); unit-tested with stub sockets instead).
+Live-tested by the owner on 2026-11-01 (grey live text inside the task
+box). Unit tests use stub sockets (the sandbox forbids listen()).
 
 ## Known cost issue (to address before Milestone 8)
 Each agent turn re-sends the whole conversation including the base64 image
@@ -170,6 +170,9 @@ evaluate: send the full image only in the first user message and rely on
 crops after; trim old tool outputs; check whether the API supports
 server-side conversation state (e.g. previous_response_id) - confirm
 before use, never guess.
+
+## Improvements branch (after Milestone 8)
+Owner will review the UI there.
 
 ## Progress log
 2026-10-31: scaffold created. Append milestone, files, tests, limitations, and next task here.
@@ -558,3 +561,55 @@ Limitations: exact overlay/textarea pixel parity not verified in a
 browser yet; live upstream test still pending.
 Next: live voice test with the owner, then Milestone 8 (downloads) or
 the improvements branch.
+2026-11-01: Milestone 7 complete (final dashboard step). No network calls.
+Single light theme dashboard with sidebar and tabs, How it works dialogs,
+one-click "Analyze circuit", live model labels (Muse Spark analyzing /
+Muse Wonder verifying / Muse Voice transcribing), per-call and per-model
+usage, schematic drawn from the graph, real ngspice plots, original vs
+proposal comparison, image names, status chips, delete cases, voice input
+(upload reply CONFIRMED by live test; real-time streaming live-tested by
+the owner on 2026-11-01 with grey live text inside the task box).
+Files: ui/templates/index.html (topbar, sidebar, header card, six tabs,
+image + How-it-works dialogs), ui/static/style.css (light theme only,
+no selector), ui/static/app.js (tabs, chips, filters, dialogs, delete),
+ui/app.py (DELETE /api/cases/<id>, verification_history in public_case),
+agent_kit/progress.py (delete_case), tests/test_ui_dashboard.py (16 new);
+stale theme/layout assertions updated in tests/test_ui_step1.py and
+tests/test_ui_step3.py; README demo path updated.
+Tests: 327 offline tests pass (311 + 16 new),
+.\.venv\Scripts\python.exe -m unittest discover -s tests exit 0;
+node --check clean on all four scripts.
+Limitations: dashboard seen only in static checks, not yet in a browser;
+resizing from narrow to wide keeps a closed sidebar closed until toggled.
+Next: Milestone 8, evaluation and submission (cost reduction first, then
+exports, evaluation runner/scorer, held-out run, README and demo).
+2026-11-01: Milestone 7 owner follow-up (combined overview, usage rebuild).
+No network calls; no agent/tool/verification/simulation changes. The main
+case card now shows a five-step overview and the detail tabs (Report by
+default) hold the rest; Agent activity merged into one model-calls table
+with results. GET /api/cases/<id> backfills usage books read-only from
+turns and saved verification records ("from saved verification records";
+"Other / not itemized" covers any gap; every call has a result).
+Files: ui/app.py (_backfill_usage_books), ui/templates/index.html,
+ui/static/app.js (renderSteps, merged table), ui/static/style.css
+(.step), tests/test_ui_dashboard.py (6 new); stale Overview/downloads
+markers updated. Tests: 336 offline tests pass (330 + 6),
+.\.venv\Scripts\python.exe -m unittest discover -s tests exit 0;
+node --check clean on app.js.
+Next: Milestone 8, evaluation and submission (cost reduction first).
+2026-11-01: Milestone 7 complete. Light dashboard (25/75 sidebar, combined
+overview card with five step summaries, detail tabs Report/Verification/
+Compare & simulate/Model usage/Technical), How it works dialogs, one-click
+"Analyze circuit", live model labels (Muse Spark analyzing / Muse Wonder
+verifying / Muse Voice transcribing), merged per-call usage incl. rebuilt
+older Wonder calls and Muse Voice calls, per-model totals, schematic from
+the graph, real ngspice plots, original vs proposal comparison, image
+names, status chips, delete cases, voice input (upload reply CONFIRMED;
+real-time streaming live-tested 2026-11-01, grey live text in the task
+box). Final fixes: rebuilt calls inserted after their report's submit
+turn; transcription records attached to new cases (once each, 24 h
+expiry, stale pruned at start). Tests: 343 offline tests pass,
+.\.venv\Scripts\python.exe -m unittest discover -s tests exit 0;
+node --check clean on all four scripts.
+Next: Milestone 8, evaluation and submission (cost reduction first, then
+exports, evaluation runner/scorer, held-out run, README and demo).
