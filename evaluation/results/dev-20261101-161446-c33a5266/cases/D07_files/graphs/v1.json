@@ -1,0 +1,119 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "VSUP"
+      ],
+      "id": "A_SUP",
+      "text": "No voltage-source symbol is drawn; +5 V label is modeled for simulation as an ideal 5 V source VSUP from SUP to GND with user-supplied settings. LED uses illustrative LED_RED_GENERIC model, not a datasheet model for LED1."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "SUP",
+        "OUT"
+      ],
+      "notes": "330 ohm series resistor",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 330.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "LED1",
+      "model": "LED_RED_GENERIC",
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "red LED, anode to OUT, cathode to GND",
+      "origin": "drawn",
+      "type": "led",
+      "unit": "",
+      "value": null
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RL",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "2.2k load resistor",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2200.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "100 nF capacitor, open at DC",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-07
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "VSUP",
+      "model": null,
+      "nodes": [
+        "SUP",
+        "GND"
+      ],
+      "notes": "+5V label modeled as 5V source for simulation",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 5.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "SUP",
+      "labels": [
+        "+5 V"
+      ]
+    },
+    {
+      "id": "OUT",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "v1 drawn circuit with assumed 5V source; LED_RED_GENERIC illustrative",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

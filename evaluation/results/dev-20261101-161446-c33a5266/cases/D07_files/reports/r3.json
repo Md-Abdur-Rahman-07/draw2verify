@@ -1,0 +1,110 @@
+{
+  "alternatives": [
+    {
+      "description": "Remove only RL; retain R1, LED1, C1 and assumed 5V source",
+      "goal_status": "not_applicable",
+      "graph_version": 2,
+      "id": "A1",
+      "sim_ids": [
+        "3eb9b284bc5070c0"
+      ]
+    }
+  ],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Assumption A_SUP: +5V label modeled as ideal 5V source VSUP for simulation; no source symbol is drawn.",
+    "Illustrative model LED_RED_GENERIC (~1.9V at 20 mA generic) used as stand-in for LED1; not a datasheet model for the drawn part, so currents and OUT voltage depend on this choice.",
+    "C1 is open at DC; it does not affect DC operating point."
+  ],
+  "created_at": "2026-11-01T16:17:33.180811+00:00",
+  "evidence_sha256": {
+    "E1": "bf040bd4f42d0e2be3873eecfb0f8216ee2503c450c09a51ed710d097e8ddfd5",
+    "E2": "2f05a86d4e920a882ac9f50a02db701f91f543f527171d8b682d87cebc8cfbb5"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Drawn circuit: +5V terminal via R1 330 ohm to OUT node; OUT connects to LED1 red LED to GND, RL 2.2k to GND, and C1 100nF to GND",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2",
+        "C3"
+      ],
+      "claim": "With illustrative LED_RED_GENERIC, DC estimate is OUT about 1.91V, R1 current about 9.35mA, LED current about 8.48mA, RL current about 0.87mA",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "f99cb3a38cc8bc3e"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Removing only RL leaves OUT about 1.92V with LED current about 9.33mA with all R1 current going to LED",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "3eb9b284bc5070c0"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "LED current, LED forward voltage/OUT voltage and current split are directly model-dependent; numerical R1 and RL currents are indirectly model-dependent via model-dependent V(OUT) as I(R1)=(5-V(OUT))/330 and I(RL)=V(OUT)/2200; only the Ohm-law relations themselves and C1 carrying no DC current are model-independent. No device rating or safety is verified",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F4",
+      "kind": "assumption",
+      "sim_ids": [
+        "f99cb3a38cc8bc3e",
+        "3eb9b284bc5070c0"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Calculated increase in LED current from removing RL is about 0.849mA, from 8.482mA to 9.331mA",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F5",
+      "kind": "calculated",
+      "sim_ids": [
+        "f99cb3a38cc8bc3e",
+        "3eb9b284bc5070c0"
+      ]
+    }
+  ],
+  "id": "r3",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "f99cb3a38cc8bc3e"
+    ]
+  },
+  "summary": "Estimated DC LED current ~8.5mA with RL present and ~9.3mA with only RL removed using explicitly illustrative LED_RED_GENERIC model; OUT ~1.9V in both cases. Model-dependent values identified; no rating verified.",
+  "unresolved": []
+}

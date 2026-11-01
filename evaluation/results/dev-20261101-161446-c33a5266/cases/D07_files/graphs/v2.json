@@ -1,0 +1,103 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "VSUP"
+      ],
+      "id": "A_SUP",
+      "text": "No voltage-source symbol is drawn; +5 V label is modeled for simulation as an ideal 5 V source VSUP from SUP to GND with user-supplied settings. LED uses illustrative LED_RED_GENERIC model, not a datasheet model for LED1."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "SUP",
+        "OUT"
+      ],
+      "notes": "330 ohm series resistor",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 330.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "LED1",
+      "model": "LED_RED_GENERIC",
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "red LED, anode to OUT, cathode to GND",
+      "origin": "drawn",
+      "type": "led",
+      "unit": "",
+      "value": null
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "100 nF capacitor, open at DC",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-07
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "VSUP",
+      "model": null,
+      "nodes": [
+        "SUP",
+        "GND"
+      ],
+      "notes": "+5V label modeled as 5V source for simulation",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 5.0
+    }
+  ],
+  "created_by": "alternative",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "SUP",
+      "labels": [
+        "+5 V"
+      ]
+    },
+    {
+      "id": "OUT",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "Alternative A1: RL removed only, R1 LED1 C1 VSUP retained",
+  "parent_version": 1,
+  "uncertainties": [],
+  "version": 2
+}
