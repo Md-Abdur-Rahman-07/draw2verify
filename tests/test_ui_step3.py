@@ -227,6 +227,9 @@ class Step3Case(unittest.TestCase):
 class TranscribeRouteTests(Step3Case):
     def setUp(self):
         super().setUp()
+        env = patch.dict(os.environ, TRANSCRIBE_ENV)
+        env.start()
+        self.addCleanup(env.stop)
         patcher = patch.object(transcriptions, 'DIR',
                                Path(self.tmp.name) / 'voices')
         patcher.start()
