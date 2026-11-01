@@ -22,12 +22,34 @@ from simulation import physics as physicslib
 _CURRENT_PROBE = re.compile(r'\AI\((.+)\)\Z')
 _REL_TOL = 1e-3
 _ABS_TOL = 1e-9
+_DEVICE_CURRENT_TYPES = ('resistor', 'capacitor', 'inductor',
+                         'diode', 'led')
 
 
 def _display_name(probe):
     if _CURRENT_PROBE.match(probe) is not None:
         return probe
     return f'V({probe})'
+
+
+def _lookup_vector(outcome, *candidates):
+    """Vector lookup that also matches the scale by name.
+
+    ngspice has no independent scale for an operating point: the first
+    saved vector doubles as the scale, so probe collection must look
+    there too.
+    """
+    name, values = ngspicelib.find_vector(outcome['vectors'], *candidates)
+    if values is not None:
+        return name, values
+    scale = outcome.get('scale')
+    scale = scale if isinstance(scale, dict) else {}
+    for candidate in candidates:
+        if isinstance(scale.get('name'), str) \
+                and scale['name'].lower() == candidate.lower() \
+                and isinstance(scale.get('values'), list):
+            return scale['name'], scale['values']
+    return None, None
 
 
 def _collect_probes(outcome, norm, node_map, elem_map):
@@ -37,19 +59,77 @@ def _collect_probes(outcome, norm, node_map, elem_map):
         match = _CURRENT_PROBE.match(probe)
         if match is not None:
             elem = elem_map[match.group(1)]
-            _, values = ngspicelib.find_vector(
-                outcome['vectors'], f'i({elem})', f'{elem}#branch')
+            _, values = _lookup_vector(
+                outcome, f'i({elem})', f'{elem}#branch')
             unit = 'A'
         elif node_map[probe] == '0':
             values = [0.0] * outcome['points']
             unit = 'V'
         else:
-            _, values = ngspicelib.find_vector(
-                outcome['vectors'], f'v({node_map[probe]})')
+            _, values = _lookup_vector(
+                outcome, f'v({node_map[probe]})')
             unit = 'V'
         if values is None:
             raise KeyError(probe)
         found[_display_name(probe)] = {'unit': unit, 'values': list(values)}
+    return found
+
+
+def _device_currents(outcome, graph, node_map, elem_map):
+    """I(<id>) for every two-terminal device, nodes[0] -> nodes[1].
+
+    Resistors come from node voltages and value; diode/led/capacitor/
+    inductor come from the ngspice device vectors saved through the
+    .control save list. Raises KeyError when a needed vector is
+    missing, like a missing requested probe.
+    """
+    found = {}
+    points = outcome['points']
+    voltages = {}
+
+    def node_values(nid):
+        if nid not in voltages:
+            if node_map[nid] == '0':
+                voltages[nid] = [0.0] * points
+            else:
+                _, values = _lookup_vector(
+                    outcome, f'v({node_map[nid]})')
+                if values is None:
+                    raise KeyError(f'V({nid})')
+                voltages[nid] = list(values)
+        return voltages[nid]
+
+    for entry in graph.get('components') or []:
+        if not isinstance(entry, dict) \
+                or not isinstance(entry.get('id'), str):
+            continue
+        cid = entry['id']
+        ctype = entry.get('type')
+        if ctype not in _DEVICE_CURRENT_TYPES:
+            continue
+        display = f'I({cid})'
+        if ctype == 'resistor':
+            try:
+                resistance = graphlib.normalize_value(entry)
+            except ValueError:
+                raise KeyError(display)
+            if resistance == 0:
+                raise KeyError(display)
+            ends = entry.get('nodes') or []
+            if len(ends) != 2:
+                raise KeyError(display)
+            first = node_values(ends[0])
+            second = node_values(ends[1])
+            values = [(one - two) / resistance
+                      for one, two in zip(first, second)]
+        else:
+            param = 'id' if ctype in ('diode', 'led') else 'i'
+            _, values = _lookup_vector(
+                outcome, f'i(@{elem_map[cid]}[{param}])')
+            if values is None:
+                raise KeyError(display)
+            values = list(values)
+        found[display] = {'unit': 'A', 'values': values}
     return found
 
 
@@ -92,16 +172,23 @@ def _physics_map(probe, solved):
     return solved['voltages'].get(probe)
 
 
-def _independent_check(graph, norm, probe_data, scale_values):
+def _independent_check(graph, norm, probe_data, scale_values, extra=()):
     kind = norm['type']
+    probes = list(norm['probes'])
+    for cid in extra:
+        probe = f'I({cid})'
+        if probe not in probes and probe in probe_data:
+            probes.append(probe)
     if kind == 'op':
         solved = physicslib.solve_dc(graph)
         if solved['status'] != 'ok':
             return {'status': solved['status'], 'reason': solved['reason']}
-        ng_values = {display: entry['values'][0]
-                     for display, entry in probe_data.items()}
-        ph_values = {_display_name(probe): _physics_map(probe, solved)
-                     for probe in norm['probes']}
+        ng_values = {}
+        ph_values = {}
+        for probe in probes:
+            display = _display_name(probe)
+            ng_values[display] = probe_data[display]['values'][0]
+            ph_values[display] = _physics_map(probe, solved)
         return _compared('op', ng_values, ph_values)
     if kind == 'dc':
         solved_first = physicslib.solve_dc(graph, {norm['source']: scale_values[0]})
@@ -111,7 +198,7 @@ def _independent_check(graph, norm, probe_data, scale_values):
                 return {'status': solved['status'], 'reason': solved['reason']}
         ng_values = {}
         ph_values = {}
-        for probe in norm['probes']:
+        for probe in probes:
             display = _display_name(probe)
             values = probe_data[display]['values']
             ng_values[display] = [values[0], values[-1]]
@@ -126,10 +213,12 @@ def _independent_check(graph, norm, probe_data, scale_values):
         solved = physicslib.solve_dc(graph, finals)
         if solved['status'] != 'ok':
             return {'status': solved['status'], 'reason': solved['reason']}
-        ng_values = {display: entry['values'][-1]
-                     for display, entry in probe_data.items()}
-        ph_values = {_display_name(probe): _physics_map(probe, solved)
-                     for probe in norm['probes']}
+        ng_values = {}
+        ph_values = {}
+        for probe in probes:
+            display = _display_name(probe)
+            ng_values[display] = probe_data[display]['values'][-1]
+            ph_values[display] = _physics_map(probe, solved)
         return _compared('final_vs_dc', ng_values, ph_values)
     solved = physicslib.solve_ac(graph, norm['source'], list(scale_values))
     if solved['status'] != 'ok':
@@ -241,6 +330,11 @@ def run(ctx, graph_version, analysis):
         node_map, elem_map = netlistlib.spice_maps(graph)
         try:
             probe_data = _collect_probes(outcome, norm, node_map, elem_map)
+            if norm['type'] in ('op', 'dc', 'tran'):
+                auto = _device_currents(outcome, graph, node_map,
+                                        elem_map)
+                for display, entry in auto.items():
+                    probe_data.setdefault(display, entry)
         except KeyError as exc:
             status = 'failed'
             outcome = dict(outcome, status='failed',
@@ -263,7 +357,15 @@ def run(ctx, graph_version, analysis):
                                           'values': _freeze(entry['values'])}
                                 for display, entry in probe_data.items()}}
     if status == 'completed':
-        independent = _independent_check(graph, norm, probe_data, scale_values)
+        extra = ()
+        if norm['type'] in ('op', 'dc', 'tran'):
+            extra = tuple(
+                entry['id'] for entry in graph.get('components') or []
+                if isinstance(entry, dict)
+                and entry.get('type') in ('resistor', 'inductor')
+                and isinstance(entry.get('id'), str))
+        independent = _independent_check(graph, norm, probe_data,
+                                         scale_values, extra)
     elif status == 'not_configured':
         independent = {'status': 'skipped', 'reason': 'ngspice not configured'}
     else:

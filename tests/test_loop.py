@@ -156,8 +156,7 @@ class LoopTests(LoopCase):
         self.assertEqual(first['extra_body'], {'parallel_tool_calls': False})
         self.assertEqual(len(first['tool_definitions']), 8)
         self.assertEqual(first['instructions'],
-                         (ROOT / 'agent' / 'system_instruction.md')
-                         .read_text(encoding='utf-8'))
+                         agent_loop._instructions())
         opening = first['messages'][0]
         self.assertEqual(opening['role'], 'user')
         kinds = [part['type'] for part in opening['content']]

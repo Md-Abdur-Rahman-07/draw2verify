@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-11-01 — Milestone 8: development trial run fixes (D02 ok, D09 clarification ok, D07 wrongly accepted)
+D07 findings: the agent used 1N4148 for the red LED (never told the allowlist);
+r1's derived LED currents failed unmatched_number (sims reported no device
+currents), so r3 dropped every number and equated a current with the supply
+magnitude, yet passed the claims judge; the runner copied only the latest
+graph; the reference types LED1 as "diode", the agent as "led". Fixes: tool
+descriptions and agent instructions carry the allowlist generated from
+simulation/models.py (LED rule included); op/dc/tran sims report I(<id>) for
+every two-terminal device in measurements, samples, plots and the physics
+cross-check (ngspice device vectors via the .control save list); the agent
+instruction keeps requested numbers; the claims judge requires numeric answers
+and flags dimensional errors; not-applicable physics checks are a single note
+per sim; the runner copies every cited graph version and records
+original/alternative roles; the scorer unifies led/diode with polarity and
+matches remove-style variants. Trial run re-scored with the runner-v1 note:
+D07 components/connectivity/recovery pass, numerical needs review. 476/476
+offline tests pass (14 new).
+
 ## 2026-11-01 — Milestone 8 step 5: cached tokens, trimming off by default
 Finding: the Meta API already caches repeated input (live D10 run:
 80-95% of each turn's input cached from turn 4 on), and context

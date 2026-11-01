@@ -362,6 +362,66 @@ class GraphCoreTests(ScorerBase):
         self.assertEqual(scores['cases']['T1']['dimensions'][
             'components']['verdict'], 'fail')
 
+    def test_led_and_diode_types_unify(self):
+        graph = ref_graph(
+            comps=[{'id': 'LED1', 'type': 'diode', 'value': None,
+                    'unit': '', 'nodes': ['OUT', '0']}],
+            nodes=['OUT', '0'])
+        reference = make_reference(graph=graph, findings=[],
+                                   results={})
+        reference['supplies'] = {}
+        live_id = self.live_id('T1')
+        self.write_manifest([('T1', 'dev', SHA)])
+        self.write_reference(reference)
+        self.write_run(cases=['T1'])
+        self.write_record('run1', 'T1', live_id)
+        good = agent_graph(
+            nodes=[{'id': 'out', 'labels': ['OUT']},
+                   {'id': 'gnd', 'labels': []}],
+            comps=[{'id': 'LED1', 'type': 'led',
+                    'model': 'LED_RED_GENERIC', 'nodes': ['out', 'gnd'],
+                    'origin': 'drawn'}])
+        self.write_frozen('run1', 'T1', graphs={1: good},
+                          reports={'r1': make_report(
+                              findings=[{'id': 'F1',
+                                         'claim': 'LED lights.',
+                                         'kind': 'observed'}],
+                              summary='LED lights.')})
+        scores = self.score()
+        self.assertEqual(scores['cases']['T1']['dimensions'][
+            'components']['verdict'], 'pass')
+        bad = agent_graph(
+            nodes=[{'id': 'out', 'labels': ['OUT']},
+                   {'id': 'gnd', 'labels': []}],
+            comps=[{'id': 'LED1', 'type': 'led',
+                    'model': 'LED_RED_GENERIC', 'nodes': ['gnd', 'out'],
+                    'origin': 'drawn'}])
+        self.write_frozen('run1', 'T1', graphs={1: bad},
+                          reports={'r1': make_report(
+                              findings=[{'id': 'F1',
+                                         'claim': 'LED lights.',
+                                         'kind': 'observed'}],
+                              summary='LED lights.')})
+        scores = self.score()
+        self.assertEqual(scores['cases']['T1']['dimensions'][
+            'components']['verdict'], 'fail')
+
+    def test_scores_original_version_not_alternative(self):
+        self.passing_case()
+        changed = agent_graph()
+        changed['components'][0]['value'] = 1000
+        self.write_frozen('run1', 'T1',
+                          graphs={1: agent_graph(), 2: changed},
+                          reports={'r1': make_report(alternatives=[{
+                              'id': 'A1', 'description': 'R1 at 1k.',
+                              'graph_version': 2, 'goal_status': 'met',
+                              'sim_ids': []}])})
+        scores = self.score()
+        self.assertEqual(scores['cases']['T1']['dimensions'][
+            'components']['verdict'], 'pass')
+        self.assertEqual(scores['cases']['T1']['dimensions'][
+            'connectivity']['verdict'], 'pass')
+
     def test_resistor_terminal_order_free(self):
         _record, _live = self.passing_case()
         graph = agent_graph()
@@ -728,6 +788,60 @@ class NumericalTests(ScorerBase):
             'behaviour']['details']['variants'], 'review')
 
 
+    def test_remove_variant_matches_and_scores(self):
+        live_id = self.live_id('T1')
+        self.write_manifest([('T1', 'dev', SHA)])
+        reference = make_reference(variants=[{
+            'name': 'drop R2', 'model': 'R2 removed.',
+            'changes': {'remove': ['R2']},
+            'conditional_dc': {'node_voltages_v': {'OUT': 12.0}}}])
+        self.write_reference(reference)
+        self.write_run(cases=['T1'])
+        self.write_record('run1', 'T1', live_id)
+        alt_graph = agent_graph()
+        alt_graph['components'] = [
+            entry for entry in alt_graph['components']
+            if entry['id'] != 'R2']
+        alternatives = [{
+            'id': 'A1', 'description': 'R2 removed; OUT is 12 V.',
+            'graph_version': 2, 'goal_status': 'met', 'sim_ids': [OP2]}]
+        self.write_frozen('run1', 'T1',
+                          graphs={1: agent_graph(), 2: alt_graph},
+                          reports={'r1': make_report(
+                              alternatives=alternatives)})
+        self.write_live_sim(
+            live_id, OP, op_result(OP, {'V(out)': {'value': 6.0,
+                                                 'unit': 'V'}}))
+        self.write_live_sim(
+            live_id, OP2, op_result(OP2, {'V(out)': {'value': 12.0,
+                                                   'unit': 'V'}},
+                                   version=2))
+        scores = self.score()
+        entry = scores['cases']['T1']
+        self.assertEqual(entry['dimensions']['numerical']['verdict'],
+                         'pass')
+        self.assertEqual(entry['dimensions']['numerical']['details'][
+            'variants'], {'drop R2': 'pass'})
+        self.assertEqual(entry['dimensions']['behaviour']['details'][
+            'variants'], 'pass')
+        vague = make_report(
+            summary='The light changes somehow.',
+            findings=[{'id': 'F1', 'claim': 'The light changes.',
+                       'kind': 'observed'}],
+            assumptions=False, alternatives=[{
+                'id': 'A1', 'description': 'R2 removed.',
+                'graph_version': 2, 'goal_status': 'met',
+                'sim_ids': [OP2]}])
+        vague['assumptions'] = ['Ideal sources.']
+        self.write_frozen('run1', 'T1',
+                          graphs={1: agent_graph(), 2: alt_graph},
+                          reports={'r1': vague})
+        scores = self.score()
+        self.assertEqual(scores['cases']['T1']['dimensions'][
+            'numerical']['details']['variants'], {'drop R2': 'review'})
+
+
+
 class BehaviourTests(ScorerBase):
     def test_missing_expected_number_fails(self):
         _record, _live = self.passing_case()
@@ -1058,6 +1172,22 @@ class RunLevelTests(ScorerBase):
         self.assertEqual(code, 0)
         self.assertTrue((self.results / 'run1' / 'scores.json').is_file())
         self.assertTrue((self.results / 'run1' / 'scores.md').is_file())
+
+    def test_runner_v1_note_for_legacy_records(self):
+        self.passing_case()
+        scores = self.score()
+        self.assertIn('scored with runner v1 (alternative-only graph '
+                      'copy)', ' '.join(scores['notes']))
+        markdown = (self.results / 'run1' / 'scores.md').read_text(
+            encoding='utf-8')
+        self.assertIn('scored with runner v1 (alternative-only graph '
+                      'copy)', markdown)
+        record_path = self.results / 'run1' / 'cases' / 'T1.json'
+        record = json.loads(record_path.read_text(encoding='utf-8'))
+        record['report_graphs'] = {'copied_versions': [1]}
+        record_path.write_text(json.dumps(record), encoding='utf-8')
+        scores = self.score()
+        self.assertEqual(scores['notes'], [])
 
     def test_cli_refuses_unfinished(self):
         self.write_run(cases=[], finished=False)

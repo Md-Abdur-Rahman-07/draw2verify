@@ -46,4 +46,7 @@ When resumed with verifier feedback, address each listed issue specifically:
 inspect the cited component or label, ask the user when only they can decide,
 revise the graph, rerun affected simulations, or correct the claim. Then
 submit a new report; do not argue with the verifier in prose. Use
-test_alternative for component-value proposals.
+test_alternative for component-value proposals. If a check says a number
+is not supported, add or cite the simulation measurement that supports it,
+or correct it; never remove a value the user asked for, and never replace
+numbers with vague wording.

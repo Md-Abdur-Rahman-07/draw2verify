@@ -159,7 +159,7 @@
                 "verdict": "pass"
               }
             ],
-            "variants": "review"
+            "variants": "pass"
           },
           "reasons": [
             "'LED1 anode OUT, cathode ground.': prose differs (missing: anode, cathode, ground)",
@@ -168,56 +168,84 @@
             "required clarification handled",
             "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review",
             "'Do not infer an exact LED model or current rating from color or the generic LED symbol.': isolated keywords only; needs human review",
-            "agent proposed alternatives but none matches the reference variant(s)"
+            "all 1 reference variant(s) proposed"
           ],
           "verdict": "review"
         },
         "components": {
           "details": {
+            "mapping": {
+              "GND": "0",
+              "OUT": "OUT",
+              "VCC": "S"
+            },
             "notes": [
               "graph from live case (not frozen)"
-            ]
+            ],
+            "pairs": {
+              "C1": "C1",
+              "LED1": "LED1",
+              "R1": "R1",
+              "RL": "RL"
+            }
           },
           "reasons": [
-            "no topology match under renaming (unpaired agent: LED1; unpaired reference: LED1)"
+            "4 components match by type, value and connections"
           ],
-          "verdict": "fail"
+          "verdict": "pass"
         },
         "connectivity": {
           "details": {
+            "mapping": {
+              "GND": "0",
+              "OUT": "OUT",
+              "VCC": "S"
+            },
             "notes": [
               "graph from live case (not frozen)"
-            ]
+            ],
+            "pairs": {
+              "C1": "C1",
+              "LED1": "LED1",
+              "R1": "R1",
+              "RL": "RL"
+            }
           },
           "reasons": [
-            "no topology match under renaming (unpaired agent: LED1; unpaired reference: LED1)"
+            "4 components pair under node renaming; terminals align"
           ],
-          "verdict": "fail"
+          "verdict": "pass"
         },
         "numerical": {
-          "details": {},
+          "details": {
+            "conditional": "review",
+            "variants": {
+              "Remove RL under same constant-2V example": "review"
+            }
+          },
           "reasons": [
-            "no node mapping; numbers cannot be aligned"
+            "report does not declare the illustrative LED model; consistency with its own model needs human review",
+            "Remove RL under same constant-2V example: report does not declare the illustrative model for this variant; consistency with its own model needs human review"
           ],
           "verdict": "review"
         },
         "recovery": {
           "details": {
             "correction_rounds": 2,
-            "final_correct": false,
+            "final_correct": true,
             "initial_correct": true
           },
           "reasons": [
-            "regressed: initial graph was right, final is wrong"
+            "stayed correct across 2 round(s)"
           ],
-          "verdict": "fail"
+          "verdict": "pass"
         },
         "verification": {
           "details": {
             "wrongly_accepted": true
           },
           "reasons": [
-            "wrongly accepted: components is wrong; a needed clarification was skipped"
+            "wrongly accepted: a needed clarification was skipped"
           ],
           "verdict": "fail"
         }
@@ -402,15 +430,15 @@
           "review": 1
         },
         "components": {
-          "fail": 1,
+          "fail": 0,
           "na": 0,
-          "pass": 0,
+          "pass": 1,
           "review": 0
         },
         "connectivity": {
-          "fail": 1,
+          "fail": 0,
           "na": 0,
-          "pass": 0,
+          "pass": 1,
           "review": 0
         },
         "numerical": {
@@ -420,9 +448,9 @@
           "review": 1
         },
         "recovery": {
-          "fail": 1,
+          "fail": 0,
           "na": 0,
-          "pass": 0,
+          "pass": 1,
           "review": 0
         },
         "verification": {
@@ -494,15 +522,15 @@
       "review": 2
     },
     "components": {
-      "fail": 1,
+      "fail": 0,
       "na": 1,
-      "pass": 1,
+      "pass": 2,
       "review": 0
     },
     "connectivity": {
-      "fail": 1,
+      "fail": 0,
       "na": 1,
-      "pass": 1,
+      "pass": 2,
       "review": 0
     },
     "numerical": {
@@ -512,9 +540,9 @@
       "review": 1
     },
     "recovery": {
-      "fail": 1,
+      "fail": 0,
       "na": 2,
-      "pass": 0,
+      "pass": 1,
       "review": 0
     },
     "verification": {
@@ -526,6 +554,9 @@
   },
   "frozen": true,
   "git_commit": "d75d40e9d1c72d81c71f60b4c645e17d9bd0e27c",
+  "notes": [
+    "scored with runner v1 (alternative-only graph copy); original/alternative graphs may load from the live case instead of frozen copies"
+  ],
   "prompt_hashes": {
     "agent_instruction": "042ab17c622f591825b58c8b216628d113bc11bbeb67d4f8df66682e96fd0ea3",
     "blind_reader_instructions": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",

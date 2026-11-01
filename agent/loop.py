@@ -18,6 +18,7 @@ from agent_kit.errors import (
 )
 from agent_kit.tools import registry
 from agent_kit.tools.context import ToolContext, ToolError
+from simulation import models as devmodels
 
 AGENT_DIR = Path(__file__).resolve().parent
 MAX_NO_TOOL_STRIKES = 3
@@ -26,7 +27,8 @@ CONTINUE_TEXT = 'Continue the investigation within the turn budget.'
 
 
 def _instructions():
-    return (AGENT_DIR / 'system_instruction.md').read_text(encoding='utf-8')
+    base = (AGENT_DIR / 'system_instruction.md').read_text(encoding='utf-8')
+    return base + '\n' + devmodels.device_model_guidance() + '\n'
 
 
 def _atomic_write_json(path, payload):

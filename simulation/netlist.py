@@ -350,22 +350,36 @@ def build_netlist(graph, analysis):
     else:
         command = (f'ac dec {norm["points_per_decade"]} '
                    f'{_plain(norm["start_hz"])} {_plain(norm["stop_hz"])}')
-    written = []
+    saved = []
     for probe in norm['probes']:
         match = _CURRENT_PROBE.match(probe)
         if match is not None:
-            written.append(f'i({elem_map[match.group(1)]})')
+            saved.append(f'i({elem_map[match.group(1)]})')
         elif node_map[probe] != '0':
             # Ground has no vector in ngspice; the tool injects zeros.
-            written.append(f'v({node_map[probe]})')
+            saved.append(f'v({node_map[probe]})')
+    if kind in ('op', 'dc', 'tran'):
+        # Device currents need every node voltage plus device vectors.
+        # ngspice reads @-references from save, not from write.
+        for nid in _node_ids(graph):
+            name = node_map[nid]
+            if name != '0' and f'v({name})' not in saved:
+                saved.append(f'v({name})')
+        for entry in order:
+            elem = elem_map[entry['id']]
+            if entry.get('type') in ('diode', 'led'):
+                saved.append(f'@{elem}[id]')
+            elif entry.get('type') == 'capacitor':
+                saved.append(f'@{elem}[i]')
+            elif entry.get('type') == 'inductor':
+                saved.append(f'@{elem}[i]')
     lines.append('.control')
     lines.append('set numdgt=15')
+    if saved:
+        lines.append('save ' + ' '.join(saved))
     lines.append(command)
     lines.append('set filetype=ascii')
-    if written:
-        lines.append('write output.raw ' + ' '.join(written))
-    else:
-        lines.append('write output.raw')
+    lines.append('write output.raw')
     lines.append('quit')
     lines.append('.endc')
     lines.append('.end')

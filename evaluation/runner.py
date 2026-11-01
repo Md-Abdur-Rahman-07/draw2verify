@@ -134,6 +134,7 @@ def prompt_hashes():
     from verification import verify_claims, verify_image
     files = {
         'agent_instruction': ROOT / 'agent' / 'system_instruction.md',
+        'device_models': ROOT / 'simulation' / 'models.py',
         'verifier_instruction':
             ROOT / 'verification' / 'system_instruction.md',
     }
@@ -315,24 +316,53 @@ def _questions_asked(live_id, case):
     return questions
 
 
-def _copy_artifacts(live_id, case, target):
-    """Freeze the final graph, reports and verification records."""
+def _cited_graph_versions(live_id, report_id):
+    """(original version, {alt id: version}) cited by a saved report."""
+    info = {'original': None, 'alternatives': {}}
+    if not isinstance(report_id, str) or not report_id:
+        return info
+    try:
+        ctx = ToolContext(live_id)
+        report = json.loads(ctx.resolve('reports', report_id + '.json')
+                            .read_text(encoding='utf-8'))
+    except (ValueError, ToolError, OSError):
+        return info
+    if not isinstance(report, dict):
+        return info
+    original = report.get('original')
+    if isinstance(original, dict) \
+            and isinstance(original.get('graph_version'), int):
+        info['original'] = original['graph_version']
+    for alt in report.get('alternatives') or []:
+        if isinstance(alt, dict) and isinstance(alt.get('id'), str) \
+                and isinstance(alt.get('graph_version'), int):
+            info['alternatives'][alt['id']] = alt['graph_version']
+    return info
+
+
+def _copy_artifacts(live_id, case, target, versions):
+    """Freeze cited graphs, reports and verification records.
+
+    Returns the sorted graph versions actually copied.
+    """
     target = Path(target)
+    copied = []
     try:
         ctx = ToolContext(live_id)
     except (ValueError, ToolError):
-        return
-    current = case.get('current_version')
-    if isinstance(current, int):
+        return copied
+    for version in sorted(set(versions)):
+        if not isinstance(version, int):
+            continue
         try:
-            raw = ctx.resolve('graphs', 'v%d.json' % current) \
+            raw = ctx.resolve('graphs', 'v%d.json' % version) \
                 .read_bytes()
         except (OSError, ValueError, ToolError):
-            pass
-        else:
-            folder = target / 'graphs'
-            folder.mkdir(parents=True, exist_ok=True)
-            (folder / ('v%d.json' % current)).write_bytes(raw)
+            continue
+        folder = target / 'graphs'
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / ('v%d.json' % version)).write_bytes(raw)
+        copied.append(version)
     for name in ('reports', 'verification'):
         try:
             folder = ctx.resolve(name)
@@ -348,6 +378,7 @@ def _copy_artifacts(live_id, case, target):
             dest = target / name
             dest.mkdir(parents=True, exist_ok=True)
             (dest / path.name).write_bytes(raw)
+    return copied
 
 
 def _case_tokens(case):
@@ -542,12 +573,32 @@ def _finish_record(record, run_dir, started, case=None):
         by_model = case.get('usage_by_model')
         record['usage_by_model'] = copy.deepcopy(by_model) \
             if isinstance(by_model, dict) else {}
+        cited = {'initial': _cited_graph_versions(
+                    case['id'], record.get('initial_report_id')),
+                 'final': _cited_graph_versions(
+                    case['id'], record.get('final_report_id'))}
+        wanted = set()
+        for info in cited.values():
+            if isinstance(info['original'], int):
+                wanted.add(info['original'])
+            for version in info['alternatives'].values():
+                if isinstance(version, int):
+                    wanted.add(version)
+        current = case.get('current_version')
+        if isinstance(current, int):
+            wanted.add(current)
         try:
-            _copy_artifacts(case['id'], case,
-                            Path(run_dir) / 'cases'
-                            / ('%s_files' % record['case_id']))
+            copied = _copy_artifacts(case['id'], case,
+                                     Path(run_dir) / 'cases'
+                                     / ('%s_files' % record['case_id']),
+                                     sorted(wanted))
         except OSError:
-            pass
+            copied = []
+        record['report_graphs'] = {
+            'initial_report_id': record.get('initial_report_id'),
+            'final_report_id': record.get('final_report_id'),
+            'initial': cited['initial'], 'final': cited['final'],
+            'copied_versions': copied}
     record['finished'] = True
     _atomic_write_json(Path(run_dir) / 'cases'
                        / ('%s.json' % record['case_id']), record)

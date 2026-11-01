@@ -11,6 +11,7 @@ import jsonschema
 
 from agent_kit import graph as graphlib
 from agent_kit.tools.context import ToolError
+from simulation import models as devmodels
 
 IMPLEMENTED = ('inspect_image', 'record_evidence', 'update_graph',
                'set_checklist', 'request_clarification', 'run_simulation',
@@ -228,7 +229,8 @@ SCHEMAS = {
     'update_graph': {
         'name': 'update_graph',
         'description': ('Validate and save a new versioned circuit graph; '
-                        'older simulation/verification results go stale.'),
+                        'older simulation/verification results go stale.\n'
+                        + devmodels.device_model_guidance()),
         'parameters': _parameters(['graph'],
                                   {'graph': _graph_argument_schema()}),
     },
@@ -284,7 +286,8 @@ SCHEMAS = {
         'name': 'run_simulation',
         'description': ('Simulate a saved graph version with ngspice '
                         '(op/dc/tran/ac) and return compact measurements '
-                        'with an independent check.'),
+                        'with an independent check.\n'
+                        + devmodels.device_model_guidance()),
         'parameters': _parameters(
             ['graph_version', 'analysis'],
             {'graph_version': {'type': 'integer', 'minimum': 1},

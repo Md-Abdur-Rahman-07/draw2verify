@@ -169,10 +169,19 @@ def solve_dc(graph, overrides=None):
     voltages[graph.get('ground_node')] = 0.0
     currents = {}
     for pos, cid in enumerate(branches):
-        if by_id[cid]['type'] == 'voltage_source':
+        # Branch unknowns flow from terminals[0] to terminals[1], the
+        # same direction the simulator reports for I(<id>).
+        if by_id[cid]['type'] in ('voltage_source', 'inductor'):
             currents[cid] = _real(solution[len(others) + pos])
     for entry in graph.get('components') or []:
-        if isinstance(entry, dict) and entry.get('type') == 'current_source':
+        if not isinstance(entry, dict):
+            continue
+        if entry.get('type') == 'resistor':
+            ends = entry.get('nodes') or []
+            currents[entry['id']] = (
+                voltages.get(ends[0], 0.0) - voltages.get(ends[1], 0.0)
+            ) / _value(entry)
+        elif entry.get('type') == 'current_source':
             if overrides and entry['id'] in overrides:
                 currents[entry['id']] = _real(overrides[entry['id']])
             else:

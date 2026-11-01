@@ -96,7 +96,7 @@ def _check_measurements(issues, sid, analysis_type, measurements, samples):
                                'files by hand.')
 
 
-def _check_independent(issues, sid, record):
+def _check_independent(issues, notes, noted, sid, record):
     check = record.get('independent_check')
     status = check.get('status') if isinstance(check, dict) else None
     if status == 'compared':
@@ -107,10 +107,12 @@ def _check_independent(issues, sid, record):
                    'Inspect the circuit and the simulation setup; the model '
                    'may be wrong.')
     elif status == 'not_applicable':
+        if sid in noted:
+            return
+        noted.add(sid)
         reason = check.get('reason') if isinstance(check, dict) else None
-        issues.add('warning', sid, f'sim {sid}: independent physics check '
-                   f'not applicable ({reason})', (),
-                   'No action required; treat the values with care.')
+        notes.append(f'sim {sid}: independent physics check not '
+                     f'applicable ({reason})')
     else:
         issues.add('warning', sid, f'sim {sid}: independent check '
                    f'unavailable (status {status!r})', (),
@@ -202,6 +204,8 @@ def run(ctx, report, case):
     stale_entries = {entry.get('sim_id') for entry in case.get('simulations')
                      or [] if isinstance(entry, dict) and entry.get('stale')}
     loaded = {}
+    notes = []
+    noted = set()
     for sid, expected, where in jobs:
         if not isinstance(sid, str) or not sid:
             issues.add('error', where, f'{where}: sim id {sid!r} is not '
@@ -285,7 +289,7 @@ def run(ctx, report, case):
             else None
         _check_measurements(issues, sid, analysis_type,
                             record.get('measurements'), samples)
-        _check_independent(issues, sid, record)
+        _check_independent(issues, notes, noted, sid, record)
         graph, _ = load_json(graph_path)
         loaded[sid] = (record, samples, graph)
 
@@ -331,4 +335,4 @@ def run(ctx, report, case):
                            'Correct the claim or cite the matching sim.')
     return {'check_id': CHECK_ID,
             'status': 'fail' if issues.has_errors() else 'pass',
-            'issues': issues.items, 'notes': []}
+            'issues': issues.items, 'notes': notes}

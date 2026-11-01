@@ -44,3 +44,18 @@ def assumption_text(name):
     if entry is None:
         raise KeyError(name)
     return entry['assumption']
+
+
+def device_model_guidance():
+    """Agent-facing allowlist: every model name with its assumption text.
+
+    Single source for the tool descriptions and the agent instructions;
+    generated here so the list can never go stale.
+    """
+    lines = ['Device models for diode/led components (exact names only; '
+             'anything else is rejected):']
+    for name in sorted(MODELS):
+        lines.append(f'- {name}: {MODELS[name]["assumption"]}')
+    lines.append('Use LED_* models for LED symbols and diode models only '
+                 'for plain diodes; state the choice as an assumption.')
+    return '\n'.join(lines)

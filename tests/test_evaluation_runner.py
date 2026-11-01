@@ -478,6 +478,58 @@ class TokenLimitTests(RunnerBase):
         self.assertEqual(outcomes, ['completed', 'not_run_budget'])
 
 
+class GraphCopyTests(RunnerBase):
+    def test_finish_record_copies_cited_original_and_alternative(self):
+        case = progress.create('Estimate the LED current.')
+        folder = progress.directory(case['id'])
+        (folder / 'graphs').mkdir(parents=True)
+        (folder / 'reports').mkdir(parents=True)
+        for version in (1, 2, 3):
+            (folder / 'graphs' / ('v%d.json' % version)).write_text(
+                json.dumps({'version': version, 'components': []}),
+                encoding='utf-8')
+        initial = {'id': 'r1',
+                   'original': {'graph_version': 1,
+                                'goal_status': 'not_applicable',
+                                'sim_ids': []},
+                   'alternatives': []}
+        final = {'id': 'r2',
+                 'original': {'graph_version': 2,
+                              'goal_status': 'not_applicable',
+                              'sim_ids': []},
+                 'alternatives': [{'id': 'A1', 'graph_version': 3,
+                                   'description': 'drop a part',
+                                   'goal_status': 'not_applicable',
+                                   'sim_ids': []}]}
+        (folder / 'reports' / 'r1.json').write_text(json.dumps(initial),
+                                                   encoding='utf-8')
+        (folder / 'reports' / 'r2.json').write_text(json.dumps(final),
+                                                   encoding='utf-8')
+        case['status'] = 'verified'
+        case['report'] = {'id': 'r2', 'graph_version': 2}
+        case['versions'] = [1, 2, 3]
+        case['current_version'] = 3
+        case = progress.save(case)
+        record = {'case_id': 'T01', 'split': 'dev',
+                  'live_case_id': case['id'], 'outcome': 'completed',
+                  'final_status': None, 'initial_report_id': 'r1',
+                  'first_verification': 'failed', 'final_report_id': None,
+                  'final_verification': None, 'clarification': None,
+                  'correction_rounds': 1, 'graph_versions': [],
+                  'sim_ids': [], 'usage_total': {}, 'usage_by_model': {},
+                  'duration_s': 0.0, 'errors': [], 'finished': False}
+        run_dir = self.results / 'runx'
+        out = runner._finish_record(record, run_dir, 0.0, case)
+        frozen = run_dir / 'cases' / 'T01_files' / 'graphs'
+        self.assertEqual(sorted(path.name for path in frozen.iterdir()),
+                         ['v1.json', 'v2.json', 'v3.json'])
+        self.assertEqual(out['report_graphs']['initial']['original'], 1)
+        self.assertEqual(out['report_graphs']['final']['original'], 2)
+        self.assertEqual(out['report_graphs']['final']['alternatives'],
+                         {'A1': 3})
+        self.assertEqual(out['report_graphs']['copied_versions'], [1, 2, 3])
+
+
 class CliTests(RunnerBase):
     def test_main_runs_and_reports(self):
         self.fake_agent({'analyze': ['draft'], 'verify': ['passed']})

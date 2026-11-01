@@ -34,7 +34,13 @@ CLAIMS_JUDGE_INSTRUCTIONS = (
     '"supported"|"unsupported"|"uncertain", "reason"}], "goal_status": '
     '{"original": "agree"|"disagree"|"uncertain", "alternatives": [{"id", '
     '"assessment": "agree"|"disagree"|"uncertain"}]}, "task_coverage": '
-    '{"addressed": bool, "missing": [text]}, "overclaims": [text]}.'
+    '{"addressed": bool, "missing": [text]}, "overclaims": [text]}. '
+    'When the task asks to estimate, calculate or find a quantity, the '
+    'report must state it as a number with units supported by cited '
+    'evidence or simulations; vague wording (for example "about the '
+    'supply magnitude") means task_coverage.addressed is false. Flag '
+    'dimensional errors (a current stated as equal to a voltage, and '
+    'similar) as unsupported.'
 )
 
 

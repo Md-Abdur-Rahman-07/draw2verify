@@ -3,6 +3,7 @@
 Skipped automatically when ngspice is not configured (NGSPICE_PATH unset).
 Never prints the configured path.
 """
+import json
 import math
 import tempfile
 import unittest
@@ -112,6 +113,10 @@ class NgspiceIntegrationTests(NgspiceCase):
         self.assertEqual(result['status'], 'completed')
         final = result['measurements']['V(out)']['final']
         self.assertAlmostEqual(final, 5.0, delta=0.01)
+        settled_i = result['measurements']['I(R1)']['final']
+        self.assertAlmostEqual(settled_i, 0.0, delta=1e-4)
+        settled_c = result['measurements']['I(C1)']['final']
+        self.assertAlmostEqual(settled_c, 0.0, delta=1e-4)
         self.assertEqual(result['independent_check']['status'], 'compared')
         self.assertTrue(result['independent_check']['agree'])
 
@@ -147,9 +152,45 @@ class NgspiceIntegrationTests(NgspiceCase):
         sweep = result['measurements']['V(out)']
         self.assertAlmostEqual(sweep['final'], 8.0, places=4)
         self.assertAlmostEqual(sweep['min'], 0.0, places=6)
+        sweep_i = result['measurements']['I(R1)']
+        self.assertAlmostEqual(sweep_i['final'], 0.004, places=6)
+        self.assertAlmostEqual(sweep_i['min'], 0.0, places=6)
         check = result['independent_check']
         self.assertEqual(check['status'], 'compared')
         self.assertTrue(check['agree'])
+
+    def test_device_currents_resistor_and_led(self):
+        self.save_graph(led_graph())
+        result = self.simulate(1, {'type': 'op'})
+        self.assertEqual(result['status'], 'completed')
+        meas = result['measurements']
+        self.assertEqual(meas['I(R1)']['unit'], 'A')
+        self.assertEqual(meas['I(D1)']['unit'], 'A')
+        i_r1 = meas['I(R1)']['value']
+        i_d1 = meas['I(D1)']['value']
+        self.assertGreater(i_r1, 0.0)
+        self.assertGreater(i_d1, 0.0)
+        self.assertAlmostEqual(i_r1, i_d1, delta=i_r1 * 0.02)
+        vout = meas['V(out)']['value']
+        self.assertAlmostEqual(i_r1, (5.0 - vout) / 220.0, places=9)
+        samples = json.loads(
+            (self.ctx.case_dir / 'simulations' / result['sim_id']
+             / 'samples.json').read_text(encoding='utf-8'))
+        self.assertEqual(samples['data']['I(R1)']['values'], [i_r1])
+        self.assertEqual(samples['data']['I(D1)']['values'], [i_d1])
+
+    def test_device_currents_compared_with_physics(self):
+        self.save_graph(divider_graph())
+        result = self.simulate(1, {'type': 'op'})
+        self.assertEqual(result['status'], 'completed')
+        meas = result['measurements']
+        self.assertAlmostEqual(meas['I(R1)']['value'], 0.004, places=6)
+        self.assertAlmostEqual(meas['I(R2)']['value'], 0.004, places=6)
+        check = result['independent_check']
+        self.assertEqual(check['status'], 'compared')
+        self.assertTrue(check['agree'])
+        self.assertTrue(check['probes']['I(R1)']['agree'])
+        self.assertTrue(check['probes']['I(R2)']['agree'])
 
     def test_broken_netlist_fails(self):
         with tempfile.TemporaryDirectory() as tmp:

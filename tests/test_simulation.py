@@ -12,6 +12,7 @@ from agent_kit import progress
 from agent_kit import settings
 from agent_kit.errors import ConfigError
 from agent_kit.tools import registry
+from agent_kit.tools import run_simulation as runsimlib
 from agent_kit.tools.context import ToolContext, ToolError
 from simulation import netlist as netlistlib
 from simulation import ngspice as ngspicelib
@@ -170,6 +171,24 @@ class NetlistTests(unittest.TestCase):
         norm = netlistlib.normalize_analysis({'type': 'op'}, graph)
         self.assertEqual(norm['probes'], ['n1', 'out', 'n0', 'I(V1)'])
 
+    def test_control_saves_device_vectors(self):
+        graph = make_graph([
+            comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
+            comp('D1', 'diode', None, '', 'n1', 'out', model='1N4148'),
+            comp('C1', 'capacitor', 100, 'nF', 'out', 'n0'),
+            comp('L1', 'inductor', 10, 'mH', 'out', 'n0'),
+        ])
+        text = netlistlib.build_netlist(graph, {'type': 'op'})
+        self.assertIn('save ', text)
+        self.assertIn('@D1[id]', text)
+        self.assertIn('@C1[i]', text)
+        self.assertIn('@L1[i]', text)
+        self.assertTrue(text.index('save ') < text.index('write output.raw'))
+        ac_text = netlistlib.build_netlist(
+            graph, {'type': 'ac', 'source': 'V1', 'start_hz': 1,
+                    'stop_hz': 100, 'points_per_decade': 10})
+        self.assertNotIn('@', ac_text)
+
     def test_unknown_model_rejected(self):
         graph = make_graph([
             comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
@@ -187,6 +206,8 @@ class PhysicsTests(unittest.TestCase):
         self.assertAlmostEqual(solved['voltages']['out'], 8.0, places=6)
         self.assertAlmostEqual(solved['voltages']['n1'], 12.0, places=6)
         self.assertAlmostEqual(solved['currents']['V1'], -0.004, places=9)
+        self.assertAlmostEqual(solved['currents']['R1'], 0.004, places=9)
+        self.assertAlmostEqual(solved['currents']['R2'], 0.004, places=9)
 
     def test_dc_current_source(self):
         graph = make_graph([
@@ -448,12 +469,43 @@ class ToolOfflineTests(TmpCase):
         self.assertFalse(first['reused'])
         self.assertEqual(first['measurements']['V(out)']['value'], 8.0)
         self.assertEqual(first['measurements']['I(V1)']['value'], -0.004)
+        self.assertEqual(first['measurements']['I(R1)']['value'], 0.004)
+        self.assertEqual(first['measurements']['I(R2)']['value'], 0.004)
+        self.assertTrue(
+            first['independent_check']['probes']['I(R1)']['agree'])
         self.assertEqual(first['independent_check']['status'], 'compared')
         self.assertTrue(first['independent_check']['agree'])
         self.assertTrue(second['reused'])
         self.assertEqual(mocked.call_count, 1)
         self.assertEqual(first['created_at'], second['created_at'])
         self.assertEqual(len(progress.load(self.case['id'])['simulations']), 1)
+
+    def test_device_currents_from_saved_vectors(self):
+        graph = make_graph([
+            comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
+            comp('D1', 'diode', None, '', 'n1', 'out', model='1N4148'),
+            comp('R1', 'resistor', 100, 'ohm', 'out', 'n0'),
+        ])
+        node_map, elem_map = netlistlib.spice_maps(graph)
+        outcome = {'vectors': {'v(n1)': [5.0], 'v(out)': [0.7],
+                               'i(@d1[id])': [0.043]},
+                   'scale': {'name': 'v(n1)', 'values': [5.0]},
+                   'points': 1}
+        found = runsimlib._device_currents(outcome, graph, node_map,
+                                           elem_map)
+        self.assertEqual(found['I(D1)'],
+                         {'unit': 'A', 'values': [0.043]})
+        self.assertAlmostEqual(found['I(R1)']['values'][0], 0.007)
+
+    def test_device_currents_need_vectors(self):
+        graph = divider_graph()
+        node_map, elem_map = netlistlib.spice_maps(graph)
+        outcome = {'vectors': {'v(n1)': [12.0]},
+                   'scale': {'name': 'v(n1)', 'values': [12.0]},
+                   'points': 1}
+        with self.assertRaises(KeyError):
+            runsimlib._device_currents(outcome, graph, node_map,
+                                       elem_map)
 
     def test_schema_rejects_bad_analysis(self):
         with self.assertRaises(ToolError):

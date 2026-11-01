@@ -13,7 +13,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 5 | Independent verification | done (2026-10-31) |
 | 6 | Feedback and tested alternatives | done (2026-10-31) |
 | 7 | Complete user experience | done (2026-11-01) |
-| 8 | Evaluation and submission | IN PROGRESS (steps 1-5 done; held-out run next) |
+| 8 | Evaluation and submission | IN PROGRESS (steps 1-5 done; trial-run fixes done; held-out run next) |
 
 ## Working now
 - Meta model API adapter: text/image requests, bounded retries, safe records.
@@ -235,6 +235,17 @@ usage_total, transcription rows); UI shows cached tokens next to input
 tokens. Owner decision: no money wording anywhere. Runner
 option renamed to --max-tokens (record field token_limit; "not run
 (token limit reached)"); UI says "turn limit".
+Development trial run dev-20261101-151649-18004fb2 (D02, D07, D09): D02 ok,
+D09 clarification ok, D07 wrongly accepted (r3 passed without the requested
+numeric LED estimate). Fixes done: device-model allowlist told to the agent
+(generated from simulation/models.py); run_simulation reports I(<id>) device
+currents for op/dc/tran with physics cross-check; agent instruction keeps
+requested numbers; claims judge requires numeric answers and flags dimensional
+errors; sim check notes not-applicable once; runner copies every cited graph
+version and records original/alternative roles; scorer unifies led/diode with
+polarity and matches remove-style variants. Trial run re-scored with the
+runner-v1 note; D07 components/connectivity now pass, numerical stays
+needs-review (model consistency needs a human).
 Pending: held-out run, README and demo.
 
 ## Improvements branch (after Milestone 8)
@@ -824,3 +835,57 @@ Limitations: old tallies predate cached tracking (shown as unknown
 where unrecoverable); token-use effect of trim-off unmeasured until
 the next run.
 Next: milestone 8 held-out run, README, demo.
+
+2026-11-01: Milestone 8 development trial run fixes implemented. No API
+requests in tests (ngspice integration tests run locally). Trial run
+dev-20261101-151649-18004fb2 (D02, D07, D09): D02 fully ok, D09 asked its
+clarification, D07 wrongly accepted. Findings in D07 (illustrative red-LED
+model, estimate LED current, test removing only RL): the agent simulated the
+LED with 1N4148 because it is never told the allowlist; r1's derived LED
+currents failed unmatched_number because sims reported no device currents, so
+r3 dropped every number and said "LED current equal to the supply magnitude"
+(dimensional error) yet passed the claims judge; the runner copied only the
+latest graph (v8, the RL-removed alternative), leaving v7 to the live-case
+fallback; the reference uses type "diode" for LED1 while the agent uses "led".
+Fixes: (1) run_simulation/update_graph descriptions and the agent instructions
+carry the allowlist generated from simulation/models.py, with the LED-vs-diode
+rule; (3) the agent instruction keeps requested numbers instead of dropping
+them. (2) op/dc/tran sims report I(<id>) for every two-terminal device
+(resistors from node voltages, diode/led/capacitor/inductor from ngspice
+device vectors saved via the .control save list, direction nodes[0] to
+nodes[1]) in measurements, samples, plots and the physics cross-check
+(resistor/inductor branch currents solved independently); ngspice rejects
+@-references in write, so the .control block now uses save plus a bare write,
+and probe collection also matches the operating-point scale by name.
+(4) the claims judge requires numbers with units for estimate tasks and flags
+dimensional errors. (5) "independent check not applicable" is one note per
+sim, not repeated issues. (6) the runner copies every graph version cited by
+the initial/final reports plus the latest and records original/alternative
+roles in case record report_graphs; run.json prompt_hashes also freezes
+simulation/models.py. (7) the scorer pairs led with diode (polarity still
+enforced), scores the report's original version, and matches remove-style
+variants with conditional_dc blocks guarded by the declared-model rule.
+(8) the trial run was re-scored (no new API calls): D07 components/
+connectivity/recovery now pass, numerical stays needs-review (conditional
+model and variant consistency need a human), behaviour notes all variants
+proposed; scores.md carries "scored with runner v1 (alternative-only graph
+copy)". Observation (unchanged): the verification dimension still counts a
+skipped required clarification as wrongly accepted even when behaviour accepts
+explicitly conditional alternatives; left for the owner to decide.
+Files: simulation/models.py, agent_kit/tools/schemas.py, agent/loop.py,
+agent/system_instruction.md, simulation/netlist.py, simulation/physics.py,
+agent_kit/tools/run_simulation.py, verification/verify_claims.py,
+verification/verify_simulation.py, evaluation/runner.py,
+evaluation/scorer.py, handbook/CONTRACTS.md,
+tests/test_simulation_ngspice.py (2 new, 2 extended),
+tests/test_simulation.py (3 new, 2 extended), tests/test_tools.py (1 new),
+tests/test_verification.py (3 new), tests/test_evaluation_runner.py (1 new),
+tests/test_scorer.py (4 new), tests/test_loop.py (instructions assertion
+updated for the appended allowlist).
+Tests: 476 offline tests pass (462 + 14),
+.\.venv\Scripts\python.exe -m unittest discover -s tests exit 0.
+Limitations: no new live run yet, so the agent/judge instruction changes are
+untested against the model; old sims lack device currents (reuse returns them
+as stored); D07's frozen v7 still comes from the live case until the next run.
+Next: milestone 8 held-out run, README, demo.
+

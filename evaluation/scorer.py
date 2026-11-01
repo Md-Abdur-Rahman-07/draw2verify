@@ -412,6 +412,16 @@ def _claim_anchors(agent_graph, reference):
     return seeds, problems
 
 
+def _type_class(ctype):
+    """Component class for pairing: led and diode are one class.
+
+    Polarity is still enforced: _ends_match keeps both types ordered.
+    """
+    if ctype in ('diode', 'led'):
+        return 'diode'
+    return ctype
+
+
 def _endpoints(entry):
     nodes = entry.get('nodes')
     if isinstance(nodes, list) and len(nodes) == 2:
@@ -463,7 +473,7 @@ def _base_value(entry, reference_side=False):
 def _values_match(agent_entry, ref_entry):
     """(ok, reason_or_None) for one paired component's value/model."""
     ctype = agent_entry.get('type')
-    if ctype != ref_entry.get('type'):
+    if _type_class(ctype) != _type_class(ref_entry.get('type')):
         return False, 'type %s vs reference %s' % (
             ctype, ref_entry.get('type'))
     if ctype in graphlib.MODEL_TYPES:
@@ -498,7 +508,8 @@ def _pair_all(agent_comps, ref_comps, mapping, check_values):
         candidates = []
         for aid in sorted(remaining):
             agent_entry = remaining[aid]
-            if agent_entry.get('type') != ref_entry.get('type'):
+            if _type_class(agent_entry.get('type')) != _type_class(
+                    ref_entry.get('type')):
                 continue
             if not _ends_match(agent_entry, ref_entry, mapping):
                 continue
@@ -766,28 +777,29 @@ def _score_dc_block(ref_dc, report, live_case_id, mapping, pairs,
             reasons.append('%s: simulated %.4g V vs reference %.4g V '
                            '(tol %.4g V)' % (ref_node, actual, expected,
                                              tol))
-    currents = ref_dc.get('resistor_currents_a')
-    currents = currents if isinstance(currents, dict) else {}
     agent_comps = _agent_components(agent_graph)
-    for ref_comp, expected in sorted(currents.items()):
-        if not _is_num(expected):
-            continue
-        aid = (pairs or {}).get(ref_comp)
-        if aid is None:
-            continue
-        entry = measurements.get('I(%s)' % aid) \
-            if isinstance(measurements, dict) else None
-        if not isinstance(entry, dict) or not _is_num(entry.get('value')):
-            notes.append('agent did not probe current through %s' % aid)
-            continue
-        actual = float(entry['value'])
-        if abs(actual - expected) > current_tol and not (
-                _order_flipped(agent_comps.get(aid),
-                               ref_comps.get(ref_comp), mapping or {})
-                and abs(-actual - expected) <= current_tol):
-            status = FAIL
-            reasons.append('%s current: simulated %.4g A vs reference '
-                           '%.4g A' % (ref_comp, actual, expected))
+    for key in ('resistor_currents_a', 'led_currents_a'):
+        currents = ref_dc.get(key)
+        currents = currents if isinstance(currents, dict) else {}
+        for ref_comp, expected in sorted(currents.items()):
+            if not _is_num(expected):
+                continue
+            aid = (pairs or {}).get(ref_comp)
+            if aid is None:
+                continue
+            entry = measurements.get('I(%s)' % aid) \
+                if isinstance(measurements, dict) else None
+            if not isinstance(entry, dict) or not _is_num(entry.get('value')):
+                notes.append('agent did not probe current through %s' % aid)
+                continue
+            actual = float(entry['value'])
+            if abs(actual - expected) > current_tol and not (
+                    _order_flipped(agent_comps.get(aid),
+                                   ref_comps.get(ref_comp), mapping or {})
+                    and abs(-actual - expected) <= current_tol):
+                status = FAIL
+                reasons.append('%s current: simulated %.4g A vs reference '
+                               '%.4g A' % (ref_comp, actual, expected))
     if status == PASS and not reasons:
         reasons.append('all %d reference node voltages match within %.4g V'
                        % (len(voltages), tol))
@@ -1018,16 +1030,14 @@ def _score_transient_block(ref_tran, report, live_case_id, mapping,
     return status, reasons, notes
 
 
-def _conditional_declared(agent_text, reference):
-    """True when the report declares the reference's illustrative model.
+def _conditional_declared(agent_text, voltages):
+    """True when the report declares the example behind these voltages.
 
     The reference only gives numbers for its example model, so a blank
     report cannot be judged: consistency with a declared model needs a
     human. Matches the example's node voltages quoted as numbers.
     """
-    block = (reference.get('reference_results') or {}).get(
-        'conditional_led_example') or {}
-    voltages = (block.get('dc') or {}).get('node_voltages_v') or {}
+    voltages = voltages if isinstance(voltages, dict) else {}
     expected = [value for value in voltages.values() if _is_num(value)]
     if not expected:
         return None
@@ -1133,8 +1143,9 @@ def score_numerical(ctx):
         overall = _worst(overall, status)
         details['transient'] = status
     if 'conditional_led_example' in blocks:
-        declared = _conditional_declared(ctx.get('agent_text'),
-                                         reference)
+        block = results['conditional_led_example'].get('dc') or {}
+        declared = _conditional_declared(
+            ctx.get('agent_text'), block.get('node_voltages_v'))
         if declared is None:
             overall = _worst(overall, REVIEW)
             reasons.append('conditional example has no usable numbers')
@@ -1145,7 +1156,6 @@ def score_numerical(ctx):
                            'human review')
             details['conditional'] = REVIEW
         else:
-            block = results['conditional_led_example'].get('dc') or {}
             status, block_reasons, block_notes = _score_dc_block(
                 block, ctx['report'], ctx['live_case_id'], ctx['mapping'],
                 ctx.get('pairs'), ctx['agent_graph'], reference,
@@ -1181,16 +1191,37 @@ def _worst(first, second):
     return first if order.get(first, 0) >= order.get(second, 0) else second
 
 
+def _variant_graph(ctx, version):
+    """Alternative graph, frozen copy first, live case as fallback."""
+    run_dir = ctx.get('run_dir')
+    case_id = ctx.get('case_id')
+    if run_dir is not None and case_id is not None:
+        graph, _source = load_graph_for_scoring(
+            run_dir, case_id, ctx.get('live_case_id'), version)
+        if isinstance(graph, dict):
+            return graph
+    return load_live_graph(ctx.get('live_case_id'), version)
+
+
 def _score_variant_numbers(variant, ctx, tolerances):
     """Variant dc numbers vs the matching agent alternative sim (if any)."""
     notes = []
     block = variant.get('dc')
+    conditional = False
+    if not isinstance(block, dict):
+        block = variant.get('conditional_dc')
+        conditional = isinstance(block, dict)
     if not isinstance(block, dict):
         return NA, [], []
     aid = _match_variant_alternative(variant, ctx)
     if aid is None:
         return NA, [], ['no agent alternative matches this variant; '
                         'presence is judged under behaviour']
+    if conditional and not _conditional_declared(
+            ctx.get('agent_text'), block.get('node_voltages_v')):
+        return REVIEW, ['report does not declare the illustrative model '
+                        'for this variant; consistency with its own model '
+                        'needs human review'], []
     report = ctx.get('report') or {}
     alt = None
     for entry in report.get('alternatives') or []:
@@ -1213,37 +1244,60 @@ def _score_variant_numbers(variant, ctx, tolerances):
 
 
 def _match_variant_alternative(variant, ctx):
-    """Agent alternative id changing the variant's component, or None."""
+    """Agent alternative id matching the variant's changes, or None.
+
+    Value changes match an alternative holding the new value; a
+    {"remove": [...]} list matches an alternative whose graph lacks
+    those components. All changes must hold in one alternative.
+    """
     changes = variant.get('changes')
     if not isinstance(changes, dict) or not changes:
         return None
     pairs = ctx.get('pairs') or {}
     report = ctx.get('report') or {}
-    live_case_id = ctx.get('live_case_id')
-    for ref_comp, new_value in changes.items():
-        if not _is_num(new_value):
+    removed = changes.get('remove')
+    removed = list(removed) if isinstance(removed, list) else []
+    removed_aids = set()
+    for ref_comp in removed:
+        if not isinstance(ref_comp, str):
             return None
         aid = pairs.get(ref_comp)
         if aid is None:
             return None
-        for alt in report.get('alternatives') or []:
-            if not isinstance(alt, dict):
-                continue
-            version = alt.get('graph_version')
-            graph = load_live_graph(live_case_id, version)
-            if graph is None and version == ctx.get('final_version'):
-                graph = ctx.get('agent_graph')
-            if not isinstance(graph, dict):
-                continue
-            for entry in graph.get('components') or []:
-                if not isinstance(entry, dict) or entry.get('id') != aid:
-                    continue
-                try:
-                    actual = graphlib.normalize_value(entry)
-                except (ValueError, TypeError, AttributeError):
-                    actual = None
-                if actual is not None and _close(actual, new_value, 0.01):
-                    return alt.get('id')
+        removed_aids.add(aid)
+    values = {key: val for key, val in changes.items()
+              if key != 'remove'}
+    for ref_comp, new_value in values.items():
+        if not _is_num(new_value):
+            return None
+        if pairs.get(ref_comp) is None:
+            return None
+    for alt in report.get('alternatives') or []:
+        if not isinstance(alt, dict):
+            continue
+        version = alt.get('graph_version')
+        graph = _variant_graph(ctx, version)
+        if graph is None and version == ctx.get('final_version'):
+            graph = ctx.get('agent_graph')
+        if not isinstance(graph, dict):
+            continue
+        comps = {entry.get('id'): entry
+                 for entry in graph.get('components') or []
+                 if isinstance(entry, dict)}
+        if any(aid in comps for aid in removed_aids):
+            continue
+        ok = True
+        for ref_comp, new_value in values.items():
+            try:
+                actual = graphlib.normalize_value(
+                    comps.get(pairs[ref_comp]))
+            except (ValueError, TypeError, AttributeError):
+                actual = None
+            if actual is None or not _close(actual, new_value, 0.01):
+                ok = False
+                break
+        if ok:
+            return alt.get('id')
     return None
 
 
@@ -1683,7 +1737,9 @@ def score_run(run_id, results_dir=None, reference_dir=None,
                              'of_accepted': {'n': 0, 'N': 0},
                              'of_scored': {'n': 0, 'N': 0}},
         'cases': {},
+        'notes': [],
     }
+    runner_v1 = False
     for case_id in run.get('cases') or []:
         record = _read_json(run_dir / 'cases' / ('%s.json' % case_id))
         if not isinstance(record, dict) or record.get('finished') is not True:
@@ -1714,6 +1770,8 @@ def score_run(run_id, results_dir=None, reference_dir=None,
             scores['counts']['reference_error'][case_id] = error
             continue
         entry = score_case(run_dir, case_id, record, reference)
+        if 'report_graphs' not in record:
+            runner_v1 = True
         scores['cases'][case_id] = entry
         scores['counts']['scored'] += 1
         cat = entry['category']
@@ -1733,6 +1791,11 @@ def score_run(run_id, results_dir=None, reference_dir=None,
     scores['wrongly_accepted']['of_scored']['n'] = \
         scores['wrongly_accepted']['count']
     scores['wrongly_accepted']['of_scored']['N'] = scores['counts']['scored']
+    if runner_v1:
+        scores['notes'].append(
+            'scored with runner v1 (alternative-only graph copy); '
+            'original/alternative graphs may load from the live case '
+            'instead of frozen copies')
     if not scores['cases']:
         scores['reason'] = ('no scorable cases (nothing completed with a '
                             'matching reference); no score is reported')
@@ -1778,6 +1841,8 @@ def render_markdown(scores):
             sorted(counts.get('not_run') or []),
             len(counts.get('integrity_refused') or []),
             sorted(counts.get('integrity_refused') or []))])
+    for note in scores.get('notes') or []:
+        lines.extend(['', 'Note: %s' % note])
     if not scores.get('scored'):
         lines.extend(['', scores.get('reason') or 'No score.'])
         return '\n'.join(lines) + '\n'

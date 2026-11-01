@@ -12,6 +12,8 @@ from agent_kit import progress
 from agent_kit.client import build_function_tools
 from agent_kit.tools import registry
 from agent_kit.tools.context import ToolContext, ToolError
+from agent import loop as agent_loop
+from simulation import models as devmodels
 
 
 def make_evidence(**overrides):
@@ -236,6 +238,18 @@ class ToolTests(unittest.TestCase):
         built = build_function_tools(definitions)
         self.assertEqual(len(built), 8)
         self.assertTrue(all(tool['type'] == 'function' for tool in built))
+
+    def test_tool_descriptions_list_device_models(self):
+        by_name = {item['name']: item['description']
+                   for item in registry.definitions()}
+        for name in ('update_graph', 'run_simulation'):
+            for model, entry in devmodels.MODELS.items():
+                self.assertIn(model, by_name[name])
+                self.assertIn(entry['assumption'], by_name[name])
+            self.assertIn('Use LED_* models', by_name[name])
+        instructions = agent_loop._instructions()
+        for model in devmodels.MODELS:
+            self.assertIn(model, instructions)
 
     def test_dispatch_rejects_bad_arguments(self):
         with self.assertRaises(ToolError):

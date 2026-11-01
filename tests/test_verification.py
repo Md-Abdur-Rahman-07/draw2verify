@@ -378,6 +378,31 @@ class VerificationTests(VerifyCase):
         self.assertEqual(self.check_statuses(case)['structure'], 'fail')
         self.assertIn('cited_in_prose', json.dumps(case['verification']))
 
+    def test_device_current_matches_measured_claim(self):
+        self.setup_evidence_checklist()
+        self.setup_graphs()
+        self.craft_sim(SIM1, 1, 4.0)
+        self.craft_sim(SIM2, 2, 6.0)
+        sim_dir = self.ctx.resolve('simulations', SIM1)
+        record = json.loads((sim_dir / 'result.json').read_text(
+            encoding='utf-8'))
+        record['measurements']['I(R1)'] = {'value': 0.0008, 'unit': 'A'}
+        (sim_dir / 'result.json').write_text(
+            json.dumps(record, indent=2, sort_keys=True), encoding='utf-8')
+        samples = json.loads((sim_dir / 'samples.json').read_text(
+            encoding='utf-8'))
+        samples['data']['I(R1)'] = {'unit': 'A', 'values': [0.0008]}
+        (sim_dir / 'samples.json').write_text(
+            json.dumps(samples, indent=2, sort_keys=True), encoding='utf-8')
+        report = divider_report()
+        report['findings'][0]['claim'] = ('OUT measures 4 V; R1 carries '
+                                          '0.8 mA.')
+        registry.dispatch('submit_report', self.ctx, {'report': report})
+        case = verification_service.verify_case(self.case['id'])
+        self.assertEqual(self.check_statuses(case)['simulation'], 'pass')
+        self.assertNotIn('unmatched_number',
+                         json.dumps(case['verification']))
+
     def test_invented_number_still_fails(self):
         self.setup_evidence_checklist()
         self.setup_graphs()
@@ -403,6 +428,31 @@ class VerificationTests(VerifyCase):
         self.assertEqual(self.check_statuses(case)['simulation'], 'fail')
         self.assertIn('graph_sha256 mismatch',
                       json.dumps(case['verification']))
+
+    def test_not_applicable_reported_once_as_note(self):
+        self.setup_evidence_checklist()
+        self.setup_graphs()
+        self.craft_sim(SIM1, 1, 4.0)
+        self.craft_sim(SIM2, 2, 6.0)
+        for sid in (SIM1, SIM2):
+            sim_dir = self.ctx.resolve('simulations', sid)
+            record = json.loads((sim_dir / 'result.json').read_text(
+                encoding='utf-8'))
+            record['independent_check'] = {'status': 'not_applicable',
+                                           'reason': 'nonlinear devices'}
+            (sim_dir / 'result.json').write_text(
+                json.dumps(record, indent=2, sort_keys=True),
+                encoding='utf-8')
+        registry.dispatch('submit_report', self.ctx,
+                          {'report': divider_report()})
+        case = verification_service.verify_case(self.case['id'])
+        sim = [check for check in case['verification']['checks']
+               if check['check_id'] == 'simulation'][0]
+        self.assertEqual(sim['status'], 'pass')
+        self.assertEqual(sim['issues'], [])
+        self.assertEqual(len(sim['notes']), 2)
+        self.assertTrue(all('not applicable' in note
+                            for note in sim['notes']))
 
     def test_disagreeing_independent_check_fails(self):
         self.setup_evidence_checklist()
@@ -1071,6 +1121,12 @@ class ClaimsJudgeTests(ModelCase):
         self.assertIn('treat a "met" goal status as a goal_status '
                       'disagreement',
                       verify_claims.CLAIMS_JUDGE_INSTRUCTIONS)
+
+    def test_judge_instructions_cover_numeric_answers(self):
+        text = verify_claims.CLAIMS_JUDGE_INSTRUCTIONS
+        self.assertIn('must state it as a number with units', text)
+        self.assertIn('task_coverage.addressed is false', text)
+        self.assertIn('dimensional errors', text)
 
     def test_met_on_explanation_task_disagree_fails(self):
         record, _case = self.draft_record()
