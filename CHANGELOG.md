@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-01 — milestone 7, step 1: investigation page redesign
+Neutral black/white/grey theme (light + dark variants, system default,
+Light/Dark/System toggle), one-path layout with numbered sections
+(Investigation, Draft report, Independent verification, Choose your
+design, Downloads disabled for Milestone 8) and collapsed Technical
+details. New investigation is one click: drag-and-drop zone with preview
+plus a single Investigate button (POST /api/cases accepts start=1, 202
+with a task, needs_input without; two-step route unchanged). Live status
+line above the buttons (Muse Spark investigating with turn and tokens,
+Muse Wonder verifying with step, plain-word idle states) and a "Model
+usage for this case" card (time, tokens, turns, models). Saved list shows
+status and date with demos behind a toggle. All text via textContent, no
+innerHTML, no CDNs or web fonts. 235/235 offline tests pass (9 new).
+
 ## 2026-10-31 — Milestone 6 complete
 Feedback continuation with correction rounds, the test_alternative tool,
 re-verification linkage, design selection, repeated-issue markers and

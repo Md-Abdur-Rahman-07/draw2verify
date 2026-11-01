@@ -1,15 +1,180 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Draw2Verify · Circuit workspace</title><link rel="stylesheet" href="/static/style.css"></head>
-<body><header><a class="brand" href="/">◇ Draw2Verify</a><nav><a href="/">Investigation</a><a href="/evaluation">Evaluation</a></nav><span class="pill">DEVELOPMENT STARTER</span></header>
-<main><div class="intro"><p class="eyebrow">FROM SKETCH TO CHECKED FINDINGS</p><h1 id="title">Your circuit. An evidence-backed investigation.</h1><p id="subtitle">Inspect the drawing, investigate behavior, then independently verify the findings.</p></div>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draw2Verify</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="/">Draw2Verify</a>
+<nav><a href="/">Investigation</a><a href="/evaluation">Evaluation</a></nav>
+<label class="theme">Theme
+<select id="theme-toggle" aria-label="Colour theme">
+<option value="system">System</option>
+<option value="light">Light</option>
+<option value="dark">Dark</option>
+</select>
+</label>
+</header>
+<main>
 <div id="message" role="status" aria-live="polite"></div>
-<section id="investigation" class="layout"><aside><article><h2>Start an investigation</h2><form id="upload"><label>Circuit photograph<input type="file" name="image" accept="image/png,image/jpeg,image/webp" required></label><p class="muted">PNG, JPG or WebP · up to 10 MB</p><label>Your question or goal <span class="muted">(optional)</span><textarea name="task" rows="4" placeholder="Why does OUT drop when I connect the load?"></textarea></label><details><summary>Use a voice instruction</summary><label>Audio file<input id="audio" type="file" accept="audio/*"></label><button type="button" id="transcribe">Transcribe audio</button><label>Editable transcript<textarea id="transcript" rows="3" placeholder="Review the transcript before using it."></textarea></label><button type="button" id="use-transcript">Use transcript as task</button><p class="muted">Transcription requires milestone 1.</p></details><button class="primary" type="submit">Create investigation</button></form><button id="demo">Open labelled UI demo</button></article><article><h2>Saved investigations</h2><div id="history"></div></article></aside>
-<div><article><div class="row"><h2 id="case-title">Workspace</h2><span id="status" class="pill">READY</span></div><p id="task-text">Choose an image or open the demo to explore the screens.</p><div id="clarification" hidden><label>What should we investigate?<textarea id="clarify-text" rows="2"></textarea></label><button id="save-task">Save task</button></div><div id="question-box" hidden><h3>Agent question</h3><p id="question-text"></p><div id="question-options" class="actions"></div><label>Your answer<textarea id="answer-text" rows="3"></textarea></label><button id="answer-send" class="primary">Answer and continue</button></div><p id="working-line" class="muted" hidden></p><div class="actions"><button id="investigate" disabled>1 · Investigate</button><button id="verify" disabled>2 · Verify result</button><button id="continue" disabled>3 · Continue with feedback</button></div><p id="action-error" class="error" role="alert"></p><p id="verify-note" class="muted" hidden>Independent verification arrives in Milestone 5.</p><p id="correction-round" class="muted"></p><p class="muted">The verifier is separate from the investigating agent. A draft is not independently checked.</p></article>
-<article><h2>Original & reconstructed circuit</h2><div class="two"><div id="original" class="placeholder">Original photograph appears here</div><div id="schematic" class="placeholder">Versioned schematic appears here after reconstruction</div></div></article>
-<div class="two"><article><h2>Investigation checklist</h2><ul id="checklist"><li>Waiting for investigation</li></ul></article><article><h2>Draft findings</h2><ul id="findings"><li>No findings yet</li></ul></article></div>
-<article><h2>Agent activity</h2><ol id="turns"><li>No agent turns yet</li></ol></article><article><h2 id="graph-title">Current graph</h2><label>Version<select id="graph-version"></select></label><table id="graph-table"><thead><tr><th>ID</th><th>Type</th><th>Value</th><th>Nodes</th></tr></thead><tbody id="graph-rows"><tr><td colspan="4">No graph yet</td></tr></tbody></table><p class="muted">Drawn schematics and a side-by-side original/proposal view come in Milestone 7.</p></article><article><h2>Draft report</h2><p id="report-banner" class="banner" hidden>Draft: not independently verified</p><p id="report-summary">No draft report yet.</p><p id="report-outcome" class="muted"></p><h3>Findings</h3><ul id="report-findings"></ul><h3>Assumptions</h3><ul id="report-assumptions"></ul><h3>Unresolved</h3><ul id="report-unresolved"></ul></article><article><h2>Simulation results</h2><ul id="simulations"><li>No simulations yet</li></ul><p id="plot-text">Plots come in Milestone 7. No fabricated waveforms are shown.</p><div class="placeholder">Simulation plot area · waiting for real sampled data</div></article>
-<article><h2>Independent verification</h2><p id="review">No verification performed.</p><ul id="checks"></ul><ul id="issues"></ul></article>
-<article><h2>Choose your final version</h2><p>Keep the original or choose a tested proposal. Selection does not change its test status.</p><label>Design<select id="selection" disabled><option value="original">Original</option><option value="proposal">Tested proposal</option></select></label><div class="actions"><button disabled>Schematic PDF</button><button disabled>Parts list CSV</button><button disabled>Simulation ZIP</button></div><p class="muted">Final exports require milestone 6. Demo outcomes are never construction-ready files.</p><a id="snapshot" hidden>Download developer snapshot</a></article>
-<article><details open><summary>Activity & feedback</summary><ol id="events"></ol></details><details><summary>Case data & evidence contract</summary><pre id="raw">No case selected.</pre></details></article></div></section>
-<section id="evaluation" hidden><article><h2>Evaluate the same agent on reviewed cases</h2><p>Prepared images and tasks go to the agent. Answer keys go only to the scorer after each run.</p><div class="two"><div class="placeholder"><strong>Development set</strong><p>10 planned · 0 added</p></div><div class="placeholder"><strong>Held-out set</strong><p>20 planned · 0 added</p></div></div><label>Suite<select id="split"><option>Development</option><option>Held-out</option></select></label><button id="run-evaluation">Run evaluation</button></article><article><h2>Measured results</h2><p>No evaluation has been run. Accuracy, error detection, recovery, false acceptance and unresolved cases will appear here.</p><table><thead><tr><th>Case image</th><th>Initial result</th><th>Final result</th><th>Reference comparison</th></tr></thead><tbody><tr><td colspan="4">Add reviewed cases in seeds/ and ground_truth/, then implement milestone 5.</td></tr></tbody></table></article></section>
-</main><footer>Draw2Verify · saved locally · simulation assumptions and evidence must accompany conclusions</footer><script src="/static/app.js"></script></body></html>
+<section id="investigation">
+<article>
+<h2>New investigation</h2>
+<form id="upload">
+<div id="dropzone" tabindex="0" role="button" aria-label="Circuit photograph: drag and drop an image here, or activate to browse">
+<input type="file" id="image-input" name="image" accept="image/png,image/jpeg,image/webp" hidden>
+<img id="preview" hidden alt="Selected circuit photograph preview">
+<p id="drop-hint">Drag and drop a circuit photo here, or click to browse.</p>
+<p id="file-name" class="muted"></p>
+</div>
+<p class="muted">PNG, JPG or WebP · up to 10 MB · up to 25 megapixels</p>
+<label>Your question or goal
+<textarea id="task-input" name="task" rows="4" placeholder="Why does OUT drop when I connect the load?"></textarea>
+</label>
+<details>
+<summary>Use a voice instruction</summary>
+<label>Audio file<input id="audio" type="file" accept="audio/*"></label>
+<button type="button" id="transcribe">Transcribe audio</button>
+<label>Editable transcript<textarea id="transcript" rows="3" placeholder="Review the transcript before using it."></textarea></label>
+<button type="button" id="use-transcript">Use transcript as task</button>
+<p class="muted">Voice input arrives in step 3. Transcripts are never sent automatically.</p>
+</details>
+<div class="actions"><button class="primary" type="submit" id="investigate-new">Investigate</button></div>
+<p class="muted">One click creates the case and starts the investigation.</p>
+</form>
+<hr>
+<button id="demo" type="button">Open labelled UI demo</button>
+<p class="muted">The demo is a synthetic walkthrough labelled DEMO. It runs no models and reads no photo.</p>
+</article>
+<article>
+<div class="row"><h2 id="case-title">Workspace</h2><span id="status" class="pill">READY</span></div>
+<div class="case-head">
+<div id="original" class="photo">Original photograph appears here</div>
+<div><h3>Task</h3><p id="task-text">Start a new investigation above, or open a saved one below.</p></div>
+</div>
+<div id="clarification" hidden>
+<label>What should we investigate?<textarea id="clarify-text" rows="2"></textarea></label>
+<button id="save-task" type="button">Save task</button>
+</div>
+<div id="question-box" hidden>
+<h3>Agent question</h3>
+<p id="question-text"></p>
+<div id="question-options" class="actions"></div>
+<label>Your answer<textarea id="answer-text" rows="3"></textarea></label>
+<button id="answer-send" class="primary" type="button">Answer and continue</button>
+</div>
+<p id="working-line" class="statusline" hidden></p>
+<div class="actions">
+<button id="investigate" type="button" disabled>Investigate</button>
+<button id="verify" type="button" disabled>Verify result</button>
+<button id="continue" type="button" disabled>Continue with feedback</button>
+</div>
+<p id="action-error" class="error" role="alert"></p>
+<p id="correction-round" class="muted"></p>
+<p class="muted">The verifier is separate from the investigating agent. A draft is not independently checked.</p>
+</article>
+<article>
+<h2>1 · Investigation</h2>
+<p id="investigation-empty" class="muted">No investigation yet. Upload a photo and press Investigate.</p>
+<h3>Investigation checklist</h3>
+<ul id="checklist"><li>Waiting for investigation</li></ul>
+<h3>Draft findings</h3>
+<ul id="findings"><li>No findings yet</li></ul>
+</article>
+<article>
+<h2>2 · Draft report</h2>
+<p id="report-banner" class="banner" hidden>Draft: not independently verified</p>
+<p id="report-summary">No draft report yet. It appears here after the investigation submits one.</p>
+<p id="report-outcome" class="muted"></p>
+<h3>Findings</h3>
+<ul id="report-findings"></ul>
+<h3>Assumptions</h3>
+<ul id="report-assumptions"></ul>
+<h3>Unresolved</h3>
+<ul id="report-unresolved"></ul>
+</article>
+<article>
+<h2>3 · Independent verification</h2>
+<p id="review">No verification performed. Press Verify result once a draft report exists.</p>
+<ul id="checks"></ul>
+<ul id="issues"></ul>
+</article>
+<article>
+<h2>4 · Choose your design</h2>
+<p>Keep the original or choose a tested proposal. Selection does not change its test status.</p>
+<label>Design
+<select id="selection" disabled>
+<option value="original">Original</option>
+<option value="proposal">Tested proposal</option>
+</select>
+</label>
+<p class="muted">A drawn schematic and a side-by-side original/proposal view come in step 2.</p>
+</article>
+<article>
+<h2>5 · Downloads</h2>
+<div class="actions">
+<button type="button" disabled>Schematic PDF</button>
+<button type="button" disabled>Parts list CSV</button>
+<button type="button" disabled>Simulation ZIP</button>
+</div>
+<p class="muted">Final exports are coming in Milestone 8. Demo outcomes are never construction-ready files.</p>
+</article>
+<article id="usage-card" hidden>
+<h2>Model usage for this case</h2>
+<ul id="usage-summary"></ul>
+</article>
+<article>
+<details id="technical">
+<summary>Technical details</summary>
+<h3>Agent activity</h3>
+<ol id="turns"><li>No agent turns yet</li></ol>
+<h3 id="graph-title">Current graph</h3>
+<label>Version<select id="graph-version"></select></label>
+<div class="table-scroll">
+<table id="graph-table">
+<thead><tr><th>ID</th><th>Type</th><th>Value</th><th>Nodes</th></tr></thead>
+<tbody id="graph-rows"><tr><td colspan="4">No graph yet</td></tr></tbody>
+</table>
+</div>
+<h3>Simulation results</h3>
+<ul id="simulations"><li>No simulations yet</li></ul>
+<p id="plot-text" class="muted">Plots come in Milestone 7. No fabricated waveforms are shown.</p>
+<h3>Activity &amp; feedback</h3>
+<ol id="events"></ol>
+<p><a id="snapshot" hidden>Download developer snapshot</a></p>
+<h3>Case data</h3>
+<pre id="raw">No case selected.</pre>
+</details>
+</article>
+<article>
+<h2>Saved investigations</h2>
+<label><input type="checkbox" id="show-demos"> Show demo cases</label>
+<div id="history"></div>
+</article>
+</section>
+<section id="evaluation" hidden>
+<article>
+<h2>Evaluate the same agent on reviewed cases</h2>
+<p>Prepared images and tasks go to the agent. Answer keys go only to the scorer after each run.</p>
+<label>Suite<select id="split"><option>Development</option><option>Held-out</option></select></label>
+<button id="run-evaluation" type="button">Run evaluation</button>
+</article>
+<article>
+<h2>Measured results</h2>
+<p>No evaluation has been run. Accuracy, error detection, recovery, false acceptance and unresolved cases will appear here.</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Case image</th><th>Initial result</th><th>Final result</th><th>Reference comparison</th></tr></thead>
+<tbody><tr><td colspan="4">Add reviewed cases in seeds/ and ground_truth/, then implement milestone 5.</td></tr></tbody>
+</table>
+</div>
+</article>
+</section>
+</main>
+<footer>Draw2Verify · saved locally · simulation assumptions and evidence must accompany conclusions</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

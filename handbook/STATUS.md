@@ -12,7 +12,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 4 | Agentic investigation loop | done (2026-10-31) |
 | 5 | Independent verification | done (2026-10-31) |
 | 6 | Feedback and tested alternatives | done (2026-10-31) |
-| 7 | Complete user experience | pending |
+| 7 | Complete user experience | IN PROGRESS (step 1 done 2026-11-01; steps 2-3 pending) |
 | 8 | Evaluation and submission | pending |
 
 ## Working now
@@ -88,6 +88,23 @@ Do not publish demo values as evaluation scores or verified results.
 * Show correction history (each round: report id, verification result,
   issues, REPEATED markers).
 * More requirements to come from the owner.
+
+## Milestone 7, step 1 status (2026-11-01, IN PROGRESS)
+Done (owner requirements ticked): neutral black/white/grey theme with
+light + dark variants and Light/Dark/System toggle; one clear path
+upload -> investigate -> verify -> choose -> download with technical
+details collapsed; live status line above the action buttons (model,
+turn, tokens); total time and total tokens when finished; drag-and-drop
+image input with preview; one click from upload to investigation
+(POST /api/cases accepts start=1); saved list with date and status and
+demo cases behind a toggle; token/time totals from usage_total;
+verification notes; correction round line with REPEATED markers.
+Kept: clarification question + answer box, Continue with feedback,
+verification checks with notes/issues, design selection, all honesty
+labels (draft vs verified, goal status separate).
+Pending: step 2 (schematic drawing, simulation plots, side-by-side
+original/proposal view); step 3 (voice input: mic icon, transcription
+model ID and API format still unknown).
 
 ## Known cost issue (to address before Milestone 8)
 Each agent turn re-sends the whole conversation including the base64 image
@@ -356,3 +373,31 @@ run used it yet (planned during Milestone 8 runs, e.g. D07).
 Development runs so far: D01 verified, D04 verified, D10 verified after
 verifier fix. Three development cases; not an evaluation score.
 Next: Milestone 7, complete user experience.
+
+2026-11-01: milestone 7, step 1 (investigation page redesign) implemented.
+No network calls; fake-model and static-content tests only.
+Files: ui/app.py (POST /api/cases accepts start=1: with a task it starts
+the investigate job and returns 202; without a task it returns
+needs_input with no job; old two-step behaviour unchanged),
+ui/static/style.css (rewritten: neutral :root tokens, dark theme via
+[data-theme="dark"], prefers-color-scheme default, Light/Dark/System
+toggle persisted in localStorage, system font stack, 1100 px max width,
+single column below 800 px, 40 px buttons, visible focus),
+ui/templates/index.html (header with nav + theme toggle, New
+investigation card with drag-and-drop zone, one Investigate button,
+numbered sections 1-5 with Downloads disabled for Milestone 8, usage
+card, collapsed Technical details, saved list with demo toggle),
+ui/static/app.js (live status line from activity/turns/job_active with
+Muse Spark/Muse Wonder names, Model usage for this case card, demo
+filter, dropzone validation; textContent only, no innerHTML),
+tests/test_ui_step1.py.
+Tests: 235 offline tests pass (226 pre-existing + 9 new),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0;
+node --check on app.js clean; status-line output verified in node
+("Muse Spark is investigating · turn 6 of 15 · last turn 2,140 tokens",
+"Muse Wonder is verifying · blind image reading").
+Limitations: no drawn schematics, plots, or side-by-side view (step 2);
+no voice input (step 3, transcription model still unknown); totals need
+usage_total (older cases without it show no card); dropzone validates
+type/size client-side, server still re-validates.
+Next: Milestone 7, step 2 (schematic drawing, plots, side-by-side view).

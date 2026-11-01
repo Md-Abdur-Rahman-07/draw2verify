@@ -55,6 +55,10 @@ def new_case():
         raise ValueError('Invalid image') from e
     c=create(task)
     normalized.save(directory(c['id'])/'original.png')
+    if request.form.get('start') == '1' and task:
+        with LOCK:
+            start_investigate(c['id'])
+        return jsonify(public_case(load(c['id']))), 202
     return jsonify(c),201
 @app.post('/api/demo')
 def demo():
