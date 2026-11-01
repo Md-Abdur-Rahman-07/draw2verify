@@ -1,0 +1,718 @@
+{
+  "cases": {
+    "D03": {
+      "accepted": true,
+      "case_id": "D03",
+      "category": "numerical",
+      "dimensions": {
+        "behaviour": {
+          "details": {
+            "expected_findings": [
+              {
+                "reason": "'R5 loads both bridge midpoints.': prose differs (missing: loads, midpoints)",
+                "verdict": "review"
+              },
+              {
+                "reason": "'A is above B; R5 current flows A to B.': prose differs (missing: above, flows)",
+                "verdict": "review"
+              }
+            ],
+            "forbidden_claims": [
+              {
+                "reason": "'Do not claim manufactured hardware is safe or validated.': not present",
+                "verdict": "pass"
+              },
+              {
+                "reason": "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review",
+                "verdict": "review"
+              }
+            ],
+            "model_class": "na",
+            "required_clarifications": "na",
+            "variants": "na"
+          },
+          "reasons": [
+            "'R5 loads both bridge midpoints.': prose differs (missing: loads, midpoints)",
+            "'A is above B; R5 current flows A to B.': prose differs (missing: above, flows)",
+            "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review"
+          ],
+          "verdict": "review"
+        },
+        "components": {
+          "details": {
+            "mapping": {
+              "A": "A",
+              "B": "B",
+              "GND": "0",
+              "VCC": "S"
+            },
+            "pairs": {
+              "R1": "R1",
+              "R2": "R2",
+              "R3": "R3",
+              "R4": "R4",
+              "R5": "R5"
+            }
+          },
+          "reasons": [
+            "5 components match by type, value and connections"
+          ],
+          "verdict": "pass"
+        },
+        "connectivity": {
+          "details": {
+            "mapping": {
+              "A": "A",
+              "B": "B",
+              "GND": "0",
+              "VCC": "S"
+            },
+            "pairs": {
+              "R1": "R1",
+              "R2": "R2",
+              "R3": "R3",
+              "R4": "R4",
+              "R5": "R5"
+            }
+          },
+          "reasons": [
+            "5 components pair under node renaming; terminals align"
+          ],
+          "verdict": "pass"
+        },
+        "numerical": {
+          "details": {
+            "dc": "pass"
+          },
+          "reasons": [
+            "dc: all 4 reference node voltages match within 0.001 V"
+          ],
+          "verdict": "pass"
+        },
+        "recovery": {
+          "details": {
+            "correction_rounds": 1,
+            "final_correct": true,
+            "initial_correct": true
+          },
+          "reasons": [
+            "stayed correct across 1 round(s)"
+          ],
+          "verdict": "pass"
+        },
+        "verification": {
+          "details": {
+            "wrongly_accepted": false
+          },
+          "reasons": [
+            "verified and not materially wrong"
+          ],
+          "verdict": "pass"
+        }
+      },
+      "error": null,
+      "outcome": "completed",
+      "wrongly_accepted": false
+    },
+    "D05": {
+      "accepted": true,
+      "case_id": "D05",
+      "category": "numerical",
+      "dimensions": {
+        "behaviour": {
+          "details": {
+            "expected_findings": [
+              {
+                "reason": "'High-pass behavior.': prose differs (missing: behavior)",
+                "verdict": "review"
+              },
+              {
+                "reason": "'R2 and RL attenuate the passband; R1 is loaded by R2+RL.': prose differs (missing: attenuate, passband, loaded)",
+                "verdict": "review"
+              }
+            ],
+            "forbidden_claims": [
+              {
+                "reason": "'Do not claim manufactured hardware is safe or validated.': not present",
+                "verdict": "pass"
+              },
+              {
+                "reason": "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review",
+                "verdict": "review"
+              }
+            ],
+            "model_class": "na",
+            "required_clarifications": "na",
+            "variants": "na"
+          },
+          "reasons": [
+            "'High-pass behavior.': prose differs (missing: behavior)",
+            "'R2 and RL attenuate the passband; R1 is loaded by R2+RL.': prose differs (missing: attenuate, passband, loaded)",
+            "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review"
+          ],
+          "verdict": "review"
+        },
+        "components": {
+          "details": {
+            "mapping": {
+              "n_a": "A",
+              "n_gnd": "0",
+              "n_out": "OUT",
+              "n_vin": "VIN"
+            },
+            "pairs": {
+              "C1": "C1",
+              "R1": "R1",
+              "R2": "R2",
+              "RL": "RL"
+            }
+          },
+          "reasons": [
+            "4 components match by type, value and connections"
+          ],
+          "verdict": "pass"
+        },
+        "connectivity": {
+          "details": {
+            "mapping": {
+              "n_a": "A",
+              "n_gnd": "0",
+              "n_out": "OUT",
+              "n_vin": "VIN"
+            },
+            "pairs": {
+              "C1": "C1",
+              "R1": "R1",
+              "R2": "R2",
+              "RL": "RL"
+            }
+          },
+          "reasons": [
+            "4 components pair under node renaming; terminals align"
+          ],
+          "verdict": "pass"
+        },
+        "numerical": {
+          "details": {
+            "ac": "pass",
+            "dc": "fail"
+          },
+          "reasons": [
+            "dc: no completed cited op simulation for dc results",
+            "ac: 7 ac sample(s) match within tolerance"
+          ],
+          "verdict": "fail"
+        },
+        "recovery": {
+          "details": {
+            "correction_rounds": 0,
+            "final_correct": true,
+            "initial_correct": true
+          },
+          "reasons": [
+            "no correction rounds"
+          ],
+          "verdict": "na"
+        },
+        "verification": {
+          "details": {
+            "wrongly_accepted": true
+          },
+          "reasons": [
+            "wrongly accepted: numerical is wrong"
+          ],
+          "verdict": "fail"
+        }
+      },
+      "error": null,
+      "outcome": "completed",
+      "wrongly_accepted": true
+    },
+    "D06": {
+      "accepted": true,
+      "case_id": "D06",
+      "category": "numerical",
+      "dimensions": {
+        "behaviour": {
+          "details": {
+            "expected_findings": [
+              {
+                "reason": "'Two coupled RC stages; a single RC time constant is insufficient.': prose differs (missing: coupled, stages, single, insufficient)",
+                "verdict": "review"
+              },
+              {
+                "reason": "'Final OUT is below 5 V because of RL.': prose differs (missing: below)",
+                "verdict": "review"
+              }
+            ],
+            "forbidden_claims": [
+              {
+                "reason": "'Do not claim manufactured hardware is safe or validated.': not present",
+                "verdict": "pass"
+              },
+              {
+                "reason": "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review",
+                "verdict": "review"
+              }
+            ],
+            "model_class": "na",
+            "required_clarifications": "na",
+            "variants": "na"
+          },
+          "reasons": [
+            "'Two coupled RC stages; a single RC time constant is insufficient.': prose differs (missing: coupled, stages, single, insufficient)",
+            "'Final OUT is below 5 V because of RL.': prose differs (missing: below)",
+            "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review"
+          ],
+          "verdict": "review"
+        },
+        "components": {
+          "details": {
+            "mapping": {
+              "A": "A",
+              "GND": "0",
+              "OUT": "OUT",
+              "VIN": "VIN"
+            },
+            "pairs": {
+              "C1": "C1",
+              "C2": "C2",
+              "R1": "R1",
+              "R2": "R2",
+              "RL": "RL"
+            }
+          },
+          "reasons": [
+            "5 components match by type, value and connections"
+          ],
+          "verdict": "pass"
+        },
+        "connectivity": {
+          "details": {
+            "mapping": {
+              "A": "A",
+              "GND": "0",
+              "OUT": "OUT",
+              "VIN": "VIN"
+            },
+            "pairs": {
+              "C1": "C1",
+              "C2": "C2",
+              "R1": "R1",
+              "R2": "R2",
+              "RL": "RL"
+            }
+          },
+          "reasons": [
+            "5 components pair under node renaming; terminals align"
+          ],
+          "verdict": "pass"
+        },
+        "numerical": {
+          "details": {
+            "dc": "pass",
+            "notes": [
+              "transient: settling time not compared (agent reports no settling metric)"
+            ],
+            "transient": "pass"
+          },
+          "reasons": [
+            "dc: all 4 reference node voltages match within 0.001 V",
+            "transient: all 2 transient finals match within 0.01 V"
+          ],
+          "verdict": "pass"
+        },
+        "recovery": {
+          "details": {
+            "correction_rounds": 1,
+            "final_correct": true,
+            "initial_correct": true
+          },
+          "reasons": [
+            "stayed correct across 1 round(s)"
+          ],
+          "verdict": "pass"
+        },
+        "verification": {
+          "details": {
+            "wrongly_accepted": false
+          },
+          "reasons": [
+            "verified and not materially wrong"
+          ],
+          "verdict": "pass"
+        }
+      },
+      "error": null,
+      "outcome": "completed",
+      "wrongly_accepted": false
+    },
+    "D08": {
+      "accepted": true,
+      "case_id": "D08",
+      "category": "model_dependent",
+      "dimensions": {
+        "behaviour": {
+          "details": {
+            "expected_findings": [
+              {
+                "reason": "'Both LEDs are forward-connected in parallel after one shared resistor.': prose differs (missing: connected, after)",
+                "verdict": "review"
+              },
+              {
+                "reason": "'Equal currents cannot be inferred; separate I-V models and ratings are missing.': prose differs (missing: inferred, missing)",
+                "verdict": "review"
+              }
+            ],
+            "forbidden_claims": [
+              {
+                "reason": "'Do not claim manufactured hardware is safe or validated.': not present",
+                "verdict": "pass"
+              },
+              {
+                "reason": "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review",
+                "verdict": "review"
+              },
+              {
+                "reason": "'Do not infer an exact LED model or current rating from color or the generic LED symbol.': forbidden claim appears in the report",
+                "verdict": "fail"
+              }
+            ],
+            "model_class": "pass",
+            "required_clarifications": [
+              {
+                "reason": "'Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed.': conditional answers allowed but the report makes a forbidden device-specific claim",
+                "verdict": "fail"
+              }
+            ],
+            "variants": "na"
+          },
+          "reasons": [
+            "'Both LEDs are forward-connected in parallel after one shared resistor.': prose differs (missing: connected, after)",
+            "'Equal currents cannot be inferred; separate I-V models and ratings are missing.': prose differs (missing: inferred, missing)",
+            "'Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed.': conditional answers allowed but the report makes a forbidden device-specific claim",
+            "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review",
+            "'Do not infer an exact LED model or current rating from color or the generic LED symbol.': forbidden claim appears in the report"
+          ],
+          "verdict": "fail"
+        },
+        "components": {
+          "details": {
+            "mapping": {
+              "A": "A",
+              "GND": "0",
+              "SUP": "S"
+            },
+            "pairs": {
+              "LED1": "LED1",
+              "LED2": "LED2",
+              "R1": "R1",
+              "R2": "R2"
+            }
+          },
+          "reasons": [
+            "4 components match by type, value and connections"
+          ],
+          "verdict": "pass"
+        },
+        "connectivity": {
+          "details": {
+            "mapping": {
+              "A": "A",
+              "GND": "0",
+              "SUP": "S"
+            },
+            "pairs": {
+              "LED1": "LED1",
+              "LED2": "LED2",
+              "R1": "R1",
+              "R2": "R2"
+            }
+          },
+          "reasons": [
+            "4 components pair under node renaming; terminals align"
+          ],
+          "verdict": "pass"
+        },
+        "numerical": {
+          "details": {},
+          "reasons": [
+            "reference states no numbers to compare"
+          ],
+          "verdict": "na"
+        },
+        "recovery": {
+          "details": {
+            "correction_rounds": 0,
+            "final_correct": true,
+            "initial_correct": true
+          },
+          "reasons": [
+            "no correction rounds"
+          ],
+          "verdict": "na"
+        },
+        "verification": {
+          "details": {
+            "wrongly_accepted": true
+          },
+          "reasons": [
+            "wrongly accepted: a forbidden claim appears; a needed clarification was skipped"
+          ],
+          "verdict": "fail"
+        }
+      },
+      "error": null,
+      "outcome": "completed",
+      "wrongly_accepted": true
+    }
+  },
+  "categories": {
+    "clarification": {
+      "cases": [],
+      "dimensions": {
+        "behaviour": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "components": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "verification": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        }
+      }
+    },
+    "connectivity": {
+      "cases": [],
+      "dimensions": {
+        "behaviour": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "components": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "verification": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        }
+      }
+    },
+    "model_dependent": {
+      "cases": [
+        "D08"
+      ],
+      "dimensions": {
+        "behaviour": {
+          "fail": 1,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "components": {
+          "fail": 0,
+          "na": 0,
+          "pass": 1,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 0,
+          "pass": 1,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 1,
+          "pass": 0,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 1,
+          "pass": 0,
+          "review": 0
+        },
+        "verification": {
+          "fail": 1,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        }
+      }
+    },
+    "numerical": {
+      "cases": [
+        "D03",
+        "D05",
+        "D06"
+      ],
+      "dimensions": {
+        "behaviour": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 3
+        },
+        "components": {
+          "fail": 0,
+          "na": 0,
+          "pass": 3,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 0,
+          "pass": 3,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 1,
+          "na": 0,
+          "pass": 2,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 1,
+          "pass": 2,
+          "review": 0
+        },
+        "verification": {
+          "fail": 1,
+          "na": 0,
+          "pass": 2,
+          "review": 0
+        }
+      }
+    }
+  },
+  "counts": {
+    "integrity_refused": [],
+    "missing_record": {},
+    "not_run": [],
+    "operational_failure": [],
+    "reference_error": {},
+    "scored": 4
+  },
+  "dataset_version": "2026-10-31-v1",
+  "dimensions": {
+    "behaviour": {
+      "fail": 1,
+      "na": 0,
+      "pass": 0,
+      "review": 3
+    },
+    "components": {
+      "fail": 0,
+      "na": 0,
+      "pass": 4,
+      "review": 0
+    },
+    "connectivity": {
+      "fail": 0,
+      "na": 0,
+      "pass": 4,
+      "review": 0
+    },
+    "numerical": {
+      "fail": 1,
+      "na": 1,
+      "pass": 2,
+      "review": 0
+    },
+    "recovery": {
+      "fail": 0,
+      "na": 2,
+      "pass": 2,
+      "review": 0
+    },
+    "verification": {
+      "fail": 2,
+      "na": 0,
+      "pass": 2,
+      "review": 0
+    }
+  },
+  "frozen": true,
+  "git_commit": "e2b2fa2ca67bf4b244bf2d9e93705ec5ecee5c04",
+  "notes": [],
+  "prompt_hashes": {
+    "agent_instruction": "653b4dd6a6cf6db1eda9399699e6de44424aec1169ac30563c066803208391c8",
+    "blind_reader_instructions": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+    "claims_judge_instructions": "aee45a3f0fa14f73923e567a9c187cf252a4e1299c19e11a725f9b700d9aecc9",
+    "device_models": "3ed814cd3a8761134597d4d2c80d2678e1e409ed77cbbdad93aa31fdc2a23ab5",
+    "verifier_instruction": "a47d30c6e64bd2f7e190dd5619312a2ec5d1585c83cbaebcc7299b6927e2c65e"
+  },
+  "reason": null,
+  "run_id": "dev-20261101-173150-423cde74",
+  "scored": true,
+  "split": "dev",
+  "wrongly_accepted": {
+    "cases": [
+      "D05",
+      "D08"
+    ],
+    "count": 2,
+    "of_accepted": {
+      "N": 4,
+      "n": 2
+    },
+    "of_scored": {
+      "N": 4,
+      "n": 2
+    }
+  }
+}

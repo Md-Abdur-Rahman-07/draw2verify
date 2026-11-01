@@ -1,0 +1,67 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "ASM1: Added ideal 5 V source VSUP between VCC(+5V) and GND for simulation; no source symbol drawn, only +5V label and ground symbol (E1)."
+  ],
+  "created_at": "2026-11-01T17:33:29.837651+00:00",
+  "evidence_sha256": {
+    "E1": "acb8f8da725508afda7c16fa971bd66ab432236a8cea8114fbb841930463aa6b",
+    "E2": "9c21269aa5907e5635eb3b1d2342ba3b0f50dc41e38bc986ab6919b1e94f7431"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Drawn circuit is a bridge: R1 1k VCC-A, R2 2.2k A-GND, R3 2.2k VCC-B, R4 1k B-GND, R5 4.7k A-B, +5V top common, ground bottom common.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "DC operating point: V(A)=3.2253 V, V(B)=1.7747 V, so V(A)-V(B)=+1.4506 V (~1.45 V, A positive w.r.t. B).",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "4ee194284d3bf4ca"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "Current through R5 is 0.3086 mA (~0.31 mA) flowing from A to B (left to right), consistent with V(A)>V(B).",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "4ee194284d3bf4ca"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "4ee194284d3bf4ca"
+    ]
+  },
+  "summary": "Bridge with 5V supply: V(A)-V(B) ~+1.45V, R5 current ~0.31mA A->B.",
+  "unresolved": []
+}

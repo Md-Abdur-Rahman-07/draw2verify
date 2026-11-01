@@ -1,0 +1,144 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A1",
+      "text": "Ideal 0-to-5V step source added at VIN for transient simulation per task (capacitors initially discharged = zero initial conditions). V1 value 5V with step stimulus v0=0 v1=5 at t=0, as user-supplied simulation setup; no source symbol drawn."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "VIN",
+        "A"
+      ],
+      "notes": "Drawn R1 10k VIN to A",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "A",
+        "OUT"
+      ],
+      "notes": "Drawn R2 10k A to OUT",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "A",
+        "GND"
+      ],
+      "notes": "Drawn C1 1uF A to GND",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-06
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "C2",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "Drawn C2 1uF OUT to GND",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-06
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "RL",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "Drawn RL 100k OUT to GND",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 100000.0
+    },
+    {
+      "evidence_ids": [],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "VIN",
+        "GND"
+      ],
+      "notes": "Added ideal step source for simulation",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 5.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "VIN",
+      "labels": [
+        "VIN"
+      ]
+    },
+    {
+      "id": "A",
+      "labels": [
+        "A"
+      ]
+    },
+    {
+      "id": "OUT",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "Two-stage RC + RL load with added step source v1",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

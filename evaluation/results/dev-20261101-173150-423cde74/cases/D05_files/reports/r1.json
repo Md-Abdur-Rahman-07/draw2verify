@@ -1,0 +1,84 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Ideal 1 V small-signal AC source VS1 added between VIN and ground (graph v1 assumption A1); drawn image shows only VIN terminal, no source symbol."
+  ],
+  "created_at": "2026-11-01T17:37:49.702643+00:00",
+  "evidence_sha256": {
+    "E1": "3465cf5126a0426100505fe726f55ede290f6814603047d58237af9fbc9654c7",
+    "E2": "c060d08650223f56cf79d9b714ae373e2336400d7b6966b45125183cd54314c8",
+    "E3": "1aa4e580533e24d3bd3d130a5d41d5e7bdf92ed28761714d4d39a7f98d4aa4c7"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Drawn circuit is VIN - C1(100 nF) - node A - R2(1 kOhm) - OUT, with R1(10 kOhm) from A to ground and RL(47 kOhm) from OUT to ground.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "Ground reference is n_gnd; AC simulations drive VIN via assumed ideal 1 V source VS1 so OUT/VIN equals V(n_out).",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F2",
+      "kind": "assumption",
+      "sim_ids": [
+        "a4f87e56ac3fa102",
+        "675a480f51d642da"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "AC sweep 10 Hz to 100 kHz shows high-pass response: magnitude rises from ~0.0508 at 10 Hz to ~0.9792 plateau at 100 kHz.",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "a4f87e56ac3fa102"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Gain at 20 Hz is ~0.1013 (-19.9 dB) and at 5 kHz is ~0.9784 (-0.19 dB); 5 kHz gain is ~9.66x (+19.7 dB) larger than 20 Hz gain.",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "675a480f51d642da"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "a4f87e56ac3fa102",
+      "675a480f51d642da"
+    ]
+  },
+  "summary": "RC high-pass + divider: strong bass attenuation at 20 Hz (~0.10) vs near-unity (~0.98) at 5 kHz; 10 Hz-100 kHz sweep in sim artifacts.",
+  "unresolved": []
+}

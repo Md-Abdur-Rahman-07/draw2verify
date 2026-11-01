@@ -1,0 +1,68 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "ASM1: Added ideal 5 V source VSUP between VCC(+5V) and GND for simulation; no source symbol drawn, only +5V label and ground symbol (E1)."
+  ],
+  "created_at": "2026-11-01T17:34:33.663736+00:00",
+  "evidence_sha256": {
+    "E1": "acb8f8da725508afda7c16fa971bd66ab432236a8cea8114fbb841930463aa6b",
+    "E2": "9c21269aa5907e5635eb3b1d2342ba3b0f50dc41e38bc986ab6919b1e94f7431",
+    "E3": "a05f6b4859885c0570bf46deca73659f88267148868059b9191fbc1fff5c1c17"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Drawn circuit is a bridge: R1 1k VCC-A, R2 2.2k A-GND, R3 2.2k VCC-B, R4 1k B-GND, R5 4.7k A-B, +5V top common, ground bottom common.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "Calculated DC difference: V(A) is 3.225308641975308 V and V(B) is 1.774691358024691 V in simulation, giving V(A)-V(B) is 1.450617283950617 V, about 1.45 V with A positive with respect to B.",
+      "evidence_ids": [
+        "E1",
+        "E3"
+      ],
+      "id": "F2",
+      "kind": "calculated",
+      "sim_ids": [
+        "4ee194284d3bf4ca"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "Measured R5 branch current I(R5) is 0.0003086419753086419 A, about 0.31 mA, flowing from A to B because V(A) exceeds V(B).",
+      "evidence_ids": [
+        "E1",
+        "E3"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "4ee194284d3bf4ca"
+      ]
+    }
+  ],
+  "id": "r2",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "4ee194284d3bf4ca"
+    ]
+  },
+  "summary": "Bridge with 5V supply: V(A)-V(B) about 1.45 V, R5 current about 0.31 mA A to B.",
+  "unresolved": []
+}

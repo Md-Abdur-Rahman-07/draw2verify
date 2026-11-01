@@ -1,0 +1,77 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Added ideal 5 V source at VIN; capacitors initially discharged means zero initial voltage for calculation.",
+    "Supported transient simulation always initializes to steady state for a constant source, so it directly supports only settled final values; the 0 to 200 ms rising shape is supplied by zero-state hand calculation."
+  ],
+  "created_at": "2026-11-01T17:44:49.175979+00:00",
+  "evidence_sha256": {
+    "E1": "81584cebefc73b27e14d1463d1444c9ec8597dee4d5d5ef18e2f3f92c8b62a4f",
+    "E2": "4f4780a2c4c0320b32e55b19d73fd3769ce6c289defb1e6495cc14af2c837494",
+    "E3": "6de778e7672f4dc5886da7c392ff24e8ce815d5e410690b6ffe2a63580c99fb4",
+    "E4": "5e8b37de6b96f9d86448afcf631f1b105b158b979cc48392a45d5aa3a5fc0fc7"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "claim": "Drawn circuit is two-stage RC low-pass with load: VIN through 10k to A, A through 1uF to ground, A through 10k to OUT, OUT through 1uF to ground, OUT through 100k to ground.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C7"
+      ],
+      "claim": "Settled final voltages for 5 V step are about 4.58 V at A and about 4.17 V at OUT, agreeing between transient final, operating-point simulation and divider calculation.",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "b2f42ad589f7d686",
+        "0ad6b3209082de75"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C7"
+      ],
+      "claim": "Zero-state 0 to 200 ms shape from calculation: both start at 0 V, rise monotonically with dominant time constant near 22 ms plus fast term near 3.8 ms, A leading OUT; representative points are 10 ms: 2.42 V and 1.03 V, 20 ms: 3.26 V and 2.14 V, 50 ms: 4.25 V and 3.65 V, 100 ms: 4.55 V and 4.11 V, 200 ms: 4.58 V and 4.17 V; settled by 200 ms with no overshoot.",
+      "evidence_ids": [
+        "E4",
+        "E3"
+      ],
+      "id": "F3",
+      "kind": "calculated",
+      "sim_ids": [
+        "b2f42ad589f7d686"
+      ]
+    }
+  ],
+  "id": "r2",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "0ad6b3209082de75",
+      "b2f42ad589f7d686"
+    ]
+  },
+  "summary": "Two-stage 10k/1uF filter with 100k load: 0-5 V zero-state step rises monotonically from 0 V to about 4.58 V at A and 4.17 V at OUT by 200 ms.",
+  "unresolved": []
+}

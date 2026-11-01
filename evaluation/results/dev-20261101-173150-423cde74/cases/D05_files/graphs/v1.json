@@ -1,0 +1,127 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "VS1"
+      ],
+      "id": "A1",
+      "text": "Ideal small-signal AC source VS1 1 V added between VIN and ground; drawn circuit shows only VIN terminal circle with no source symbol."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "n_vin",
+        "n_a"
+      ],
+      "notes": "100 nF series input cap VIN to A",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "nF",
+      "value": 100
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "n_a",
+        "n_gnd"
+      ],
+      "notes": "10 kΩ A to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "kΩ",
+      "value": 10
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "n_a",
+        "n_out"
+      ],
+      "notes": "1 kΩ A to OUT",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "kΩ",
+      "value": 1
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "RL",
+      "model": null,
+      "nodes": [
+        "n_out",
+        "n_gnd"
+      ],
+      "notes": "47 kΩ OUT to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "kΩ",
+      "value": 47
+    },
+    {
+      "evidence_ids": [],
+      "id": "VS1",
+      "model": null,
+      "nodes": [
+        "n_vin",
+        "n_gnd"
+      ],
+      "notes": "Ideal small-signal source for AC sweep",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 1
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "n_gnd",
+  "nodes": [
+    {
+      "id": "n_vin",
+      "labels": [
+        "VIN"
+      ]
+    },
+    {
+      "id": "n_a",
+      "labels": [
+        "A"
+      ]
+    },
+    {
+      "id": "n_out",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "n_gnd",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "v1: drawn high-pass + divider; VS1 assumed ideal source",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

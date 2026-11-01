@@ -1,0 +1,154 @@
+{
+  "changes": null,
+  "checks": [
+    {
+      "check_id": "structure",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "simulation",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "checklist",
+      "issues": [],
+      "notes": [
+        "Task coverage is judged by verify_claims."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "image",
+      "issues": [],
+      "model_call": {
+        "duration_s": 17.39167019998422,
+        "model": "muse-wonder-1.0",
+        "request_id": "8b3d73df-2fa9-4434-8b68-3b31e70d2f69",
+        "reused": false,
+        "usage": {
+          "input_tokens": 2232,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 985,
+          "output_tokens_details": {
+            "reasoning_tokens": 717
+          },
+          "total_tokens": 3217
+        }
+      },
+      "notes": [
+        "Blind reading agrees with the reported original graph (agreement, not proof)."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "claims",
+      "issues": [
+        {
+          "check_id": "claims",
+          "evidence": [],
+          "issue_id": "claims-001",
+          "location": "task",
+          "message": "Task not addressed: Plot of A and OUT over 0-200 ms from initially discharged capacitors: the report admits no sample-by-sample rising transient artifact was returned and the tran run used a DC steady-state initial condition, so only final voltages are reported.",
+          "requested_action": "Cover the missing point or record why it cannot be covered.",
+          "severity": "error"
+        }
+      ],
+      "model_call": {
+        "duration_s": 18.901894200011156,
+        "model": "muse-wonder-1.0",
+        "request_id": "75d0f035-4a3d-4229-91c9-1f1d6058e173",
+        "reused": false,
+        "usage": {
+          "input_tokens": 6650,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1170,
+          "output_tokens_details": {
+            "reasoning_tokens": 835
+          },
+          "total_tokens": 7820
+        }
+      },
+      "notes": [],
+      "status": "fail"
+    }
+  ],
+  "created_at": "2026-11-01T17:43:28.020300+00:00",
+  "goal_summary": {
+    "alternatives": [],
+    "analysis_status": "complete",
+    "original": {
+      "goal_status": "not_applicable",
+      "graph_version": 1
+    }
+  },
+  "id": "v1",
+  "model_calls": [
+    {
+      "check_id": "image",
+      "duration_s": 17.39167019998422,
+      "model": "muse-wonder-1.0",
+      "request_id": "8b3d73df-2fa9-4434-8b68-3b31e70d2f69",
+      "reused": false,
+      "usage": {
+        "input_tokens": 2232,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 985,
+        "output_tokens_details": {
+          "reasoning_tokens": 717
+        },
+        "total_tokens": 3217
+      }
+    },
+    {
+      "check_id": "claims",
+      "duration_s": 18.901894200011156,
+      "model": "muse-wonder-1.0",
+      "request_id": "75d0f035-4a3d-4229-91c9-1f1d6058e173",
+      "reused": false,
+      "usage": {
+        "input_tokens": 6650,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1170,
+        "output_tokens_details": {
+          "reasoning_tokens": 835
+        },
+        "total_tokens": 7820
+      }
+    }
+  ],
+  "overall": "failed",
+  "previous_verification_id": null,
+  "report_id": "r1",
+  "snapshot": {
+    "evidence": {
+      "E1": "81584cebefc73b27e14d1463d1444c9ec8597dee4d5d5ef18e2f3f92c8b62a4f",
+      "E2": "4f4780a2c4c0320b32e55b19d73fd3769ce6c289defb1e6495cc14af2c837494",
+      "E3": "6de778e7672f4dc5886da7c392ff24e8ce815d5e410690b6ffe2a63580c99fb4"
+    },
+    "graphs": {
+      "1": "3b620a9f9bf9290106b5886ec6420adb47e90d15feaaa310d4c9484fefc52303"
+    },
+    "report": {
+      "id": "r1",
+      "sha256": "4dabffb6bc70503130672d4c7f88ac8cd3aff989eedfe79c012a82b445a79126"
+    },
+    "sims": {
+      "0ad6b3209082de75": "f69b182a703a2ac4b54b677460be684974854a3a7ecc1d945f5654b4753d2104",
+      "b2f42ad589f7d686": "32bf40a70cd20d0d0ac44517a43c19fba67196b312dcf1e6239d1c181b337342"
+    }
+  },
+  "snapshot_changed": false,
+  "snapshot_changes": []
+}

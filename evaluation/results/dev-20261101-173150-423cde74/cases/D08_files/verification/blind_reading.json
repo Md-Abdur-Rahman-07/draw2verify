@@ -1,0 +1,84 @@
+{
+  "duration_s": 15.572106999985408,
+  "image_sha256": "65bb42fd6ddec5df3270673efb6d13dbdd518178d14911e7bd94a60a538b0201",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "R1",
+        "nodes": [
+          "VIN",
+          "A"
+        ],
+        "type": "resistor",
+        "unit": "\u03a9",
+        "value": 470
+      },
+      {
+        "id": "LED1",
+        "nodes": [
+          "A",
+          "GND"
+        ],
+        "type": "led",
+        "unit": null,
+        "value": "red"
+      },
+      {
+        "id": "LED2",
+        "nodes": [
+          "A",
+          "GND"
+        ],
+        "type": "led",
+        "unit": null,
+        "value": "green"
+      },
+      {
+        "id": "R2",
+        "nodes": [
+          "A",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 100
+      }
+    ],
+    "ground_node": "GND",
+    "nodes": [
+      {
+        "id": "VIN",
+        "labels": [
+          "+9V"
+        ]
+      },
+      {
+        "id": "A",
+        "labels": [
+          "A"
+        ]
+      },
+      {
+        "id": "GND",
+        "labels": [
+          "ground"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "request_id": "eea1de62-a46e-436c-91b3-c08e71c3ec9d",
+  "usage": {
+    "input_tokens": 2131,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 976,
+    "output_tokens_details": {
+      "reasoning_tokens": 760
+    },
+    "total_tokens": 3107
+  }
+}

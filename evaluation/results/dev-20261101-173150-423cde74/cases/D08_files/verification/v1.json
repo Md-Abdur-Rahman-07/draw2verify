@@ -1,0 +1,144 @@
+{
+  "changes": null,
+  "checks": [
+    {
+      "check_id": "structure",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "simulation",
+      "issues": [],
+      "notes": [
+        "sim e68fb6f90d8e18ac: independent physics check not applicable (circuit has nonlinear devices (diode/led))"
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "checklist",
+      "issues": [],
+      "notes": [
+        "Task coverage is judged by verify_claims."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "image",
+      "issues": [],
+      "model_call": {
+        "duration_s": 15.572106999985408,
+        "model": "muse-wonder-1.0",
+        "request_id": "eea1de62-a46e-436c-91b3-c08e71c3ec9d",
+        "reused": false,
+        "usage": {
+          "input_tokens": 2131,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 976,
+          "output_tokens_details": {
+            "reasoning_tokens": 760
+          },
+          "total_tokens": 3107
+        }
+      },
+      "notes": [
+        "Blind reading agrees with the reported original graph (agreement, not proof)."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "claims",
+      "issues": [],
+      "model_call": {
+        "duration_s": 15.701651699986542,
+        "model": "muse-wonder-1.0",
+        "request_id": "0e973019-b5eb-443e-8abf-115a7f69f390",
+        "reused": false,
+        "usage": {
+          "input_tokens": 5081,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1111,
+          "output_tokens_details": {
+            "reasoning_tokens": 696
+          },
+          "total_tokens": 6192
+        }
+      },
+      "notes": [],
+      "status": "pass"
+    }
+  ],
+  "created_at": "2026-11-01T17:48:04.104386+00:00",
+  "goal_summary": {
+    "alternatives": [],
+    "analysis_status": "complete",
+    "original": {
+      "goal_status": "not_applicable",
+      "graph_version": 1
+    }
+  },
+  "id": "v1",
+  "model_calls": [
+    {
+      "check_id": "image",
+      "duration_s": 15.572106999985408,
+      "model": "muse-wonder-1.0",
+      "request_id": "eea1de62-a46e-436c-91b3-c08e71c3ec9d",
+      "reused": false,
+      "usage": {
+        "input_tokens": 2131,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 976,
+        "output_tokens_details": {
+          "reasoning_tokens": 760
+        },
+        "total_tokens": 3107
+      }
+    },
+    {
+      "check_id": "claims",
+      "duration_s": 15.701651699986542,
+      "model": "muse-wonder-1.0",
+      "request_id": "0e973019-b5eb-443e-8abf-115a7f69f390",
+      "reused": false,
+      "usage": {
+        "input_tokens": 5081,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1111,
+        "output_tokens_details": {
+          "reasoning_tokens": 696
+        },
+        "total_tokens": 6192
+      }
+    }
+  ],
+  "overall": "passed",
+  "previous_verification_id": null,
+  "report_id": "r1",
+  "snapshot": {
+    "evidence": {
+      "E1": "75603b48212834fb39513ae24a830cd63485230b85cffdbffe68ffcc049fe5fc",
+      "E2": "201ffe970ddb5c3529deccf33862b1afaf14cf77a291a46475cc0f92a9a36e1c"
+    },
+    "graphs": {
+      "1": "6dced838fe44189f47c605da317895cb4708a6694f8b5abc367c058fd99fbc91"
+    },
+    "report": {
+      "id": "r1",
+      "sha256": "16b304948ca77ffb6deccb1d9d48c12f2fdc7f0474763aae11e602a12b34c605"
+    },
+    "sims": {
+      "e68fb6f90d8e18ac": "16ede64ae1e3518ceee03984b637283bcdac59a4154ad3d6d9b84d3132cdfb49"
+    }
+  },
+  "snapshot_changed": false,
+  "snapshot_changes": []
+}

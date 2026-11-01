@@ -1,0 +1,79 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Assumption A1 (graph v1): ideal 0-to-5 V step source V1 added at VIN (nodes VIN-GND, 5 V) - no source symbol is drawn; capacitors initially discharged modelled as zero initial charge for hand calculation. Simulator tran implementation used DC 5 V source with DC initial solution, so transient rising shape is inferred from calculation, while final (settled) values are directly simulated."
+  ],
+  "created_at": "2026-11-01T17:42:51.600878+00:00",
+  "evidence_sha256": {
+    "E1": "81584cebefc73b27e14d1463d1444c9ec8597dee4d5d5ef18e2f3f92c8b62a4f",
+    "E2": "4f4780a2c4c0320b32e55b19d73fd3769ce6c289defb1e6495cc14af2c837494",
+    "E3": "6de778e7672f4dc5886da7c392ff24e8ce815d5e410690b6ffe2a63580c99fb4"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "claim": "Drawn circuit is two-stage RC low-pass with load: VIN-R1(10k)-A, A-C1(1uF)-GND, A-R2(10k)-OUT, OUT-C2(1uF)-GND, OUT-RL(100k)-GND.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C7"
+      ],
+      "claim": "Final (200 ms, settled) voltages: VA=4.5833 V and VOUT=4.1667 V for 5 V step.",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "0ad6b3209082de75",
+        "b2f42ad589f7d686"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C7"
+      ],
+      "claim": "Expected 0-200 ms behavior: both A and OUT start at 0 V (discharged caps) and rise monotonically to finals with dominant time constant ~22 ms (poles at -45.3/s and -264.6/s), so 200 ms (~9x dominant tau) is settled; A leads OUT throughout; no overshoot (overdamped). Steady-state current ~41.67 uA through R1/R2/RL.",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F3",
+      "kind": "calculated",
+      "sim_ids": [
+        "b2f42ad589f7d686"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "0ad6b3209082de75",
+      "b2f42ad589f7d686"
+    ]
+  },
+  "summary": "Two-stage 10k/1uF RC + 100k load step response: 200 ms finals VA~4.58 V, VOUT~4.17 V, monotonically rising from 0 V.",
+  "unresolved": [
+    {
+      "checklist_id": "C7",
+      "text": "Sample-by-sample 0-200 ms plot waveform not returned as artifact: tran run used DC steady-state initial condition (see log Initial Transient Solution VA=4.58V), so rising transient samples from 0 V are not in sim output. Finals are supported by tran final + OP + hand DC divider calculation; shape claim is calculated (E3), not directly sampled."
+    }
+  ]
+}
