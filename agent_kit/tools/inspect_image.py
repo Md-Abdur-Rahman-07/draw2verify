@@ -11,7 +11,7 @@ import json
 
 from PIL import Image, UnidentifiedImageError
 
-from agent_kit import client
+from agent_kit import client, progress
 from agent_kit.tools import context
 from agent_kit.tools.context import ToolError
 
@@ -138,6 +138,16 @@ def _find_cached(ctx, crop_sha256, question):
     return None
 
 
+def _record_reading(ctx, response):
+    """Count the reader call in the case books (cache reuses skip this)."""
+    case = ctx.load_case()
+    progress.record_model_call(
+        case, model=response.model, purpose='inspect_image reading',
+        usage=response.usage, duration_s=response.duration_s,
+        request_id=response.request_id)
+    ctx.save_case(case)
+
+
 def run(ctx, question, region=None):
     _validate_question(question)
     _validate_region(region)
@@ -176,6 +186,7 @@ def run(ctx, question, region=None):
     response = client.respond(
         role='reader', instructions=READER_INSTRUCTIONS, messages=messages,
         reasoning_effort='medium', max_output_tokens=2048)
+    _record_reading(ctx, response)
     observation, confidence, uncertainty = _parse_reading(response.text)
     evidence_id, _ = context.write_evidence(
         ctx.case_dir, kind='image_reading', source_image='original',

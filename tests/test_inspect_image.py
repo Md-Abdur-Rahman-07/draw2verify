@@ -20,7 +20,9 @@ READING = {'observation': 'R2 reads 3.3k.', 'confidence': 'high',
 
 
 def make_response(text, model='reader-model', request_id='req-1'):
-    return SimpleNamespace(text=text, model=model, request_id=request_id)
+    return SimpleNamespace(text=text, model=model, request_id=request_id,
+                           usage={'input_tokens': 100, 'output_tokens': 20,
+                                  'total_tokens': 120}, duration_s=1.5)
 
 
 def paint_bands(path, width=800, height=600):

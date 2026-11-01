@@ -139,7 +139,126 @@ def _reconcile_pending(ctx, conversation):
     return changed
 
 
-def _record_turn(case, *, tool, call_id, ok, response):
+PROTECTED_TRIM_TOOLS = ('submit_report', 'request_clarification',
+                          'set_checklist')
+TRIM_NOTE = ('Full result saved; cite IDs from it (evidence/sim/graph ids '
+             'are listed below).')
+
+
+def _collect_output_ids(output):
+    """Every citable id in a tool output (evidence/sim/graph/question)."""
+    found = {'evidence_ids': set(), 'sim_ids': set(),
+             'graph_versions': set(), 'question_ids': set()}
+
+    def visit(value, key=None):
+        if isinstance(value, dict):
+            for name, entry in value.items():
+                visit(entry, name)
+        elif isinstance(value, list):
+            for entry in value:
+                visit(entry, key)
+        elif isinstance(value, str) and isinstance(key, str):
+            low = key.lower()
+            if low in ('evidence_id', 'evidence_ids'):
+                found['evidence_ids'].add(value)
+            elif low in ('sim_id', 'sim_ids', 'base_sim_id',
+                         'alternative_sim_id'):
+                found['sim_ids'].add(value)
+            elif low in ('question_id', 'question_ids'):
+                found['question_ids'].add(value)
+        elif (isinstance(value, int) and not isinstance(value, bool)
+                and isinstance(key, str)):
+            low = key.lower()
+            if low in ('version', 'versions') or low.endswith(
+                    ('_version', '_versions')):
+                found['graph_versions'].add(value)
+
+    visit(output)
+    return {name: sorted(values) for name, values in found.items()}
+
+
+def _trimmed_output_text(output, max_chars):
+    """Short replacement payload for an old tool output (JSON string)."""
+    ok = bool(output.get('ok'))
+    if ok:
+        payload = output.get('result')
+    else:
+        payload = {key: output[key] for key in ('error', 'message')
+                   if key in output}
+    summary = json.dumps(payload, sort_keys=True, default=str)[:max_chars]
+    return json.dumps({'ok': ok, 'summary': summary, 'trimmed': True,
+                       'note': TRIM_NOTE, 'ids': _collect_output_ids(output)},
+                      sort_keys=True)
+
+
+def trim_conversation(conversation, *, keep_call_ids, protected_call_id=None,
+                      max_chars=300):
+    """Trimmed copy for the request; the stored conversation is untouched.
+
+    Only function_call_output items can be trimmed. Kept in full: every
+    output whose call_id is in keep_call_ids (last N turns), the
+    protected latest submit/checklist/clarification output, and outputs
+    without a call_id. Returns (messages, trimmed_any).
+    """
+    trimmed_any = False
+    pruned = []
+    for item in conversation:
+        if (not isinstance(item, dict)
+                or item.get('type') != 'function_call_output'
+                or not item.get('call_id')
+                or item.get('call_id') in keep_call_ids
+                or item.get('call_id') == protected_call_id
+                or not isinstance(item.get('output'), str)):
+            pruned.append(item)
+            continue
+        try:
+            output = json.loads(item['output'])
+        except ValueError:
+            pruned.append(item)
+            continue
+        if not isinstance(output, dict):
+            pruned.append(item)
+            continue
+        replacement = dict(item)
+        replacement['output'] = _trimmed_output_text(output, max_chars)
+        pruned.append(replacement)
+        trimmed_any = True
+    return pruned, trimmed_any
+
+
+def _request_messages(conversation, case):
+    """Request copy with old outputs trimmed (unless disabled).
+
+    conversation.json on disk always stays complete. Returns the messages
+    to send and whether any output was trimmed.
+    """
+    if not settings.trim_context_enabled():
+        return conversation, False
+    keep = settings.keep_full_turns()
+    recent = case.get('turns') or []
+    window = recent[-keep:] if keep > 0 else []
+    keep_ids = {t.get('call_id') for t in window if t.get('call_id')}
+    names = {}
+    for item in conversation:
+        if (isinstance(item, dict) and item.get('type') == 'function_call'
+                and item.get('call_id') and item.get('name')):
+            names[item['call_id']] = item['name']
+    protected = None
+    for item in conversation:
+        if (isinstance(item, dict)
+                and item.get('type') == 'function_call_output'
+                and names.get(item.get('call_id')) in PROTECTED_TRIM_TOOLS):
+            protected = item.get('call_id')
+    messages, trimmed = trim_conversation(
+        conversation, keep_call_ids=keep_ids, protected_call_id=protected,
+        max_chars=settings.trim_output_chars())
+    if not trimmed:
+        return conversation, False
+    return messages, True
+
+
+def _record_turn(case, *, tool, call_id, ok, response, input_items,
+                 trimmed):
     case.setdefault('turns', []).append({
         'turn': len(case['turns']) + 1,
         'tool': tool,
@@ -149,6 +268,7 @@ def _record_turn(case, *, tool, call_id, ok, response):
         'request_id': response.request_id,
         'duration_s': response.duration_s,
         'model': response.model,
+        'input_items': input_items, 'trimmed': trimmed,
     })
     progress.record_model_call(case, model=response.model,
                                purpose=tool or 'no tool call',
@@ -201,9 +321,11 @@ def _run_segments(case_id, limit):
             }
             ctx.save_case(case)
             try:
+                request_messages, trimmed = _request_messages(conversation,
+                                                             case)
                 response = client.respond(
                     role='agent', instructions=instructions,
-                    messages=conversation, tool_definitions=definitions,
+                    messages=request_messages, tool_definitions=definitions,
                     reasoning_effort='medium',
                     extra_body={'parallel_tool_calls': False})
             except (ModelServiceError, ModelResponseError):
@@ -218,6 +340,8 @@ def _run_segments(case_id, limit):
                 case = ctx.load_case()
                 case['budget']['used'] = int(case['budget'].get('used') or 0) + 1
                 _record_turn(case, tool=None, call_id=None, ok=True,
+                             input_items=len(request_messages),
+                             trimmed=trimmed,
                              response=response)
                 conversation.append({'role': 'user', 'content': [
                     {'type': 'input_text', 'text': NUDGE_TEXT}]})
@@ -247,6 +371,7 @@ def _run_segments(case_id, limit):
             case = ctx.load_case()
             case['budget']['used'] = int(case['budget'].get('used') or 0) + 1
             _record_turn(case, tool=first.name, call_id=first.call_id,
+                         input_items=len(request_messages), trimmed=trimmed,
                          ok=bool(output.get('ok')), response=response)
             ctx.save_case(case)
             if output.get('ok') and first.name == 'submit_report':

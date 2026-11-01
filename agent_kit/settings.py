@@ -84,6 +84,53 @@ def ngspice_path():
     return value
 
 
+def _bool_env(name, default):
+    raw = os.getenv(name, 'true' if default else 'false')
+    text = raw.strip().lower()
+    if text in ('1', 'true', 'yes', 'on'):
+        return True
+    if text in ('0', 'false', 'no', 'off'):
+        return False
+    raise ConfigError(f'{name} must be true or false')
+
+
+def trim_context_enabled():
+    """False re-sends the full conversation (disables trimming)."""
+    return _bool_env('AGENT_TRIM_CONTEXT', True)
+
+
+def keep_full_turns():
+    """Recent turns whose tool outputs are re-sent in full (>= 0).
+
+    0 trims everything older than the current turn.
+    """
+    raw = os.getenv('AGENT_KEEP_FULL_TURNS', '6')
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        raise ConfigError('AGENT_KEEP_FULL_TURNS must be an integer')
+    if value < 0:
+        raise ConfigError('AGENT_KEEP_FULL_TURNS must be zero or positive')
+    return value
+
+
+def trim_output_chars():
+    """Summary length for trimmed tool outputs (>= 0 chars)."""
+    raw = os.getenv('AGENT_TRIM_OUTPUT_CHARS', '300')
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        raise ConfigError('AGENT_TRIM_OUTPUT_CHARS must be an integer')
+    if value < 0:
+        raise ConfigError('AGENT_TRIM_OUTPUT_CHARS must be zero or positive')
+    return value
+
+
+def use_previous_response():
+    """Server-side conversation state. Only after a successful probe."""
+    return _bool_env('AGENT_USE_PREVIOUS_RESPONSE', False)
+
+
 def max_retries():
     """Extra attempts after the first one (0 disables retries)."""
     raw = os.getenv(MAX_RETRIES_VAR, '3')

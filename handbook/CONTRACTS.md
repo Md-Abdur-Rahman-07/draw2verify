@@ -58,13 +58,13 @@ correction_count (limit MAX_CORRECTION_RESUBMISSIONS=3, then status
 needs_human_review), report {id, path, graph_version, analysis_status,
 stale},
 last_answer {question_id, evidence_id, answer, created_at} (consumed on
-resume), turns [{turn, tool, call_id, ok, usage, request_id}],
+resume), turns [{turn, tool, call_id, ok, usage, request_id, input_items, trimmed}],
 budget {segment, limit, used}, pause_reason, activity ({phase
 "investigating", turn, model} during loop turns, {phase "verifying", step
 ("deterministic checks"|"blind image reading"|"claims review"), model}
 during verification, else null), created_at, updated_at. usage_total sums
 loop turns plus verification model calls (input/output/total tokens,
-duration_s; turns counts both). usage_by_model maps model id to {calls, input_tokens, output_tokens, total_tokens, duration_s} and model_calls lists {n, model, purpose, usage, duration_s, request_id, created_at} (agent purpose = tool name or "no tool call"; verification purposes "blind image reading"/"claims review"); both update everywhere usage_total does. Transcription calls are not tied to a case and stay out of these books; the latest sanitized transcription reply is saved to runtime/last_transcribe_response.json (no key/audio).
+duration_s; turns counts both). usage_by_model maps model id to {calls, input_tokens, output_tokens, total_tokens, duration_s} and model_calls lists {n, model, purpose, usage, duration_s, request_id, created_at} (agent purpose = tool name or "no tool call"; verification purposes "blind image reading"/"claims review"; reader purpose "inspect_image reading", skipped on cache reuse); both update everywhere usage_total does. Transcription calls are not tied to a case and stay out of these books; the latest sanitized transcription reply is saved to runtime/last_transcribe_response.json (no key/audio). Requests re-send a trimmed copy of the conversation: only tool outputs older than AGENT_KEEP_FULL_TURNS turns (default 6) are replaced by a short summary plus their evidence/sim/graph/question ids (the latest submit_report/request_clarification/set_checklist output always stays full); conversation.json on disk stays complete; AGENT_TRIM_CONTEXT=false disables trimming; AGENT_USE_PREVIOUS_RESPONSE stays false (UNCONFIRMED server-side state, probe only).
 Loop statuses: running while a run executes; draft_ready after an accepted
 submit_report; needs_input while a clarification question is pending; paused
 with pause_reason api_error/turn_budget/no_tool_call/interrupted

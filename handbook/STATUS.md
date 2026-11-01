@@ -13,7 +13,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 5 | Independent verification | done (2026-10-31) |
 | 6 | Feedback and tested alternatives | done (2026-10-31) |
 | 7 | Complete user experience | done (2026-11-01) |
-| 8 | Evaluation and submission | pending |
+| 8 | Evaluation and submission | IN PROGRESS step 1 (context cost) |
 
 ## Working now
 - Meta model API adapter: text/image requests, bounded retries, safe records.
@@ -57,6 +57,8 @@ transcription request is CONFIRMED (POST {base}/asr/transcribe), but the
 upload reply shape is CONFIRMED (live test 2026-11-01; fixture
 tests/fixtures/live_transcribe_response.json). Realtime voice contract
 CONFIRMED from the dashboard example; live-tested by the owner on 2026-11-01.
+Still UNCONFIRMED: previous_response_id as server-side state (probe
+scripts/live_probe.py --previous-response added; not used in the loop).
 
 ## Not implemented
 - Remaining tool test_alternative (Milestone 6) and interactive
@@ -170,6 +172,19 @@ evaluate: send the full image only in the first user message and rely on
 crops after; trim old tool outputs; check whether the API supports
 server-side conversation state (e.g. previous_response_id) - confirm
 before use, never guess.
+Step 1 (2026-11-01): old tool outputs are trimmed in the request (short
+summary plus ids; disk stays complete); inspect_image reader calls are now
+counted. Server-side state still UNCONFIRMED (probe added, loop does not
+use it).
+
+## Milestone 8, step 1 status (2026-11-01)
+Done: inspect_image reader usage recorded in the case books (skipped on
+cache reuse); requests re-send a trimmed conversation copy (last 6 turns
+full, latest submit/checklist/clarification output full, older outputs a
+short summary plus ids; disk stays complete; AGENT_TRIM_CONTEXT=false
+disables); per-turn input_items/trimmed recorded; previous_response probe
+mode added (UNCONFIRMED, loop does not use it).
+Pending: owner runs the previous-response probe; exports (step 2).
 
 ## Improvements branch (after Milestone 8)
 Owner will review the UI there.
@@ -613,3 +628,23 @@ expiry, stale pruned at start). Tests: 343 offline tests pass,
 node --check clean on all four scripts.
 Next: Milestone 8, evaluation and submission (cost reduction first, then
 exports, evaluation runner/scorer, held-out run, README and demo).
+2026-11-01: Milestone 8 step 1 (context cost) implemented. No network calls;
+no verification/simulation/evaluation changes. inspect_image reader usage
+is now recorded in the case books (purpose "inspect_image reading";
+skipped on cache reuse). Agent requests re-send a trimmed conversation
+copy: first message, all user messages, all calls and the last 6 turns
+stay full, plus the latest submit/checklist/clarification output; older
+outputs become a short summary plus evidence/sim/graph/question ids
+(conversation.json on disk stays complete; AGENT_TRIM_CONTEXT=false
+disables; AGENT_KEEP_FULL_TURNS=0 trims everything older than the current
+turn). Turns record input_items and trimmed. live_probe gained
+--previous-response (output-only + previous_response_id vs full history,
+UNCONFIRMED; AGENT_USE_PREVIOUS_RESPONSE=false; loop does not use it).
+Files: agent/loop.py, agent_kit/settings.py, agent_kit/tools/inspect_image.py,
+scripts/live_probe.py, .env.example, tests/test_context_cost.py (19 new);
+fake usage added to tests/test_inspect_image.py.
+Tests: 362 offline tests pass (343 + 19),
+.\.venv\Scripts\python.exe -m unittest discover -s tests exit 0.
+Limitations: token savings unmeasured until a live run; trimmed ids cover
+evidence/sim/graph/question keys only; previous_response unprobed.
+Next: owner runs the previous-response probe; milestone 8 step 2 exports.

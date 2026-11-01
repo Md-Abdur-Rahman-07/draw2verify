@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-01 — Milestone 8 step 1: context cost
+inspect_image reader calls are now counted in the usage books (skipped on
+cache reuse). Agent requests re-send a trimmed conversation copy: tool
+outputs older than AGENT_KEEP_FULL_TURNS (default 6) become a short
+summary plus evidence/sim/graph/question ids (latest submit, checklist
+and clarification outputs stay full); conversation.json on disk stays
+complete; AGENT_TRIM_CONTEXT=false disables trimming. Turns record
+input_items and trimmed. New live_probe --previous-response mode
+compares output-only + previous_response_id against full history
+(UNCONFIRMED; loop does not use it; AGENT_USE_PREVIOUS_RESPONSE=false).
+362/362 offline tests pass (19 new).
+
 ## 2026-11-01 — Milestone 7: combined overview, usage rebuild
 Main case card now holds a five-step overview (Analysis, Verification,
 Design, Usage, Downloads); the separate Overview tab is gone and detail
