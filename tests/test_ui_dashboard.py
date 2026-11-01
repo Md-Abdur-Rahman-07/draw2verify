@@ -142,7 +142,7 @@ class DashboardPageTests(unittest.TestCase):
                        'id="step-analysis-status"',
                        'id="step-checks"', 'id="step-design-alts"',
                        'id="step-usage-models"',
-                       'Available in Milestone 8.',
+                       'Download selected design', 'id="dl-all"',
                        'id="verify-history"', 'id="delete-case"',
                        'id="delete-confirm"', 'id="delete-yes"',
                        'id="delete-no"', 'id="image-name"',

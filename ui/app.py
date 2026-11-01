@@ -1,5 +1,5 @@
 """Local scaffold UI. Live agent runs execute in a background worker."""
-import io, json, math, re, time, wave
+import io, json, math, re, time, wave, zipfile
 from threading import RLock
 from urllib.parse import urlsplit
 from flask_sock import Sock
@@ -11,6 +11,7 @@ from agent_kit.errors import ConfigError, FeatureNotImplemented, ModelResponseEr
 from agent_kit.tools.context import ToolContext, ToolError
 from agent_kit.voice_stream import relay_voice_stream
 from agent.loop import verification_feedback
+from exports import package as export_package, parts_csv, schematic_pdf, sim_zip
 from ui.demo import transition
 from ui.jobs import start_investigate, start_resume, start_verify, recover_interrupted, is_active, JobConflict
 app = Flask(__name__, template_folder='templates', static_folder='static')
@@ -595,6 +596,33 @@ def answer(case_id):
         return jsonify(public), 202
 @app.get('/api/cases/<case_id>/image')
 def get_image(case_id): return send_file(directory(case_id)/'original.png')
+_EXPORT_FILES = {'schematic.pdf': ('schematic', 'pdf', 'application/pdf'),
+                 'parts.csv': ('parts', 'csv', 'text/csv'),
+                 'simulation.zip': ('simulation', 'zip', 'application/zip')}
+@app.get('/api/cases/<case_id>/export/<name>')
+def export_file(case_id, name):
+    if name not in _EXPORT_FILES and name != 'all.zip':
+        abort(404)
+    load(case_id)
+    bundle = export_package.resolve_export(case_id)
+    if name == 'all.zip':
+        files = export_package.build_package(
+            case_id, bundle['case'].get('selected'))['files']
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as archive:
+            for fname, data in files.items():
+                archive.writestr(fname, data)
+        return send_file(
+            io.BytesIO(buf.getvalue()), mimetype='application/zip',
+            as_attachment=True, download_name=export_package.export_filename(
+                bundle, 'all', 'zip'))
+    kind, extension, mimetype = _EXPORT_FILES[name]
+    builders = {'schematic': schematic_pdf.build, 'parts': parts_csv.build,
+                'simulation': sim_zip.build}
+    return send_file(
+        io.BytesIO(builders[kind](bundle)), mimetype=mimetype,
+        as_attachment=True, download_name=export_package.export_filename(
+            bundle, kind, extension))
 @app.post('/api/cases/<case_id>/task')
 def task(case_id):
     with LOCK:

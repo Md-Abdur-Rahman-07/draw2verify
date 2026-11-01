@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-01 — Milestone 8 step 2: exports for the selected design
+Exports use case["selected"] (original or a latest-report alternative):
+that exact immutable graph version plus its cited completed non-stale
+sims. New schematic PDF (reportlab, A4 landscape, mirrors the browser
+layout), parts CSV (E24/E12 suggestions marked confirm; ratings only
+from the version's op sim) and simulation ZIP (README with ngspice -b,
+per-sim netlist/result/samples/log, graph/report/verification JSON,
+sha256 manifest), plus an all.zip bundle. Every file states design,
+version + sha, report, verification result, goal status, assumptions,
+date and the aid-only line; failed/unverified designs keep their real
+status. Routes GET /api/cases/<id>/export/<name> (400 when no report);
+UI download buttons enabled when a report exists. Probe recorded:
+previous_response_id CONFIRMED with no billing benefit (642 vs 648
+tokens), stays disabled. 378/378 offline tests pass (15 new).
+
 ## 2026-11-01 — Milestone 8 step 1: context cost
 inspect_image reader calls are now counted in the usage books (skipped on
 cache reuse). Agent requests re-send a trimmed conversation copy: tool

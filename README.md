@@ -26,6 +26,9 @@ Realtime voice transcription streams microphone audio over a WebSocket
 API key never reaches the browser. It needs the flask-sock and websockets
 packages from requirements.txt (installed by the setup above) and works
 with the same launcher; the record-then-upload endpoint stays as fallback.
+Selected-design exports (schematic PDF, parts CSV, simulation ZIP) are
+served from GET /api/cases/<id>/export/<name> and need the reportlab
+package from requirements.txt (installed by the setup above).
 
 ## Main folders
 ```text

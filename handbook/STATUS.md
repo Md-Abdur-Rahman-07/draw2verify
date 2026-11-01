@@ -13,7 +13,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 5 | Independent verification | done (2026-10-31) |
 | 6 | Feedback and tested alternatives | done (2026-10-31) |
 | 7 | Complete user experience | done (2026-11-01) |
-| 8 | Evaluation and submission | IN PROGRESS step 1 (context cost) |
+| 8 | Evaluation and submission | IN PROGRESS (steps 1-2 done; evaluation runner next) |
 
 ## Working now
 - Meta model API adapter: text/image requests, bounded retries, safe records.
@@ -57,8 +57,11 @@ transcription request is CONFIRMED (POST {base}/asr/transcribe), but the
 upload reply shape is CONFIRMED (live test 2026-11-01; fixture
 tests/fixtures/live_transcribe_response.json). Realtime voice contract
 CONFIRMED from the dashboard example; live-tested by the owner on 2026-11-01.
-Still UNCONFIRMED: previous_response_id as server-side state (probe
-scripts/live_probe.py --previous-response added; not used in the loop).
+previous_response_id contract CONFIRMED (no billing benefit observed):
+live probe 2026-11-01: previous_response_id WORKS functionally but saved
+almost no input tokens (turn 2: 642 vs 648 with full history), so it stays
+disabled (AGENT_USE_PREVIOUS_RESPONSE=false); context trimming is the cost
+measure.
 
 ## Not implemented
 - Remaining tool test_alternative (Milestone 6) and interactive
@@ -174,17 +177,24 @@ server-side conversation state (e.g. previous_response_id) - confirm
 before use, never guess.
 Step 1 (2026-11-01): old tool outputs are trimmed in the request (short
 summary plus ids; disk stays complete); inspect_image reader calls are now
-counted. Server-side state still UNCONFIRMED (probe added, loop does not
-use it).
+counted. Server-side state CONFIRMED with no billing benefit (probe
+2026-11-01: 642 vs 648 input tokens), so it stays disabled.
 
-## Milestone 8, step 1 status (2026-11-01)
-Done: inspect_image reader usage recorded in the case books (skipped on
-cache reuse); requests re-send a trimmed conversation copy (last 6 turns
-full, latest submit/checklist/clarification output full, older outputs a
-short summary plus ids; disk stays complete; AGENT_TRIM_CONTEXT=false
-disables); per-turn input_items/trimmed recorded; previous_response probe
-mode added (UNCONFIRMED, loop does not use it).
-Pending: owner runs the previous-response probe; exports (step 2).
+## Milestone 8 status (2026-11-01)
+Step 1 done: inspect_image reader usage recorded in the case books
+(skipped on cache reuse); requests re-send a trimmed conversation copy
+(last 6 turns full, latest submit/checklist/clarification output full,
+older outputs a short summary plus ids; disk stays complete;
+AGENT_TRIM_CONTEXT=false disables); per-turn input_items/trimmed
+recorded; previous_response probe CONFIRMED with no billing benefit, so
+it stays disabled.
+Step 2 done: exports for the selected design (schematic PDF, parts CSV,
+simulation ZIP, all.zip) via GET /api/cases/<id>/export/<name>; UI
+download buttons enabled when a report exists. Every file states the
+selected design, graph version + sha, report id, verification result,
+goal status, assumptions, date and the aid-only line; failed/unverified
+designs keep their real status.
+Pending: evaluation runner/scorer, held-out run, README and demo.
 
 ## Improvements branch (after Milestone 8)
 Owner will review the UI there.
@@ -648,3 +658,31 @@ Tests: 362 offline tests pass (343 + 19),
 Limitations: token savings unmeasured until a live run; trimmed ids cover
 evidence/sim/graph/question keys only; previous_response unprobed.
 Next: owner runs the previous-response probe; milestone 8 step 2 exports.
+2026-11-01: Milestone 8 step 2 (exports for the selected design)
+implemented. No network calls; no agent/tool/verification/simulation
+changes. exports/package.py resolves case["selected"] to its immutable
+graph version plus cited completed non-stale sims and builds honest
+status lines (design, version + sha, report, verification, goal,
+assumptions, date, aid-only line). Schematic PDF (reportlab, A4
+landscape) mirrors the browser layout rule via exports/schematic_layout.py
+pure-data port. Parts CSV (E24 resistors / E12 capacitors, suggestions
+marked confirm; ratings only from the version's op sim). Simulation ZIP
+(README with ngspice -b, per-sim netlist/result/samples/log folders,
+graph/report/verification JSON, sha256 manifest; our model cards only).
+Routes GET /api/cases/<id>/export/schematic.pdf|parts.csv|simulation.zip|
+all.zip, safe filenames draw2verify_<stem>_<design>_v<N>_<kind>.<ext>;
+400 when no report. UI download buttons enabled when a report exists,
+plus "Download selected design" with a "Downloads for:" label. Probe
+recorded: previous_response_id CONFIRMED, no billing benefit, stays
+disabled.
+Files: exports/package.py, exports/schematic_layout.py,
+exports/schematic_pdf.py, exports/parts_csv.py, exports/sim_zip.py,
+ui/app.py, ui/templates/index.html, ui/static/app.js, requirements.txt
+(reportlab>=4,<5), tests/test_exports.py (15 new).
+Tests: 378 offline tests pass,
+.\.venv\Scripts\python.exe -m unittest discover -s tests exit 0;
+node --check clean on app.js.
+Limitations: PDF layout mirrors the browser rule (no manual placement);
+CSV ratings need an op sim of the selected version; ZIP embeds stored or
+regenerated netlists only.
+Next: milestone 8 evaluation runner/scorer, held-out run, README, demo.

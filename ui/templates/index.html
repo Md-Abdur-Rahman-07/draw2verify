@@ -113,11 +113,13 @@
 <div class="step">
 <h4>5 · Downloads</h4>
 <div class="actions">
-<button type="button" disabled>Schematic PDF</button>
-<button type="button" disabled>Parts list CSV</button>
-<button type="button" disabled>Simulation ZIP</button>
+<button type="button" id="dl-schematic" disabled>Schematic PDF</button>
+<button type="button" id="dl-parts" disabled>Parts list CSV</button>
+<button type="button" id="dl-sim" disabled>Simulation ZIP</button>
+<button type="button" id="dl-all" class="primary" disabled>Download selected design</button>
 </div>
-<p class="muted">Available in Milestone 8.</p>
+<p id="dl-design" class="muted"></p>
+<p class="muted">Prototype aid only: not a PCB layout and not a hardware test.</p>
 <p class="muted">Demo outcomes are never construction-ready files.</p>
 </div>
 </article>

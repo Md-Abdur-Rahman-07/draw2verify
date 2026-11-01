@@ -131,7 +131,7 @@ class Step1PageTests(unittest.TestCase):
                        'id="working-line"', 'id="usage-summary"',
                        'Model usage for this case', 'id="show-demos"',
                        'id="sidebar"', 'role="tablist"',
-                       'Available in Milestone 8.',
+                       'Download selected design', 'id="dl-all"',
                        'id="tab-technical"', 'Show demo cases'):
             self.assertIn(marker, page)
 
