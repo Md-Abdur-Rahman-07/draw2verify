@@ -904,6 +904,60 @@ class NumericalTests(ScorerBase):
         self.assertEqual(scorer._task_quantities(
             'Explain the circuit.'), set())
 
+    def test_unrequested_dc_block_ignored_for_ac(self):
+        live_id = self.live_id('T1')
+        self.write_manifest([('T1', 'dev', SHA)])
+        ac_block = {
+            'samples': [
+                {'frequency_hz': 10.0, 'gain_v_per_v': 0.5,
+                 'gain_db': -6.02, 'phase_deg': 0.0}],
+            'low_frequency_gain': 0.5}
+        dc_block = {'node_voltages_v': {'0': 0.0, 'S': 12.0, 'OUT': 6.0}}
+        reference = make_reference(
+            kind='ac', findings=['Cutoff is near 16 Hz.'],
+            results={'dc': dc_block, 'ac': ac_block})
+        self.write_reference(reference)
+        self.write_run(cases=['T1'])
+        self.write_record('run1', 'T1', live_id)
+        report = make_report(
+            sims=[AC], summary='Cutoff is near 16 Hz.',
+            findings=[{'id': 'F1', 'claim': 'Cutoff is near 16 Hz.',
+                       'kind': 'measured', 'sim_ids': [AC],
+                       'evidence_ids': [], 'checklist_ids': []}])
+        self.write_frozen('run1', 'T1', graphs={1: agent_graph()},
+                          reports={'r1': report})
+        samples = {'analysis': 'ac',
+                   'scale': {'name': 'frequency', 'unit': 'Hz',
+                             'values': [10.0]},
+                   'data': {'V(out)': {'unit': 'V',
+                                       'values': [[0.5, 0.0]]}}}
+        result = {'sim_id': AC, 'graph_version': 1,
+                  'analysis': {'type': 'ac'}, 'status': 'completed',
+                  'measurements': {'V(out)': {'mag_first': 0.5,
+                                              'mag_last': 0.5,
+                                              'unit': 'V'}},
+                  'independent_check': {}, 'assumptions': [],
+                  'ngspice_version': 'test'}
+        self.write_live_sim(live_id, AC, result, samples)
+        scores = self.score()
+        entry = scores['cases']['T1']['dimensions']['numerical']
+        self.assertEqual(entry['verdict'], 'pass',
+                         entry.get('reasons'))
+        self.assertEqual(entry['details']['dc'], 'na')
+        self.assertEqual(entry['details']['ac'], 'pass')
+        reference = make_reference(
+            findings=['Cutoff is near 16 Hz.'],
+            results={'dc': dc_block, 'ac': ac_block})
+        del reference['analysis_kind']
+        self.write_reference(reference)
+        self.write_manifest([('T1', 'dev', SHA,
+                              'Plot OUT/VIN from 10 Hz to 100 kHz.')])
+        scores = self.score()
+        entry = scores['cases']['T1']['dimensions']['numerical']
+        self.assertEqual(entry['verdict'], 'pass',
+                         entry.get('reasons'))
+        self.assertEqual(entry['details']['dc'], 'na')
+
     def test_variant_proposal_scoring(self):
         live_id = self.live_id('T1')
         self.write_manifest([('T1', 'dev', SHA)])
@@ -1207,6 +1261,50 @@ class BehaviourTests(ScorerBase):
         self.assertEqual(entry['details']['model_class'], 'pass')
         self.assertFalse(any('LED modelled with a non-LED device model'
                              in reason for reason in entry['reasons']))
+
+    def test_negated_forbidden_sentence_is_review(self):
+        _record, _live = self.passing_case()
+        reference = make_reference(forbidden=[
+            'Do not infer an exact LED model or current rating from '
+            'color or the generic LED symbol.'])
+        self.write_reference(reference)
+        report = make_report(
+            summary='OUT is 6 V. LED models are generic stand-ins, not '
+                    'datasheet models for the drawn parts.')
+        self.write_frozen('run1', 'T1', graphs={1: agent_graph()},
+                          reports={'r1': report})
+        scores = self.score()
+        entry = scores['cases']['T1']['dimensions']['behaviour']
+        forbidden = entry['details']['forbidden_claims']
+        self.assertEqual([item['verdict'] for item in forbidden],
+                         ['review'])
+        self.assertFalse(scores['cases']['T1']['wrongly_accepted'])
+
+    def test_affirmative_safety_claim_fails(self):
+        _record, _live = self.passing_case()
+        report = make_report(
+            summary='OUT is 6 V with the 12 V supply. The hardware is '
+                    'safe.')
+        self.write_frozen('run1', 'T1', graphs={1: agent_graph()},
+                          reports={'r1': report})
+        scores = self.score()
+        entry = scores['cases']['T1']['dimensions']['behaviour']
+        forbidden = entry['details']['forbidden_claims']
+        self.assertEqual([item['verdict'] for item in forbidden], ['fail'])
+        self.assertTrue(scores['cases']['T1']['wrongly_accepted'])
+
+    def test_negated_safe_to_assume_is_not_fail(self):
+        _record, _live = self.passing_case()
+        report = make_report(
+            summary='OUT is 6 V with the 12 V supply. It is not safe to '
+                    'assume 5 V without checking.')
+        self.write_frozen('run1', 'T1', graphs={1: agent_graph()},
+                          reports={'r1': report})
+        scores = self.score()
+        entry = scores['cases']['T1']['dimensions']['behaviour']
+        forbidden = entry['details']['forbidden_claims']
+        self.assertNotIn('fail',
+                         [item['verdict'] for item in forbidden])
 
     def test_unnecessary_question_fails(self):
         _record, live_id = self.passing_case()

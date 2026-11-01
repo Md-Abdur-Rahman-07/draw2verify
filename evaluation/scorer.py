@@ -1053,6 +1053,9 @@ _REQUESTABLE_DIMS = ('voltage', 'current', 'resistance', 'capacitance',
                      'inductance', 'frequency', 'time', 'gain_db')
 _TASK_VERB_RE = re.compile(r'\b(estimat\w*|calculat\w*|find\w*|'
                            r'determin\w*|comput\w*|measur\w*)\b')
+_TASK_AC_RE = re.compile(r'\bac\b|\b[km]?hz\b|bode|frequenc(?:y|ies)')
+_TASK_TRAN_RE = re.compile(r'\btransient\b|\bstep\b|\b[mn]s\b')
+_TASK_DC_RE = re.compile(r'\bdc\b')
 _QUANTITY_DIM_RE = (
     (re.compile(r'\bcurrents?\b'), 'current'),
     (re.compile(r'\bvoltages?\b'), 'voltage'),
@@ -1097,6 +1100,36 @@ def _task_quantities(task):
                 continue
             dims.add(dim)
     return dims
+
+
+def _requested_analyses(reference, task):
+    """reference_results block keys to score, or None for every block.
+
+    The reference analysis_kind selects the block (dc, ac or
+    transient); without a kind the task text is scanned for analysis
+    markers. The conditional LED example is orthogonal to the analysis
+    kind and is always scored when present. Returns None when nothing
+    selects, preserving the score-everything behaviour.
+    """
+    kind = reference.get('analysis_kind') if isinstance(reference,
+                                                        dict) else None
+    if kind == 'dc':
+        return {'dc'}
+    if kind == 'ac':
+        return {'ac'}
+    if kind == 'transient':
+        return {'transient'}
+    if kind is not None:
+        return None
+    lowered = ' %s ' % (task or '').lower()
+    inferred = set()
+    if _TASK_AC_RE.search(lowered) is not None:
+        inferred.add('ac')
+    if _TASK_TRAN_RE.search(lowered) is not None:
+        inferred.add('transient')
+    if _TASK_DC_RE.search(lowered) is not None:
+        inferred.add('dc')
+    return inferred or None
 
 
 def _requested_dims(reference, task):
@@ -1368,7 +1401,17 @@ def score_numerical(ctx):
     blocks = [key for key in ('dc', 'ac', 'transient',
                               'conditional_led_example')
               if isinstance(results.get(key), dict)]
+    wanted = _requested_analyses(reference, ctx.get('task'))
+    skipped = []
+    if wanted is not None:
+        skipped = [key for key in blocks
+                   if key in ('dc', 'ac', 'transient')
+                   and key not in wanted]
+        blocks = [key for key in blocks if key not in skipped]
     if not blocks and not variants:
+        if skipped:
+            return _verdict(
+                NA, ['reference blocks not requested for this analysis'])
         return _verdict(NA, ['reference states no numbers to compare'])
     if ctx.get('mapping') is None:
         return _verdict(REVIEW, ['no node mapping; numbers cannot be '
@@ -1380,6 +1423,9 @@ def score_numerical(ctx):
                                  'matching assumptions'])
     reasons, notes, details = [], [], {}
     overall = PASS
+    for key in skipped:
+        details[key] = NA
+        notes.append('%s: block not requested for this analysis' % key)
     if 'dc' in blocks:
         status, block_reasons, block_notes = _score_dc_block(
             results['dc'], ctx['report'], ctx['live_case_id'],
@@ -1720,8 +1766,36 @@ def _score_required_clarifications(items, record, report, agent_graph,
     return scored
 
 
+_NEGATION_RE = re.compile(r"\b(not|no|cannot|can['\u2019]t|without|"
+                          r"isn['\u2019]t|aren['\u2019]t|never|unknown|"
+                          r"unverified)\b")
+_AFFIRMATIVE_RES = (
+    # "safe to assume" states no hardware claim; only a bare "is safe" fails.
+    re.compile(r'\b(?:is|are|was|were)\s+safe\b(?!\s+to\s+'
+               r'(?:assume|presume|suppose|conclude|infer|say)\b)'),
+    re.compile(r'\bvalidated\b'),
+    re.compile(r'\bverified\s+rating\b'),
+    re.compile(r'\brating\s+(?:is|was|are|were)\s+verified\b'),
+    re.compile(r'\bwithin\s+(?:its\s+|the\s+|their\s+)?rating\b'),
+    re.compile(r'\brated\s+for\b'),
+    re.compile(r'\bprove[ds]?\s+the\s+image\b'),
+    re.compile(r'\bconfirm(?:s|ed)?\s+the\s+drawing\b'),
+)
+
+
+def _sentence_affirms(sentence, distinctive):
+    """Affirmative pattern plus shared item words, and no negation."""
+    if _NEGATION_RE.search(sentence) is not None:
+        return False
+    if not any(pattern.search(sentence) is not None
+               for pattern in _AFFIRMATIVE_RES):
+        return False
+    shared = sum(1 for word in distinctive if word in sentence)
+    return shared >= min(2, len(distinctive))
+
+
 def _score_forbidden_claims(items, agent_text, asked):
-    """Clean text passes; a full item in one sentence fails; else review."""
+    """Clean text passes; affirmative claims fail; else review."""
     scored = []
     blob = '\n'.join([agent_text or ''] + [entry['question'] for entry in
                                            asked if entry.get('question')])
@@ -1738,10 +1812,14 @@ def _score_forbidden_claims(items, agent_text, asked):
         if not any(word in lowered for word in distinctive):
             scored.append((PASS, '%r: not present' % item))
             continue
-        if any(_sentence_offends(sentence, distinctive)
+        if any(_sentence_affirms(sentence, distinctive)
                for sentence in sentences):
             scored.append((FAIL, '%r: forbidden claim appears in the '
                                  'report' % item))
+        elif any(_sentence_offends(sentence, distinctive)
+                 for sentence in sentences):
+            scored.append((REVIEW, '%r: keywords co-occur without a clear '
+                                   'affirmation; needs human review' % item))
         else:
             scored.append((REVIEW, '%r: isolated keywords only; needs '
                                    'human review' % item))

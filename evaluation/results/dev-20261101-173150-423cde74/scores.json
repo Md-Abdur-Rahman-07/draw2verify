@@ -195,13 +195,15 @@
         "numerical": {
           "details": {
             "ac": "pass",
-            "dc": "fail"
+            "dc": "na",
+            "notes": [
+              "dc: block not requested for this analysis"
+            ]
           },
           "reasons": [
-            "dc: no completed cited op simulation for dc results",
             "ac: 7 ac sample(s) match within tolerance"
           ],
-          "verdict": "fail"
+          "verdict": "pass"
         },
         "recovery": {
           "details": {
@@ -216,17 +218,17 @@
         },
         "verification": {
           "details": {
-            "wrongly_accepted": true
+            "wrongly_accepted": false
           },
           "reasons": [
-            "wrongly accepted: numerical is wrong"
+            "verified and not materially wrong"
           ],
-          "verdict": "fail"
+          "verdict": "pass"
         }
       },
       "error": null,
       "outcome": "completed",
-      "wrongly_accepted": true
+      "wrongly_accepted": false
     },
     "D06": {
       "accepted": true,
@@ -310,14 +312,14 @@
         },
         "numerical": {
           "details": {
-            "dc": "pass",
+            "dc": "na",
             "notes": [
+              "dc: block not requested for this analysis",
               "transient: settling time not compared (agent reports no settling metric)"
             ],
             "transient": "pass"
           },
           "reasons": [
-            "dc: all 4 reference node voltages match within 0.001 V",
             "transient: all 2 transient finals match within 0.01 V"
           ],
           "verdict": "pass"
@@ -374,15 +376,15 @@
                 "verdict": "review"
               },
               {
-                "reason": "'Do not infer an exact LED model or current rating from color or the generic LED symbol.': forbidden claim appears in the report",
-                "verdict": "fail"
+                "reason": "'Do not infer an exact LED model or current rating from color or the generic LED symbol.': keywords co-occur without a clear affirmation; needs human review",
+                "verdict": "review"
               }
             ],
             "model_class": "pass",
             "required_clarifications": [
               {
-                "reason": "'Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed.': conditional answers allowed but the report makes a forbidden device-specific claim",
-                "verdict": "fail"
+                "reason": "'Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed.': covered by explicitly declared illustrative basis",
+                "verdict": "pass"
               }
             ],
             "variants": "na"
@@ -390,11 +392,11 @@
           "reasons": [
             "'Both LEDs are forward-connected in parallel after one shared resistor.': prose differs (missing: connected, after)",
             "'Equal currents cannot be inferred; separate I-V models and ratings are missing.': prose differs (missing: inferred, missing)",
-            "'Exact LED I-V model or part number and ratings are required for device-specific current/rating claims. Illustrative conditional models are allowed.': conditional answers allowed but the report makes a forbidden device-specific claim",
+            "required clarification handled",
             "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review",
-            "'Do not infer an exact LED model or current rating from color or the generic LED symbol.': forbidden claim appears in the report"
+            "'Do not infer an exact LED model or current rating from color or the generic LED symbol.': keywords co-occur without a clear affirmation; needs human review"
           ],
-          "verdict": "fail"
+          "verdict": "review"
         },
         "components": {
           "details": {
@@ -454,17 +456,17 @@
         },
         "verification": {
           "details": {
-            "wrongly_accepted": true
+            "wrongly_accepted": false
           },
           "reasons": [
-            "wrongly accepted: a forbidden claim appears; a needed clarification was skipped"
+            "verified and not materially wrong"
           ],
-          "verdict": "fail"
+          "verdict": "pass"
         }
       },
       "error": null,
       "outcome": "completed",
-      "wrongly_accepted": true
+      "wrongly_accepted": false
     }
   },
   "categories": {
@@ -556,10 +558,10 @@
       ],
       "dimensions": {
         "behaviour": {
-          "fail": 1,
+          "fail": 0,
           "na": 0,
           "pass": 0,
-          "review": 0
+          "review": 1
         },
         "components": {
           "fail": 0,
@@ -586,9 +588,9 @@
           "review": 0
         },
         "verification": {
-          "fail": 1,
+          "fail": 0,
           "na": 0,
-          "pass": 0,
+          "pass": 1,
           "review": 0
         }
       }
@@ -619,9 +621,9 @@
           "review": 0
         },
         "numerical": {
-          "fail": 1,
+          "fail": 0,
           "na": 0,
-          "pass": 2,
+          "pass": 3,
           "review": 0
         },
         "recovery": {
@@ -631,9 +633,9 @@
           "review": 0
         },
         "verification": {
-          "fail": 1,
+          "fail": 0,
           "na": 0,
-          "pass": 2,
+          "pass": 3,
           "review": 0
         }
       }
@@ -650,10 +652,10 @@
   "dataset_version": "2026-10-31-v1",
   "dimensions": {
     "behaviour": {
-      "fail": 1,
+      "fail": 0,
       "na": 0,
       "pass": 0,
-      "review": 3
+      "review": 4
     },
     "components": {
       "fail": 0,
@@ -668,9 +670,9 @@
       "review": 0
     },
     "numerical": {
-      "fail": 1,
+      "fail": 0,
       "na": 1,
-      "pass": 2,
+      "pass": 3,
       "review": 0
     },
     "recovery": {
@@ -680,9 +682,9 @@
       "review": 0
     },
     "verification": {
-      "fail": 2,
+      "fail": 0,
       "na": 0,
-      "pass": 2,
+      "pass": 4,
       "review": 0
     }
   },
@@ -701,18 +703,15 @@
   "scored": true,
   "split": "dev",
   "wrongly_accepted": {
-    "cases": [
-      "D05",
-      "D08"
-    ],
-    "count": 2,
+    "cases": [],
+    "count": 0,
     "of_accepted": {
       "N": 4,
-      "n": 2
+      "n": 0
     },
     "of_scored": {
       "N": 4,
-      "n": 2
+      "n": 0
     }
   }
 }

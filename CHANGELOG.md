@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-01 — Milestone 8: scorer false-failure fixes (D05 blocks, D08 negation)
+Dev run D03/D05/D06/D08: all 4 agent answers correct, but the scorer
+failed D05 on an unrequested dc block and D08 on negated forbidden
+keywords. Fixes: numerical scores only the reference_results blocks for
+the requested analyses (analysis_kind, else task inference); forbidden
+items fail only on affirmative patterns with no negation in the sentence,
+co-occurrence alone is needs-review. All three dev runs re-scored
+offline: D05 numerical pass, D08 behaviour review, neither wrongly
+accepted; earlier D07 stays wrongly accepted. 489/489 offline tests pass
+(4 new).
+
 ## 2026-11-01 — Milestone 8: scorer strictness (requested quantity, LED model class)
 The earlier D07 (no numbers although the task asks to estimate LED
 current; red LED simulated with 1N4148) failed too softly as

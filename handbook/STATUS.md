@@ -264,6 +264,14 @@ fails instead of needs-review. New rules: a requested dimension with no
 reported number fails numerical as "requested quantity not given" (material:
 wrongly accepted if verified); an LED on a non-LED device model fails
 behaviour (wrongly accepted if verified). Re-run D07 unchanged (pass).
+Dev run dev-20261101-173150-423cde74 (D03/D05/D06/D08): all 4 agent
+answers correct; scorer false-failed D05 (unrequested dc block) and D08
+(negated forbidden keywords). Fixes done: numerical scores only the
+reference_results blocks for the requested analyses (analysis_kind, else
+task inference); forbidden "fail" only for affirmative patterns with no
+negation in the sentence, co-occurrence alone is needs-review. All three
+dev runs re-scored: D05 numerical pass, D08 behaviour review, neither
+wrongly accepted; earlier D07 stays wrongly accepted.
 Pending: held-out run, README and demo.
 
 ## Improvements branch (after Milestone 8)
@@ -978,5 +986,42 @@ Tests: 485 offline tests pass (481 + 4),
 Limitations: calculated derivations still not re-derived; power units (W)
 not parseable so never requested; behaviour prose matching stays
 keyword-based.
+Next: milestone 8 held-out run, README, demo.
+
+2026-11-01: Milestone 8 scorer false-failure fixes implemented. No API
+requests; scorer only. Dev run dev-20261101-173150-423cde74 (D03, D05,
+D06, D08): agent answers correct in all 4 cases, but the scorer failed
+D05 (reference kind ac carries a dc block of operating-point trivia;
+"no completed cited op simulation" failed a case whose task asks only
+for AC gains) and D08 (forbidden LED-model item failed on keyword
+co-occurrence in careful negated prose: "generic stand-ins, not
+datasheet models"). Fixes, all in evaluation/scorer.py: (1) numerical
+scores only the reference_results blocks for the requested analyses —
+analysis_kind selects dc/ac/transient, else the task text is scanned
+for analysis markers (AC/Hz/Bode/frequency, transient/step/ms/ns, DC);
+other blocks are recorded not applicable with a note, and the
+conditional LED example stays orthogonal (always scored when present),
+per "compare requested measurements only". (2) forbidden items fail
+only on affirmative patterns (is/are/was/were safe except "safe to
+assume", validated, verified/rating and rating-is-verified, within
+[its] rating, rated for, prove(s/d) the image, confirm(s/ed) the
+drawing) sharing item keywords with no negation word (not, no,
+cannot, can't, without, isn't, aren't, never, unknown, unverified)
+in the same sentence; keyword co-occurrence alone is now needs-review
+with its own message, and only fail counts toward wrongly accepted
+(no verification change needed). All three dev runs re-scored
+offline: D05 numerical pass (ac, dc not applicable), D08 behaviour
+review with clarification handled and verification pass, neither
+wrongly accepted; D03/D06 unchanged; earlier D07 stays wrongly
+accepted (missing requested numbers, non-LED model) with its
+runner-v1 note; re-run D07 unchanged.
+Files: evaluation/scorer.py, tests/test_scorer.py (4 new:
+unrequested dc ignored incl. kind-absent task inference, negated
+forbidden sentence review, affirmative safety fail, negated
+safe-to-assume not fail), handbook/CONTRACTS.md.
+Tests: 489 offline tests pass (485 + 4),
+.\.venv\Scripts\python.exe -m unittest discover -s tests exit 0.
+Limitations: analysis inference is keyword-based (all real references
+carry analysis_kind); behaviour prose matching stays keyword-based.
 Next: milestone 8 held-out run, README, demo.
 
