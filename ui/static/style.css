@@ -314,7 +314,41 @@ button.primary {
 
 #voice-status:empty { display: none; }
 
-#voice-partial:empty, #voice-note:empty { display: none; }
+#voice-note:empty { display: none; }
+
+/* Live transcription mirror: overlays the textarea exactly while recording
+ * (same font, size, line height, padding, border and width). Existing text
+ * shows in the normal colour, this recording's words in muted grey. */
+#task-mirror {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 10px 56px 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#task-mirror .mirror-base { color: var(--text); }
+
+#task-mirror .mirror-live { color: var(--muted); }
+
+#task-input.recording {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: transparent;
+}
+
+#task-input.recording::placeholder { color: transparent; }
 
 /* Small "model working" dot next to live labels. Neutral grey only; the
  * prefers-reduced-motion rule below disables the pulse. */

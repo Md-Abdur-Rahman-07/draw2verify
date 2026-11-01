@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-01 — milestone 7, step 4 follow-up: live words inside the task box
+Owner request: while recording, streamed words now appear INSIDE the
+task box in muted grey via a mirror overlay (same font, padding,
+wrapping and scroll as the textarea; box read-only with hidden caret
+while shown) instead of a separate line below; on stop the recorded
+words commit to normal text colour and the box regains focus at the
+end. Errors keep received finals and show plain words. No server
+changes. 311/311 offline tests pass (markers updated, no new tests).
+
 ## 2026-11-01 — milestone 7, step 4: realtime voice, working labels
 Upload reply shape CONFIRMED from the owner's live reply (saved as a
 test fixture). Real-time voice via Muse Voice streaming: a server relay

@@ -34,10 +34,10 @@
 <label for="task-input">Your question or goal</label>
 <div class="task-wrap">
 <textarea id="task-input" name="task" rows="4" placeholder="Why does OUT drop when I connect the load?"></textarea>
+<div id="task-mirror" aria-hidden="true" hidden></div>
 <button type="button" id="mic-btn" aria-label="Record voice instruction" title="Record voice instruction"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="1" width="6" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 9 a6 6 0 0 0 12 0 M10 15 v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </div>
 <p id="voice-status" class="muted" role="status"></p>
-<p id="voice-partial" class="muted" aria-live="polite"></p>
 <p id="voice-note" class="muted"></p>
 <div class="actions"><button class="primary" type="submit" id="investigate-new">Analyze circuit</button></div>
 <p class="muted">One click creates the case and starts the investigation.</p>

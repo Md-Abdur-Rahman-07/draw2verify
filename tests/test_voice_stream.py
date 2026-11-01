@@ -404,19 +404,22 @@ class Step4PageTests(unittest.TestCase):
 
     def test_voice_live_elements_present(self):
         page = self.page()
-        for marker in ('id="voice-partial"', 'id="voice-note"',
+        for marker in ('id="task-mirror"', 'id="voice-note"',
                        'id="voice-status"', 'id="mic-btn"'):
             self.assertIn(marker, page)
+        self.assertNotIn('voice-partial', page)
 
     def test_streaming_markers_in_script(self):
         script = self.script('app.js')
         for marker in ('pcm-capture', 'Muse Voice listening…',
                        'Muse Voice transcribing…',
                        'Live transcription unavailable; recording instead.',
-                       '{"type":"stop"}', 'voice-partial',
+                       '{"type":"stop"}', 'task-mirror',
+                       'showMirror', 'renderMirror', 'commitVoiceText',
                        'startStreamVoice', 'fallbackToUpload',
                        'endStreamSession'):
             self.assertIn(marker, script)
+        self.assertNotIn('voice-partial', script)
 
     def test_friendly_names_including_voice(self):
         script = self.script('app.js')

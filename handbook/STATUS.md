@@ -155,6 +155,11 @@ always closed), browser capture with an AudioWorklet posting 3840-byte
 PCM chunks, live partial line + finals into the task box, automatic
 fallback to record-then-upload, consistent Muse Spark/Wonder/Voice
 working labels with a neutral pulse dot. Upload endpoint kept.
+Follow-up (same day): streamed words appear INSIDE the task box in
+muted grey via a mirror overlay while recording (box read-only, caret
+hidden); on stop the words commit to normal colour with focus at the
+end; the separate partial line is removed; errors keep finals. No
+server changes.
 Pending: live test of a real upstream socket (sandbox forbids
 listen(); unit-tested with stub sockets instead).
 
@@ -533,5 +538,23 @@ from the dashboard example only; sandbox forbids listen(), so even the
 localhost relay smoke test could not run); WS route needs a
 WebSocket-capable server (standard launcher works via simple-websocket
 werkzeug mode); unconfirmed partials never enter the task box.
+Next: live voice test with the owner, then Milestone 8 (downloads) or
+the improvements branch.
+
+2026-11-01: milestone 7, step 4 follow-up (in-box live words)
+implemented. No network calls; no server changes. Streamed words now
+render inside the task box in muted grey through a mirror overlay
+instead of a separate partial line.
+Files: ui/templates/index.html (task-mirror div, partial line removed),
+ui/static/style.css (overlay styles, muted live colour, read-only
+overlay mode), ui/static/app.js (base/finals/partial state, show /
+render / commit helpers, scroll sync, focus at end, error keeps
+finals, textContent only), tests/test_voice_stream.py (overlay markers,
+negative voice-partial checks).
+Tests: 311 offline tests pass (markers updated, no new tests),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0;
+node --check clean on app.js.
+Limitations: exact overlay/textarea pixel parity not verified in a
+browser yet; live upstream test still pending.
 Next: live voice test with the owner, then Milestone 8 (downloads) or
 the improvements branch.
