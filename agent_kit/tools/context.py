@@ -1,8 +1,8 @@
 """Case-scoped tool context, model-facing errors, and the audit event log.
 
 ToolContext resolves paths only inside runtime/runs/<case_id>/; anything
-escaping the case folder is rejected, so ground_truth/ and evaluation/ can
-never be reached through it. Tool calls are recorded in an append-only
+escaping the case folder is rejected, so reference answers and scoring data
+outside the case can never be reached through it. Tool calls are recorded in an append-only
 events.jsonl (past lines are never rewritten).
 """
 import copy

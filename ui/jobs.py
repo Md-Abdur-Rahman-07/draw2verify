@@ -65,6 +65,12 @@ def is_active(case_id):
         return case_id in _IN_FLIGHT
 
 
+def any_active():
+    """True while any agent job is submitted but unfinished."""
+    with _STATE_LOCK:
+        return bool(_IN_FLIGHT)
+
+
 def _run_job(case_id, func, *args):
     """Execute one agent run; never raises, never touches demo cases."""
     try:

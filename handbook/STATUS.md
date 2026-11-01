@@ -13,7 +13,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 5 | Independent verification | done (2026-10-31) |
 | 6 | Feedback and tested alternatives | done (2026-10-31) |
 | 7 | Complete user experience | done (2026-11-01) |
-| 8 | Evaluation and submission | IN PROGRESS (steps 1-2 done; evaluation runner next) |
+| 8 | Evaluation and submission | IN PROGRESS (steps 1-3 done; scorer next) |
 
 ## Working now
 - Meta model API adapter: text/image requests, bounded retries, safe records.
@@ -194,7 +194,18 @@ download buttons enabled when a report exists. Every file states the
 selected design, graph version + sha, report id, verification result,
 goal status, assumptions, date and the aid-only line; failed/unverified
 designs keep their real status.
-Pending: evaluation runner/scorer, held-out run, README and demo.
+Step 3 done: evaluation runner (no scoring yet) plus export polish.
+evaluation/runner.py runs seed cases through the live workflow one at a
+time (analyze -> verify -> feedback -> re-verify, clarification and
+operational failures recorded honestly), with image sha checks, a frozen
+run.json (git state, prompt hashes, models, limits, budget), token
+budget, resume, and a CLI. The runner never imports the scorer and never
+reads the reference answers. UI evaluation page runs one evaluation at
+a time with progress and per-case rows; scores still "Not scored yet".
+Polish: CSV fills node voltages fixed by an ideal source to ground;
+PDF drawing fills the page and source labels sit beside the symbol;
+ZIP README version line cleaned.
+Pending: scorer, held-out run, README and demo.
 
 ## Improvements branch (after Milestone 8)
 Owner will review the UI there.
@@ -686,3 +697,35 @@ Limitations: PDF layout mirrors the browser rule (no manual placement);
 CSV ratings need an op sim of the selected version; ZIP embeds stored or
 regenerated netlists only.
 Next: milestone 8 evaluation runner/scorer, held-out run, README, demo.
+2026-11-01: Milestone 8 step 3 (evaluation runner, no scoring) plus
+export polish implemented. No network calls; no agent/tool/verification/
+simulation changes (one ToolContext docstring reworded so the isolation
+test scans cleanly). evaluation/runner.py: seed manifest + images only,
+sha256 integrity per image, live case per seed (upload-identical image
+via shared agent_kit/images.py), run_agent then verify_case with
+verification_feedback + resume_run up to MAX_CORRECTION_RESUBMISSIONS;
+clarification stops cleanly, paused/failed/API errors are operational
+failures, budget stops before the next case, resume skips finished
+records, heldout refuses dirty trees unless --allow-dirty (frozen false).
+Per-case records plus frozen graph/reports/verification copies under
+evaluation/results/<run_id>/; run.json holds split, git state, prompt
+hashes, model ids, limits, budget and tokens (no secrets). CLI:
+python -m evaluation.runner --split dev|heldout [--cases ...]
+[--max-cases N] [--token-budget N] [--resume RUN_ID] [--allow-dirty].
+UI: split/case-ids/budget form, background worker (one at a time, 409
+while busy), progress line, runs list with frozen labels, per-case table
+with thumbnails; "Not scored yet". Polish: parts_csv uses ideal-source
+node voltages (noted); schematic_pdf fills the page and moves source
+labels beside the symbol; sim_zip strips the README version line.
+Files: evaluation/runner.py, agent_kit/images.py, ui/app.py, ui/jobs.py,
+ui/templates/index.html, ui/static/app.js, exports/parts_csv.py,
+exports/schematic_pdf.py, exports/sim_zip.py, tests/
+test_evaluation_runner.py (30 new), tests/test_exports.py (7 new),
+tests/test_scaffold.py (eval routes).
+Tests: 415 offline tests pass,
+.\.venv\Scripts\python.exe -m unittest discover -s tests exit 0;
+node --check clean on app.js.
+Limitations: no scorer yet (no scores anywhere); runner is synchronous
+one-case-at-a-time; heldout needs a clean tree; source-label move is
+PDF-only (browser unchanged).
+Next: milestone 8 scorer, held-out run, README, demo.

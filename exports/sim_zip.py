@@ -135,9 +135,10 @@ def build(bundle):
                                        sort_keys=True) + '\n').encode('utf-8')
     report_raw = (json.dumps(bundle['report'], indent=2,
                              sort_keys=True) + '\n').encode('utf-8')
-    versions = sorted({str(sim['record'].get('ngspice_version'))
-                       for sim in bundle['sims']
-                       if sim['record'].get('ngspice_version')})
+    versions = sorted({
+        str(sim['record'].get('ngspice_version')).strip().lstrip('*').strip()
+        for sim in bundle['sims']
+        if sim['record'].get('ngspice_version')} - {''})
     if versions:
         ngspice_line = ', '.join(versions)
     elif bundle['sims']:

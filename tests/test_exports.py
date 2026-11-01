@@ -1,4 +1,4 @@
-﻿"""Milestone 8 step 2: exports for the selected design. No network."""
+"""Milestone 8 step 2: exports for the selected design. No network."""
 import csv
 import hashlib
 import io
@@ -12,6 +12,7 @@ from unittest.mock import patch
 from agent_kit import progress
 from agent_kit.tools import registry
 from agent_kit.tools.context import ToolContext
+from exports import parts_csv, schematic_pdf
 from ui.app import app
 
 OP1 = 'a' * 16
@@ -246,6 +247,44 @@ class SchematicPdfTests(ExportCase):
         status, _data, _d, _c = self.get_export(case['id'], 'other.pdf')
         self.assertEqual(status, 404)
 
+    def test_draw_scale_uses_page_width(self):
+        self.assertAlmostEqual(
+            schematic_pdf._draw_scale(770.0, 300.0, 450.0, 200.0), 1.5)
+        self.assertAlmostEqual(
+            schematic_pdf._draw_scale(770.0, 300.0, 900.0, 100.0),
+            770.0 / 900.0)
+
+    def test_source_labels_move_beside_symbol(self):
+        items = [
+            {'k': 'symbol', 't': 'voltage_source', 'c': [200.0, 100.0],
+             'rot': 0, 'frame': False},
+            {'k': 'text', 'p': [200.0, 66.0], 'a': 'middle',
+             't': 'V1', 's': 'id'},
+            {'k': 'text', 'p': [200.0, 132.0], 'a': 'middle',
+             't': '12 V', 's': 'sub'},
+            {'k': 'text', 'p': [227.0, 92.0], 'a': 'middle',
+             't': '+', 's': 'sub'},
+            {'k': 'symbol', 't': 'resistor', 'c': [400.0, 100.0],
+             'rot': 0, 'frame': False},
+            {'k': 'text', 'p': [400.0, 66.0], 'a': 'middle',
+             't': 'R1', 's': 'id'},
+        ]
+        moved = {item['t']: item
+                 for item in schematic_pdf._move_source_labels(items)
+                 if item.get('k') == 'text'}
+        self.assertEqual(moved['V1']['p'], [244.0, 92.0])
+        self.assertEqual(moved['V1']['a'], 'start')
+        self.assertEqual(moved['12 V']['p'], [244.0, 107.0])
+        self.assertEqual(moved['12 V']['a'], 'start')
+        self.assertEqual(moved['+']['p'], [227.0, 92.0])
+        self.assertEqual(moved['R1']['p'], [400.0, 66.0])
+
+    def test_pdf_keeps_moved_source_labels(self):
+        case = self.make_case()
+        _s, data, _d, _c = self.get_export(case['id'], 'schematic.pdf')
+        self.assertIn(b'V1', data)
+        self.assertIn(b'12 V', data)
+
 
 class PartsCsvTests(ExportCase):
     HEADER = ['ref', 'type', 'value', 'unit', 'display_value',
@@ -328,6 +367,51 @@ class PartsCsvTests(ExportCase):
         parts = self.by_ref(self.csv_rows(data))
         self.assertEqual(parts['R1'][4], '10 kOhm')
 
+    def drop_measurement(self, case_id, sim_id, probe):
+        path = ToolContext(case_id).resolve(
+            'simulations', sim_id, 'result.json')
+        record = json.loads(path.read_text(encoding='utf-8'))
+        del record['measurements'][probe]
+        path.write_text(json.dumps(record), encoding='utf-8')
+
+    def test_missing_node_uses_ideal_source_voltage(self):
+        case = self.make_case()
+        self.drop_measurement(case['id'], OP1, 'V(n1)')
+        _s, data, _d, _c = self.get_export(case['id'], 'parts.csv')
+        parts = self.by_ref(self.csv_rows(data))
+        self.assertEqual(
+            parts['R1'][7],
+            'computed 3.2 mW at the simulated operating point; '
+            'choose a rating with margin')
+        self.assertIn('node voltage from ideal source V1',
+                      parts['R1'][8])
+        self.assertIn('op sim', parts['R1'][8])
+
+    def test_unfixed_missing_node_stays_unresolved(self):
+        case = self.make_case()
+        self.drop_measurement(case['id'], OP1, 'V(n1)')
+        self.drop_measurement(case['id'], OP1, 'V(out)')
+        _s, data, _d, _c = self.get_export(case['id'], 'parts.csv')
+        parts = self.by_ref(self.csv_rows(data))
+        self.assertEqual(parts['R1'][7], 'unresolved: confirm')
+        self.assertEqual(parts['C1'][7], 'unresolved: confirm')
+
+    def test_source_voltage_polarity_and_scope(self):
+        graph = {'ground_node': 'g', 'components': [
+            {'id': 'V1', 'type': 'voltage_source', 'value': 12,
+             'unit': 'V', 'nodes': ['a', 'g']},
+            {'id': 'V2', 'type': 'voltage_source', 'value': 5,
+             'unit': 'V', 'nodes': ['g', 'b']},
+            {'id': 'V3', 'type': 'voltage_source', 'value': 9,
+             'unit': 'V', 'nodes': ['a', 'b']},
+            {'id': 'V4', 'type': 'voltage_source', 'value': None,
+             'unit': 'V', 'nodes': ['c', 'g']},
+            {'id': 'I1', 'type': 'current_source', 'value': 1,
+             'unit': 'mA', 'nodes': ['d', 'g']},
+        ]}
+        self.assertEqual(parts_csv._source_voltages(graph, 'g'),
+                         {'a': (12.0, 'V1'), 'b': (-5.0, 'V2')})
+
 
 class SimulationZipTests(ExportCase):
     def open_zip(self, case_id):
@@ -335,6 +419,43 @@ class SimulationZipTests(ExportCase):
         self.assertEqual(status, 200)
         self.assertIn('application/zip', ctype)
         return zipfile.ZipFile(io.BytesIO(data))
+
+    def test_zip_contents_and_manifest(self):
+        case = self.make_case()
+        archive = self.open_zip(case['id'])
+        names = archive.namelist()
+        for name in ('README.txt', 'graph_v1.json', 'report_summary.json',
+                     'verification_summary.json', 'manifest.json',
+                     OP1 + '/netlist.cir', OP1 + '/result.json',
+                     OP1 + '/samples.csv', OP1 + '/ngspice.log',
+                     AC1 + '/netlist.cir', AC1 + '/result.json',
+                     AC1 + '/samples.csv', AC1 + '/ngspice.log'):
+            self.assertIn(name, names)
+        for name in names:
+            self.assertFalse(name.startswith(STALE + '/'))
+            self.assertFalse(name.startswith(FAILED + '/'))
+        self.assertNotIn('graph_v2.json', names)
+        manifest = json.loads(archive.read('manifest.json').decode('utf-8'))
+        self.assertEqual(set(manifest['files']), set(names) - {'manifest.json'})
+        for name in names:
+            if name == 'manifest.json':
+                continue
+            self.assertEqual(manifest['files'][name],
+                             hashlib.sha256(
+                                 archive.read(name)).hexdigest())
+    def test_ngspice_version_line_cleaned(self):
+        case = self.make_case()
+        for sim_id in (OP1, AC1):
+            path = ToolContext(case['id']).resolve(
+                'simulations', sim_id, 'result.json')
+            record = json.loads(path.read_text(encoding='utf-8'))
+            record['ngspice_version'] = '  **ngspice-47 (batch mode)  '
+            path.write_text(json.dumps(record), encoding='utf-8')
+        archive = self.open_zip(case['id'])
+        readme = archive.read('README.txt').decode('utf-8')
+        self.assertIn('ngspice version used: ngspice-47 (batch mode)',
+                      readme)
+        self.assertNotIn('**', readme)
 
     def test_zip_contents_and_manifest(self):
         case = self.make_case()

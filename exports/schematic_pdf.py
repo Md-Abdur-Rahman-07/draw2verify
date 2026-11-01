@@ -237,12 +237,75 @@ def _components_table_data(graph):
     return rows
 
 
+_SOURCE_TYPES = ('voltage_source', 'current_source')
+_LABEL_STYLES = ('id', 'sub', 'tag')
+
+
+def _draw_scale(draw_w, draw_h, plan_w, plan_h):
+    """Largest scale that fits the plan; keeps the aspect ratio."""
+    return min(draw_w / max(plan_w, 1), draw_h / max(plan_h, 1))
+
+
+def _move_source_labels(items):
+    """Place source id/value labels beside the symbol (no overlap).
+
+    Top-line and rail sources carry their labels above/below the
+    symbol, where they can collide with the symbol and its polarity
+    marks; drop/stub labels already sit beside the symbol and are
+    left alone.
+    """
+    centers = [(item['c'][0], item['c'][1]) for item in items
+               if item.get('k') == 'symbol'
+               and item.get('t') in _SOURCE_TYPES
+               and isinstance(item.get('c'), list)
+               and len(item['c']) == 2]
+    if not centers:
+        return items
+    slots = {-34.0, 32.0, -19.0, -4.0, 47.0}
+    tag_slot = {}
+    moved = []
+    for item in items:
+        if item.get('k') != 'text' or item.get('a') != 'middle' \
+                or item.get('s') not in _LABEL_STYLES:
+            moved.append(item)
+            continue
+        pos = item.get('p')
+        if not isinstance(pos, list) or len(pos) != 2:
+            moved.append(item)
+            continue
+        match = None
+        for cx, cy in centers:
+            if abs(pos[0] - cx) >= 1e-9:
+                continue
+            dy = pos[1] - cy
+            if any(abs(dy - slot) < 1e-9 for slot in slots):
+                match = (cx, cy)
+                break
+        if match is None:
+            moved.append(item)
+            continue
+        cx, cy = match
+        style = item.get('s')
+        if style == 'id':
+            slot = cy - 8
+        elif style == 'sub':
+            slot = cy + 7
+        else:
+            slot = cy + 22 + 15 * tag_slot.get(match, 0)
+            tag_slot[match] = tag_slot.get(match, 0) + 1
+        fixed = dict(item)
+        fixed['p'] = [cx + 44, slot]
+        fixed['a'] = 'start'
+        moved.append(fixed)
+    return moved
+
+
 def build(bundle):
     """Schematic PDF bytes for an exports.package bundle."""
     graph = bundle['graph']
     plan = layout_lib.layout(graph)
     plan['version'] = bundle['graph_version']
-    items = layout_lib.drawing_items(plan)
+    items = _move_source_labels(layout_lib.drawing_items(plan))
     buf = io.BytesIO()
     pdf = canvas.Canvas(buf, pagesize=landscape(A4), pageCompression=0)
     pdf.setTitle('Draw2Verify schematic')
@@ -288,8 +351,7 @@ def build(bundle):
     bottom_y = MARGIN + assume_h + table_h + 12
     draw_h = max(60.0, header_bottom - bottom_y)
     draw_w = avail_w
-    scale = min(draw_w / max(plan['width'], 1),
-                draw_h / max(plan['height'], 1), 1.0)
+    scale = _draw_scale(draw_w, draw_h, plan['width'], plan['height'])
     painter = _Painter(pdf, MARGIN, bottom_y, scale, plan['height'])
     for item in items:
         kind = item.get('k')

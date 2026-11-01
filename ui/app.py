@@ -4,16 +4,17 @@ from threading import RLock
 from urllib.parse import urlsplit
 from flask_sock import Sock
 from flask import Flask, request, jsonify, render_template, send_file, abort
-from PIL import Image, UnidentifiedImageError
 from agent_kit.progress import create, save, load, list_cases, directory, answer_clarification, delete_case
 from agent_kit import client, settings, transcriptions
+from agent_kit.images import image_name as _image_name, normalize_image
 from agent_kit.errors import ConfigError, FeatureNotImplemented, ModelResponseError, ModelServiceError
 from agent_kit.tools.context import ToolContext, ToolError
 from agent_kit.voice_stream import relay_voice_stream
 from agent.loop import verification_feedback
+from evaluation import runner as eval_runner
 from exports import package as export_package, parts_csv, schematic_pdf, sim_zip
 from ui.demo import transition
-from ui.jobs import start_investigate, start_resume, start_verify, recover_interrupted, is_active, JobConflict
+from ui.jobs import start_investigate, start_resume, start_verify, recover_interrupted, is_active, any_active, get_executor, JobConflict
 app = Flask(__name__, template_folder='templates', static_folder='static')
 sock = Sock(app)
 app.config['MAX_CONTENT_LENGTH'] = 12 * 1024 * 1024
@@ -35,6 +36,8 @@ def missing(error): return jsonify(error=str(error),status='not_implemented'),50
 def invalid(error): return jsonify(error=str(error)),400
 @app.errorhandler(JobConflict)
 def conflict(error): return jsonify(error=str(error)),409
+@app.errorhandler(eval_runner.EvalConflict)
+def eval_conflict(error): return jsonify(error=str(error)),409
 @app.errorhandler(FileNotFoundError)
 def absent(error): return jsonify(error='Case not found'),404
 @app.errorhandler(413)
@@ -45,8 +48,6 @@ def large(error): return jsonify(error='Upload too large; maximum request is 12 
 def index(): return render_template('index.html')
 @app.get('/api/cases')
 def cases(): return jsonify(list_cases())
-def _image_name(filename):
-    return (filename or '').replace('\\', '/').rsplit('/', 1)[-1].strip()[:120] or None
 
 def _transcription_ids(raw):
     if raw is None or raw == '':
@@ -66,14 +67,7 @@ def new_case():
     upload = request.files.get('image')
     if not upload: raise ValueError('Choose a circuit image')
     raw = upload.read(10*1024*1024+1)
-    if len(raw)>10*1024*1024: raise ValueError('Image exceeds 10 MB')
-    try:
-        with Image.open(io.BytesIO(raw)) as im:
-            if im.format not in ('PNG','JPEG','WEBP'): raise ValueError('Use PNG, JPG or WebP')
-            if im.width*im.height>25_000_000: raise ValueError('Image exceeds 25 megapixels')
-            im.load(); normalized=im.convert('RGB')
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as e:
-        raise ValueError('Invalid image') from e
+    normalized = normalize_image(raw)
     voice_ids = _transcription_ids(request.form.get('transcription_ids'))
     if voice_ids:
         transcriptions.validate_ids(voice_ids)
@@ -778,6 +772,24 @@ def snapshot(case_id):
     payload=json.dumps({'note':'Developer snapshot only; not a final circuit export.','case':c},indent=2).encode()
     return send_file(io.BytesIO(payload),mimetype='application/json',as_attachment=True,download_name='developer-case-snapshot.json')
 @app.get('/api/evaluation')
-def evaluation(): return jsonify(status='not_implemented',cases=[],scores=None,note='No measured evaluation results yet.')
+def evaluation():
+    return jsonify(scores=None, note='Not scored yet',
+                       active=eval_runner.active_run(),
+                       runs=eval_runner.list_runs())
 @app.post('/api/evaluation/run')
-def run_evaluation(): raise FeatureNotImplemented('Implement runner and scorer in milestone 5; no scores have been measured.')
+def run_evaluation():
+    with LOCK:
+        data = request.get_json(silent=True) or {}
+        if not isinstance(data, dict):
+            raise ValueError('Run options must be a JSON object')
+        if eval_runner.active_run() is not None or any_active():
+            raise eval_runner.EvalConflict('another evaluation or analysis job is already running')
+        case_ids = data.get('case_ids')
+        if case_ids is not None and not isinstance(case_ids, list):
+            raise ValueError('case_ids must be a list of seed case ids')
+        run, _, _ = eval_runner.prepare_run(
+            split=data.get('split'), case_ids=case_ids,
+            max_cases=data.get('max_cases'),
+            token_budget=data.get('token_budget'))
+        get_executor().submit(eval_runner.execute_run, run['run_id'])
+        return jsonify(run), 202

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-11-01 — Milestone 8 step 3: evaluation runner (no scoring) + export polish
+New evaluation/runner.py runs seed cases through the live workflow one at
+a time (analyze -> verify -> feedback -> re-verify within the correction
+limit); clarification stops a case cleanly and paused/failed/API errors
+are operational failures, never passes. Image sha256 checked per case;
+upload-identical normalization via shared agent_kit/images.py. Per-case
+records plus frozen graph/report/verification copies under
+evaluation/results/<run_id>/; run.json freezes git state, prompt hashes,
+model ids, limits and budget (no secrets); heldout refuses dirty trees
+unless --allow-dirty (labelled not frozen); token budget and resume
+supported; CLI with --split/--cases/--max-cases/--token-budget/--resume/
+--allow-dirty. The runner never imports the scorer and never reads the
+reference answers. Evaluation page: run form, background worker, progress
+line, runs list with frozen labels, per-case table with thumbnails; still
+"Not scored yet". Polish: parts CSV uses ideal-source node voltages
+(noted); schematic PDF fills the page and puts source labels beside the
+symbol; simulation ZIP README version line cleaned. 415/415 offline tests
+pass (37 new).
+
 ## 2026-11-01 — Milestone 8 step 2: exports for the selected design
 Exports use case["selected"] (original or a latest-report alternative):
 that exact immutable graph version plus its cited completed non-stale

@@ -46,8 +46,14 @@ class ScaffoldTests(unittest.TestCase):
         with self.assertRaises(ValueError):progress.directory('../escape')
         with self.assertRaises(ValueError):dispatch('shell',{}, {})
     def test_evaluation_has_no_fabricated_scores(self):
-        self.assertIsNone(self.client.get('/api/evaluation').json['scores'])
-        self.assertEqual(self.post('/api/evaluation/run',json={}).status_code,501)
+        from evaluation import runner
+        with patch.object(runner, 'RESULTS', Path(self.tmp.name) / 'results'):
+            body = self.client.get('/api/evaluation').json
+        self.assertIsNone(body['scores'])
+        self.assertEqual(body['note'], 'Not scored yet')
+        self.assertEqual(body['runs'], [])
+        self.assertIsNone(body['active'])
+        self.assertEqual(self.post('/api/evaluation/run',json={}).status_code,400)
     def test_verification_model_checks_fail_closed_on_api_error(self):
         from unittest.mock import patch as mock_patch
         from agent_kit import client

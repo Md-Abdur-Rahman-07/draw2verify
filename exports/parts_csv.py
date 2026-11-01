@@ -102,16 +102,66 @@ def _node_voltage(measurements, node, ground):
     return float(value)
 
 
-def _rating(comp, measurements, sim_id, ground):
-    """(rating_basis, rating_note); unresolved without op-sim data."""
+def _source_voltages(graph, ground):
+    """Nodes fixed by an ideal voltage source to ground: node -> (V, ref).
+
+    Polarity follows the graph convention: nodes[0] is the positive
+    terminal, so [node, ground] fixes +value and [ground, node] -value.
+    """
+    fixed = {}
+    comps = graph.get('components')
+    comps = comps if isinstance(comps, list) else []
+    for comp in comps:
+        if not isinstance(comp, dict) \
+                or comp.get('type') != 'voltage_source':
+            continue
+        nodes = comp.get('nodes')
+        if not isinstance(nodes, list) or len(nodes) != 2:
+            continue
+        try:
+            volts = graphlib.normalize_value(comp)
+        except ValueError:
+            continue
+        if volts is None:
+            continue
+        ref = comp.get('id') or '?'
+        first, second = nodes
+        if second == ground and isinstance(first, str) \
+                and first != ground:
+            fixed.setdefault(first, (float(volts), ref))
+        elif first == ground and isinstance(second, str) \
+                and second != ground:
+            fixed.setdefault(second, (-float(volts), ref))
+    return fixed
+
+
+def _rating(comp, measurements, sim_id, ground, fixed):
+    """(rating_basis, rating_note); unresolved without op-sim data.
+
+    A node missing from the op measurements but fixed by an ideal
+    voltage source to ground in the same graph uses that source value
+    (noted); anything else stays unresolved.
+    """
     ctype = comp.get('type')
     nodes = comp.get('nodes')
     if measurements is None or not isinstance(nodes, list) \
             or len(nodes) != 2:
         return UNRESOLVED, ''
-    volts = [_node_voltage(measurements, node, ground) for node in nodes]
+    volts, sources = [], []
+    for node in nodes:
+        value = _node_voltage(measurements, node, ground)
+        if value is None and isinstance(node, str) \
+                and node != ground and node in fixed:
+            value, ref = fixed[node]
+            sources.append(ref)
+        volts.append(value)
     if volts[0] is None or volts[1] is None:
         return UNRESOLVED, ''
+    notes = ['node voltage from ideal source %s' % ref
+             for ref in sources]
+    if len(sources) < 2:
+        notes.append('op sim %s' % sim_id)
+    note = '; '.join(notes)
     drop = abs(volts[0] - volts[1])
     if ctype == 'resistor':
         try:
@@ -123,10 +173,9 @@ def _rating(comp, measurements, sim_id, ground):
         milliwatts = (drop ** 2) / ohms * 1000.0
         return ('computed %s mW at the simulated operating point; '
                 'choose a rating with margin' % _g(milliwatts),
-                'op sim %s' % sim_id)
+                note)
     if ctype == 'capacitor':
-        return ('at least %s V; confirm' % _g(drop),
-                'op sim %s' % sim_id)
+        return ('at least %s V; confirm' % _g(drop), note)
     return UNRESOLVED, ''
 
 
@@ -152,6 +201,7 @@ def build(bundle):
     measurements, sim_id = _op_measurements(bundle)
     if sim_id is None:
         measurements = None
+    fixed = _source_voltages(graph, ground)
     rows = []
     skipped_sources = []
     groups = {}
@@ -167,7 +217,8 @@ def build(bundle):
             groups[key] = 'G%d' % (len(groups) + 1)
         nodes = comp.get('nodes')
         nodes = [n for n in nodes] if isinstance(nodes, list) else []
-        basis, note = _rating(comp, measurements, sim_id, ground)
+        basis, note = _rating(comp, measurements, sim_id, ground,
+                               fixed)
         value = comp.get('value')
         rows.append([
             comp.get('id') or '?',
