@@ -323,7 +323,9 @@ class CaseViewTests(JobsCase):
         self.assertIn('id="graph-version"', page)
         self.assertIn('id="graph-title"', page)
         self.assertIn('side-by-side', page)
-        self.assertIn('Plots come in Milestone 7', page)
+        self.assertNotIn('Plots come in Milestone 7', page)
+        self.assertIn('id="plot"', page)
+        self.assertIn('Compare designs', page)
         with self.client.get('/static/app.js') as response:
             script = response.text
         for text in ('Independently verified (see Independent verification)',

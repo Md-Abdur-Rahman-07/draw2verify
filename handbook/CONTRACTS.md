@@ -15,6 +15,14 @@ POST /api/cases/<id>/task {task}; POST /api/cases/<id>/investigate;
 POST /api/cases/<id>/verify; POST /api/cases/<id>/continue;
 POST /api/cases/<id>/answer {question_id, answer} (stores the answer, then
 resumes); GET /api/cases/<id>/graph (current graph JSON, 404 if none).
+GET /api/cases/<id>/graphs/<version> (that graph version JSON, 404 if
+missing). GET /api/cases/<id>/simulations/<sim_id> (16 hex chars, else
+400; 404 if missing) returns {sim_id, graph_version, analysis, status,
+measurements, independent_check, assumptions, scale {name, unit,
+values}, vectors {probe: {unit, values} or, for AC, {unit, magnitude,
+phase in degrees}}}; every vector is downsampled to at most 2000
+points with shared first/last + per-bucket min/max indices, and no
+file paths are returned.
 POST /api/cases/<id>/select {selected} (live: "original" or an alternative
 id from the latest report, requires a report; demo keeps original|proposal).
 Live selection stores selected {kind, alternative_id, graph_version} and

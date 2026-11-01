@@ -12,7 +12,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 4 | Agentic investigation loop | done (2026-10-31) |
 | 5 | Independent verification | done (2026-10-31) |
 | 6 | Feedback and tested alternatives | done (2026-10-31) |
-| 7 | Complete user experience | IN PROGRESS (step 1 done 2026-11-01; steps 2-3 pending) |
+| 7 | Complete user experience | IN PROGRESS (steps 1-2 done 2026-11-01; step 3 pending) |
 | 8 | Evaluation and submission | pending |
 
 ## Working now
@@ -102,9 +102,26 @@ verification notes; correction round line with REPEATED markers.
 Kept: clarification question + answer box, Continue with feedback,
 verification checks with notes/issues, design selection, all honesty
 labels (draft vs verified, goal status separate).
-Pending: step 2 (schematic drawing, simulation plots, side-by-side
-original/proposal view); step 3 (voice input: mic icon, transcription
-model ID and API format still unknown).
+Pending after step 1: step 2 (schematic drawing, simulation plots,
+side-by-side original/proposal view); step 3 (voice input: mic icon,
+transcription model ID and API format still unknown).
+
+## Milestone 7, step 2 status (2026-11-01, IN PROGRESS)
+Done (owner requirements ticked): schematic drawn automatically from
+each graph version (all 7 symbols, polarity, engineering values, node
+labels, assumed/user tags, exact caption, unplaceable parts listed);
+real simulation plots from samples (AC magnitude-dB on log frequency
+with phase toggle and -3 dB marker, DC sweep, transient with sensible
+time units, operating-point table, probe toggles, legend); original vs
+proposal side by side in "Compare designs" (schematics, goal status,
+key measurements from cited sims, "changed" marks, difference list,
+solid-vs-dashed overlay when both sides share a completed analysis).
+New read-only routes GET /api/cases/<id>/graphs/<version> and
+GET /api/cases/<id>/simulations/<sim_id> (downsampled to 2000 points,
+AC as magnitude/phase, no file paths). Old "Plots come in Milestone 7"
+placeholder removed; one stale test assertion updated accordingly.
+Pending: step 3 (voice input: mic icon, transcription model ID and API
+format still unknown).
 
 ## Known cost issue (to address before Milestone 8)
 Each agent turn re-sends the whole conversation including the base64 image
@@ -401,3 +418,30 @@ no voice input (step 3, transcription model still unknown); totals need
 usage_total (older cases without it show no card); dropzone validates
 type/size client-side, server still re-validates.
 Next: Milestone 7, step 2 (schematic drawing, plots, side-by-side view).
+
+2026-11-01: milestone 7, step 2 (schematic, plots, side-by-side)
+implemented. No network calls; crafted artifacts and stub-DOM checks.
+Files: ui/app.py (GET graphs/<version>, GET simulations/<sim_id> with
+shared first/last + per-bucket min/max downsampling to 2000 points, AC
+magnitude/phase in degrees, normalized scale name/unit, strict response
+keys), handbook/CONTRACTS.md (new routes), ui/static/schematic.js (new:
+SVG from graph JSON only, BFS node order, ground rail, top line + arc
+stacking, vertical drops, dashed stubs with "?", assumed/user/changed
+tags, caption, unplaced list), ui/static/plots.js (new: inline SVG
+charts, probe checkboxes, AC phase toggle, -3 dB marker, op table,
+solid/dashed overlay with legend), ui/templates/index.html ("Compare
+designs" section, plot selector; placeholder removed),
+ui/static/app.js (loadPlot, renderCompare, diffGraphs, key
+measurements), ui/static/style.css (compare grid, SVG/legend classes),
+tests/test_ui_step2.py; one stale assertion in tests/test_jobs.py
+updated (placeholder text -> new plot/compare markers).
+Tests: 249 offline tests pass (235 pre-existing + 14 new),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0;
+node --check clean on all three scripts; 52 stub-DOM checks pass on
+the real schematic.js/plots.js (captions, tags, toggles, overlay).
+Limitations: layout suits small circuits (wide drawings shrink to fit);
+overlay needs the same analysis type completed on both sides and shared
+probe names; mixed-unit charts share one axis with units in the legend;
+phase toggle switches the view (no dual axis); schematic is a new
+layout, never a copy of the photo.
+Next: Milestone 7, step 3 (voice input).

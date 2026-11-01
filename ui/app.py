@@ -1,5 +1,5 @@
 """Local scaffold UI. Live agent runs execute in a background worker."""
-import io, json, re
+import io, json, math, re
 from threading import RLock
 from flask import Flask, request, jsonify, render_template, send_file, abort
 from PIL import Image, UnidentifiedImageError
@@ -123,6 +123,171 @@ def graph(case_id):
     path = ToolContext(case_id).resolve('graphs', 'v%d.json' % version)
     if not path.is_file(): return jsonify(error='No graph version yet'), 404
     return jsonify(json.loads(path.read_text(encoding='utf-8')))
+_SIM_ID = re.compile(r'\A[0-9a-f]{16}\Z')
+_PLOT_POINTS = 2000
+
+
+@app.get('/api/cases/<case_id>/graphs/<version>')
+def graph_version(case_id, version):
+    c = load(case_id)
+    try:
+        number = int(version)
+    except (TypeError, ValueError):
+        return jsonify(error='Unknown graph version'), 404
+    if number < 1 or number not in (c.get('versions') or []):
+        return jsonify(error='Unknown graph version'), 404
+    path = ToolContext(case_id).resolve('graphs', 'v%d.json' % number)
+    if not path.is_file():
+        return jsonify(error='Unknown graph version'), 404
+    try:
+        record = json.loads(path.read_text(encoding='utf-8'))
+    except ValueError:
+        return jsonify(error='Unknown graph version'), 404
+    if not isinstance(record, dict):
+        return jsonify(error='Unknown graph version'), 404
+    return jsonify(record)
+
+
+def _real_list(values):
+    out = []
+    for value in values:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError('bad sample')
+        if not math.isfinite(value):
+            raise ValueError('bad sample')
+        out.append(float(value))
+    return out
+
+
+def _complex_list(values):
+    mags, phases = [], []
+    for value in values:
+        pair = (isinstance(value, (list, tuple)) and len(value) == 2
+                and all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in value))
+        if pair:
+            re_, im_ = value
+        elif isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+            re_, im_ = value, 0.0
+        else:
+            raise ValueError('bad sample')
+        mags.append(math.hypot(re_, im_))
+        phases.append(math.degrees(math.atan2(im_, re_)))
+    return mags, phases
+
+
+def _downsample_indices(length, series_list, cap=_PLOT_POINTS):
+    """Shared index set: first/last plus per-bucket min/max of each series."""
+    if length <= cap:
+        return list(range(length))
+    lanes = max(1, len(series_list))
+    buckets = max(1, cap // (4 * lanes))
+    picked = set()
+    for series in series_list:
+        for bucket in range(buckets):
+            start = (bucket * length) // buckets
+            stop = ((bucket + 1) * length) // buckets
+            if stop <= start:
+                continue
+            window = series[start:stop]
+            picked.add(start)
+            picked.add(stop - 1)
+            picked.add(start + min(range(len(window)), key=window.__getitem__))
+            picked.add(start + max(range(len(window)), key=window.__getitem__))
+    picked.add(0)
+    picked.add(length - 1)
+    return sorted(picked)
+
+
+def _plot_scale_meta(kind, analysis, graph_version, ctx):
+    if kind == 'ac':
+        return 'frequency', 'Hz'
+    if kind == 'tran':
+        return 'time', 's'
+    if kind == 'dc':
+        source = analysis.get('source') if isinstance(analysis, dict) else None
+        unit = ''
+        if isinstance(graph_version, int) and isinstance(source, str):
+            try:
+                graph = json.loads(ctx.resolve('graphs', 'v%d.json' % graph_version).read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                graph = None
+            if isinstance(graph, dict):
+                for comp in graph.get('components') or []:
+                    if isinstance(comp, dict) and comp.get('id') == source:
+                        unit = 'V' if comp.get('type') == 'voltage_source' else ('A' if comp.get('type') == 'current_source' else '')
+                        break
+        return (source if isinstance(source, str) else 'source'), unit
+    return 'point', ''
+
+
+@app.get('/api/cases/<case_id>/simulations/<sim_id>')
+def simulation(case_id, sim_id):
+    if not _SIM_ID.match(sim_id):
+        raise ValueError('Invalid simulation ID')
+    load(case_id)
+    ctx = ToolContext(case_id)
+    result_path = ctx.resolve('simulations', sim_id, 'result.json')
+    if not result_path.is_file():
+        return jsonify(error='Unknown simulation'), 404
+    try:
+        record = json.loads(result_path.read_text(encoding='utf-8'))
+    except ValueError:
+        return jsonify(error='Unknown simulation'), 404
+    if not isinstance(record, dict):
+        return jsonify(error='Unknown simulation'), 404
+    samples_path = ctx.resolve('simulations', sim_id, 'samples.json')
+    try:
+        samples = json.loads(samples_path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        samples = None
+    if not isinstance(samples, dict):
+        samples = {'scale': {'name': None, 'values': []}, 'data': {}}
+    analysis = record.get('analysis') if isinstance(record.get('analysis'), dict) else {}
+    kind = analysis.get('type')
+    scale_name, scale_unit = _plot_scale_meta(kind, analysis, record.get('graph_version'), ctx)
+    scale_values, vectors = [], {}
+    try:
+        raw_scale = (samples.get('scale') or {}).get('values') or []
+        scale_values = _real_list(raw_scale)
+        data = samples.get('data') or {}
+        if not isinstance(data, dict):
+            raise ValueError('bad samples')
+        series = []
+        for display in sorted(data):
+            entry = data[display]
+            if not isinstance(entry, dict):
+                continue
+            unit = entry.get('unit') or ''
+            raw = entry.get('values') or []
+            if kind == 'ac':
+                mags, phases = _complex_list(raw)
+                vectors[display] = {'unit': unit, 'magnitude': mags, 'phase': phases}
+                series.append(mags)
+            else:
+                vectors[display] = {'unit': unit, 'values': _real_list(raw)}
+                series.append(vectors[display]['values'])
+        length = len(scale_values)
+        for entry in vectors.values():
+            curve = entry.get('magnitude', entry.get('values'))
+            length = min(length, len(curve))
+        keep = _downsample_indices(length, [curve[:length] for curve in series])
+        scale_values = [scale_values[pos] for pos in keep]
+        for entry in vectors.values():
+            for key in ('values', 'magnitude', 'phase'):
+                if key in entry:
+                    entry[key] = [entry[key][pos] for pos in keep]
+    except ValueError:
+        scale_values, vectors = [], {}
+    measurements = record.get('measurements') if isinstance(record.get('measurements'), dict) else {}
+    check = record.get('independent_check') if isinstance(record.get('independent_check'), dict) else {}
+    assumptions = record.get('assumptions') if isinstance(record.get('assumptions'), list) else []
+    return jsonify(sim_id=record.get('sim_id', sim_id), graph_version=record.get('graph_version'),
+        analysis=analysis, status=record.get('status'), measurements=measurements,
+        independent_check=check, assumptions=assumptions,
+        scale={'name': scale_name, 'unit': scale_unit, 'values': scale_values},
+        vectors=vectors)
+
+
 @app.post('/api/cases/<case_id>/answer')
 def answer(case_id):
     with LOCK:

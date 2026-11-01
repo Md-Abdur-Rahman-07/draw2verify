@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-01 — milestone 7, step 2: schematic, plots, side-by-side
+Schematics are drawn automatically from each graph version (all 7
+symbols with polarity, engineering values, node labels, assumed/user
+tags, honesty caption, unplaceable parts listed, never a copy of the
+photo). Simulation plots render real samples only: AC magnitude in dB
+on log frequency with a phase toggle and -3 dB marker, DC sweep,
+transient with sensible time units, operating-point table, probe
+toggles, gridlines and legend. "Compare designs" shows the original
+and the selected proposal side by side with goal status, key
+measurements from cited sims, "changed" marks, a difference list, and
+a solid-vs-dashed overlay when both sides share a completed analysis.
+Two new read-only routes serve versioned graphs and downsampled sim
+data (2000-point cap, AC as magnitude/phase, no file paths). 249/249
+offline tests pass (14 new); one stale placeholder assertion updated.
+
 ## 2026-11-01 — milestone 7, step 1: investigation page redesign
 Neutral black/white/grey theme (light + dark variants, system default,
 Light/Dark/System toggle), one-path layout with numbered sections

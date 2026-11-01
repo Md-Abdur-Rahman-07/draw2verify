@@ -335,9 +335,46 @@ footer { text-align: center; padding: 28px 16px; color: var(--muted); font-size:
   main { padding: 20px 14px 36px; }
   article { padding: 18px 14px; }
   .case-head { grid-template-columns: 1fr; }
+  .compare-cols { grid-template-columns: 1fr; }
   header { gap: 12px; padding: 12px 14px; }
   nav { order: 3; flex-basis: 100%; gap: 16px; }
 }
+
+/* Compare designs: original vs proposal side by side. */
+.compare-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+h4 { font-size: 15px; margin: 16px 0 6px; }
+
+/* Schematic and plot surfaces. */
+.schematic svg, svg.plot-chart { width: 100%; height: auto; display: block; background: var(--input-bg); border: 1px solid var(--border); border-radius: 6px; }
+.schematic svg { padding: 8px; }
+
+/* Schematic strokes and text (theme-aware). */
+.sch-wire { stroke: var(--text); stroke-width: 2; fill: none; }
+.sch-wire.sch-thin { stroke-width: 1.5; }
+.sch-comp { stroke: var(--text); stroke-width: 2; fill: none; }
+.sch-diode { stroke: var(--text); stroke-width: 2; fill: var(--text); }
+.sch-dot { fill: var(--text); stroke: none; }
+.sch-assumed { stroke: var(--border-strong); stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+.sch-wire.sch-dash { stroke-dasharray: 5 4; }
+.sch-text { fill: var(--text); font-size: 12px; font-family: inherit; }
+.sch-id { font-weight: 700; }
+.sch-node { font-weight: 600; }
+.sch-tag { font-style: italic; }
+.sch-muted { fill: var(--muted); }
+.sch-tick { font-size: 11px; }
+
+/* Plot strokes, grid and legend. */
+.grid { stroke: var(--border-strong); stroke-width: 1; opacity: 0.6; }
+.axis { stroke: var(--text); stroke-width: 1.5; }
+.plot-line { stroke: var(--text); stroke-width: 2; fill: none; }
+.plot-marker { stroke: var(--text); stroke-width: 1.5; fill: var(--input-bg); }
+.plot-f3 { stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.plot-f3dot { fill: var(--text); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0; font-size: 13px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.plot-controls { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0; }
+.plot-check { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 14px; font-weight: normal; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

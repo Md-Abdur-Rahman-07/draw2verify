@@ -111,7 +111,33 @@
 <option value="proposal">Tested proposal</option>
 </select>
 </label>
-<p class="muted">A drawn schematic and a side-by-side original/proposal view come in step 2.</p>
+<p class="muted">Schematics for both designs are drawn side-by-side in Compare designs below.</p>
+</article>
+<article>
+<h2>Compare designs</h2>
+<p id="compare-empty" class="muted">No report yet. The original and the selected proposal appear here once the investigation submits a draft report.</p>
+<div id="compare-cols" class="compare-cols" hidden>
+<div>
+<h3 id="compare-title-a">Original</h3>
+<p id="compare-goal-a" class="muted"></p>
+<div id="compare-sch-a" class="schematic"></div>
+<h4>Cited simulations</h4>
+<ul id="compare-sims-a"></ul>
+</div>
+<div id="compare-col-b">
+<h3 id="compare-title-b">Proposal</h3>
+<p id="compare-goal-b" class="muted"></p>
+<div id="compare-sch-b" class="schematic"></div>
+<h4>Cited simulations</h4>
+<ul id="compare-sims-b"></ul>
+</div>
+</div>
+<p id="compare-alt-note" class="muted" hidden>No alternative was proposed.</p>
+<h3>Differences</h3>
+<ul id="compare-diff"><li>No comparison yet.</li></ul>
+<h3>Simulation overlay</h3>
+<p id="compare-plot-note" class="muted"></p>
+<div id="compare-plot" class="plot"></div>
 </article>
 <article>
 <h2>5 · Downloads</h2>
@@ -141,7 +167,8 @@
 </div>
 <h3>Simulation results</h3>
 <ul id="simulations"><li>No simulations yet</li></ul>
-<p id="plot-text" class="muted">Plots come in Milestone 7. No fabricated waveforms are shown.</p>
+<label>Plot<select id="plot-sim"></select></label>
+<div id="plot" class="plot"></div>
 <h3>Activity &amp; feedback</h3>
 <ol id="events"></ol>
 <p><a id="snapshot" hidden>Download developer snapshot</a></p>
@@ -175,6 +202,8 @@
 </section>
 </main>
 <footer>Draw2Verify · saved locally · simulation assumptions and evidence must accompany conclusions</footer>
+<script src="/static/schematic.js"></script>
+<script src="/static/plots.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>
