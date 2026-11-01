@@ -226,24 +226,18 @@ def _run_phases(ctx, report, case):
     return results
 
 
-def _number(value):
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return 0
-    return value
+_MODEL_PURPOSES = {'image': 'blind image reading',
+                   'claims': 'claims review'}
 
 
-def _add_usage(case, model_call):
+def _add_usage(case, check_id, model_call):
     usage = model_call.get('usage')
     usage = usage if isinstance(usage, dict) else {}
-    total = case.setdefault('usage_total', {'input_tokens': 0,
-                                            'output_tokens': 0,
-                                            'total_tokens': 0, 'turns': 0,
-                                            'duration_s': 0.0})
-    for key in ('input_tokens', 'output_tokens', 'total_tokens'):
-        total[key] = _number(total.get(key)) + _number(usage.get(key))
-    total['turns'] = _number(total.get('turns')) + 1
-    total['duration_s'] = (_number(total.get('duration_s'))
-                           + _number(model_call.get('duration_s')))
+    progress.record_model_call(
+        case, model=model_call.get('model'),
+        purpose=_MODEL_PURPOSES.get(check_id, check_id), usage=usage,
+        duration_s=model_call.get('duration_s'),
+        request_id=model_call.get('request_id'))
 
 
 def _report_unchanged(ctx, case, report_id, report_path):
@@ -429,6 +423,6 @@ def verify_case(case_id: str) -> dict:
     for result in results:
         model_call = result.get('model_call')
         if isinstance(model_call, dict) and not model_call.get('reused'):
-            _add_usage(case, model_call)
+            _add_usage(case, result.get('check_id'), model_call)
     ctx.save_case(case)
     return case

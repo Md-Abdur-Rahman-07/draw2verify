@@ -27,7 +27,7 @@ POST /api/cases/<id>/select {selected} (live: "original" or an alternative
 id from the latest report, requires a report; demo keeps original|proposal).
 Live selection stores selected {kind, alternative_id, graph_version} and
 never changes statuses, goals or files.
-POST /api/transcribe (audio); GET /api/evaluation; POST /api/evaluation/run.
+POST /api/transcribe (multipart audio: WAV RIFF/WAVE PCM 16-bit mono, max 10 MB and 120 s) returns {"text"}; 400 bad audio, 502 service problem or unconfigured; the audio is never stored. GET /api/evaluation; POST /api/evaluation/run.
 Live investigate/continue/answer start a background job and return 202 at
 once (never run the loop inside a request); a second job for a running case
 returns 409. Live verify (draft_ready only, else 400) starts a background
@@ -43,9 +43,10 @@ by a failed job becomes execution_failed. At app start, live cases stuck in
 "running" become paused/interrupted and resume from there. Demo cases are
 never touched by the worker or recovery.
 Never route an uploaded live case through demo functions.
+Transcribe: POST {META_API_BASE_URL}/asr/transcribe (CONFIRMED request: multipart "request" JSON {model, audioEncoding WAV, mode PUSH_TO_TALK} + "audio" WAV as recording.wav; model TRANSCRIBE_MODEL=muse-voice-transcribe-1.0); reply shape UNCONFIRMED (top-level transcript/text or segments candidates in client.parse_transcript; empty text never succeeds).
 
 ## Stored data
-Case: id, mode, task, status, revision, selected {kind (original|
+Case: id, mode, task, image_name (uploaded file basename, max 120 chars, may be absent on older cases), status, revision, selected {kind (original|
 alternative), alternative_id, graph_version}, versions (int list),
 current_version, stale_versions, checklist, pending_question
 {id, question, options, checklist_ids, created_at}, question_counter, findings,
@@ -61,7 +62,7 @@ budget {segment, limit, used}, pause_reason, activity ({phase
 ("deterministic checks"|"blind image reading"|"claims review"), model}
 during verification, else null), created_at, updated_at. usage_total sums
 loop turns plus verification model calls (input/output/total tokens,
-duration_s; turns counts both).
+duration_s; turns counts both). usage_by_model maps model id to {calls, input_tokens, output_tokens, total_tokens, duration_s} and model_calls lists {n, model, purpose, usage, duration_s, request_id, created_at} (agent purpose = tool name or "no tool call"; verification purposes "blind image reading"/"claims review"); both update everywhere usage_total does. Transcription calls are not tied to a case and stay out of these books; the latest sanitized transcription reply is saved to runtime/last_transcribe_response.json (no key/audio).
 Loop statuses: running while a run executes; draft_ready after an accepted
 submit_report; needs_input while a clarification question is pending; paused
 with pause_reason api_error/turn_budget/no_tool_call/interrupted

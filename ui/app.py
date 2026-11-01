@@ -1,11 +1,11 @@
 """Local scaffold UI. Live agent runs execute in a background worker."""
-import io, json, math, re
+import io, json, math, re, wave
 from threading import RLock
 from flask import Flask, request, jsonify, render_template, send_file, abort
 from PIL import Image, UnidentifiedImageError
 from agent_kit.progress import create, save, load, list_cases, directory, answer_clarification
-from agent_kit import settings
-from agent_kit.errors import FeatureNotImplemented
+from agent_kit import client, settings
+from agent_kit.errors import ConfigError, FeatureNotImplemented, ModelResponseError, ModelServiceError
 from agent_kit.tools.context import ToolContext, ToolError
 from agent.loop import verification_feedback
 from ui.demo import transition
@@ -39,6 +39,9 @@ def large(error): return jsonify(error='Upload too large; maximum request is 12 
 def index(): return render_template('index.html')
 @app.get('/api/cases')
 def cases(): return jsonify(list_cases())
+def _image_name(filename):
+    return (filename or '').replace('\\', '/').rsplit('/', 1)[-1].strip()[:120] or None
+
 @app.post('/api/cases')
 def new_case():
     task = request.form.get('task','').strip()[:10000]
@@ -54,6 +57,10 @@ def new_case():
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as e:
         raise ValueError('Invalid image') from e
     c=create(task)
+    name = _image_name(upload.filename)
+    if name:
+        c['image_name'] = name
+        save(c)
     normalized.save(directory(c['id'])/'original.png')
     if request.form.get('start') == '1' and task:
         with LOCK:
@@ -345,7 +352,7 @@ def act(case_id,action):
         if c['status']=='running':
             raise JobConflict('an agent job is already running for this case')
         if action=='investigate':
-            if c['status']!='new': raise ValueError('Investigate starts new cases only')
+            if c['status']!='new': raise ValueError('Analyze circuit starts new cases only')
             start_investigate(case_id)
             return jsonify(public_case(load(case_id))),202
         if c['status'] in ('verification_failed','verification_inconclusive'):
@@ -371,7 +378,36 @@ def act(case_id,action):
         start_resume(case_id)
         return jsonify(public_case(load(case_id))),202
 @app.post('/api/transcribe')
-def transcribe(): raise FeatureNotImplemented('Voice input UI is ready. Implement the transcription adapter in milestone 1.')
+def transcribe():
+    upload = request.files.get('audio')
+    if not upload:
+        raise ValueError('Choose an audio file')
+    raw = upload.read(10 * 1024 * 1024 + 1)
+    if len(raw) > 10 * 1024 * 1024:
+        raise ValueError('Audio exceeds 10 MB')
+    try:
+        with wave.open(io.BytesIO(raw), 'rb') as wav:
+            channels = wav.getnchannels()
+            width = wav.getsampwidth()
+            comptype = wav.getcomptype()
+            frames = wav.getnframes()
+            rate = wav.getframerate()
+    except (wave.Error, EOFError, OSError) as exc:
+        raise ValueError('Invalid WAV audio') from exc
+    if comptype != 'NONE' or width != 2 or channels != 1:
+        raise ValueError('Use WAV PCM 16-bit mono audio')
+    if rate <= 0 or frames < 0:
+        raise ValueError('Invalid WAV audio')
+    if frames / rate > 120:
+        raise ValueError('Audio exceeds 120 seconds')
+    try:
+        text = client.transcribe(wav_bytes=raw)
+    except ConfigError:
+        return jsonify(error='Voice transcription is not configured'), 502
+    except (ModelServiceError, ModelResponseError) as exc:
+        return jsonify(error='Transcription service problem: %s' % exc), 502
+    return jsonify(text=text)
+
 @app.get('/api/cases/<case_id>/snapshot')
 def snapshot(case_id):
     c=load(case_id)

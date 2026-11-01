@@ -12,7 +12,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 4 | Agentic investigation loop | done (2026-10-31) |
 | 5 | Independent verification | done (2026-10-31) |
 | 6 | Feedback and tested alternatives | done (2026-10-31) |
-| 7 | Complete user experience | IN PROGRESS (steps 1-2 done 2026-11-01; step 3 pending) |
+| 7 | Complete user experience | done 2026-11-01 except improvements branch (sidebar, delete, list status) and UNCONFIRMED transcription reply |
 | 8 | Evaluation and submission | pending |
 
 ## Working now
@@ -52,10 +52,12 @@ function_call_output whose "output" is a JSON STRING, with the same tools and
 parallel_tool_calls false, returns a normal text reply.
 Still UNCONFIRMED: response status/incomplete_details handling beyond the
 "completed" value seen so far. Transcription endpoint and model ID are
-unknown; TRANSCRIBE_MODEL stays blank.
+unknown; TRANSCRIBE_MODEL is now muse-voice-transcribe-1.0 and the
+transcription request is CONFIRMED (POST {base}/asr/transcribe), but the
+reply shape is UNCONFIRMED (candidate shapes in client.parse_transcript;
+sanitized reply saved for confirmation).
 
 ## Not implemented
-- Voice transcription.
 - Remaining tool test_alternative (Milestone 6) and interactive
   simulation plots.
 - Independent verifier and retry policy; ground-truth scorer and suite runner.
@@ -76,7 +78,9 @@ Do not publish demo values as evaluation scores or verified results.
 * Better image input (drag-and-drop with preview).
 * Mic icon inside the task text box: record voice, transcribe with Muse
   Transcribe, show editable text, never auto-start. Needs the transcription
-  model ID and API format.
+  model ID and API format. [done in step 3: request CONFIRMED, reply
+  UNCONFIRMED; sanitized reply saved to
+  runtime/last_transcribe_response.json for confirmation]
 * One action from upload to investigation (no separate "Create
   investigation" then "Investigate"); a first-time user should need one
   click.
@@ -88,6 +92,9 @@ Do not publish demo values as evaluation scores or verified results.
 * Show correction history (each round: report id, verification result,
   issues, REPEATED markers).
 * More requirements to come from the owner.
+* Improvements branch (added 2026-11-01, pending): saved investigations
+  in a left sidebar; delete unwanted cases; make each case's status
+  obvious in the list.
 
 ## Milestone 7, step 1 status (2026-11-01, IN PROGRESS)
 Done (owner requirements ticked): neutral black/white/grey theme with
@@ -122,6 +129,19 @@ AC as magnitude/phase, no file paths). Old "Plots come in Milestone 7"
 placeholder removed; one stale test assertion updated accordingly.
 Pending: step 3 (voice input: mic icon, transcription model ID and API
 format still unknown).
+
+## Milestone 7, step 3 status (2026-11-01, done except noted items)
+Done: voice input with Muse Transcribe (mic button in the task box,
+browser recording to WAV PCM 16-bit mono 24 kHz, POST /api/transcribe,
+text inserted for review, never auto-start); transcription request
+CONFIRMED, reply UNCONFIRMED. Simulation plot moved to the main view.
+Saved list shows the uploaded file name. Primary action renamed to
+"Analyze circuit". Usage books extended (usage_by_model, model_calls):
+Model calls table in section 1, per-model totals card, live status line
+with tokens and seconds.
+Pending: improvements branch (left sidebar, delete cases, obvious list
+status); owner confirmation of the transcription reply shape against
+runtime/last_transcribe_response.json.
 
 ## Known cost issue (to address before Milestone 8)
 Each agent turn re-sends the whole conversation including the base64 image
@@ -445,3 +465,31 @@ probe names; mixed-unit charts share one axis with units in the legend;
 phase toggle switches the view (no dual axis); schematic is a new
 layout, never a copy of the photo.
 Next: Milestone 7, step 3 (voice input).
+
+2026-11-01: milestone 7, step 3 (voice, usage, fixes) implemented.
+No network calls; mocked session, crafted WAV, stub-DOM checks.
+Files: agent_kit/client.py (transcribe + parse_transcript with
+UNCONFIRMED candidate shapes, sanitized reply to
+runtime/last_transcribe_response.json), ui/app.py (POST /api/transcribe
+WAV validation 10 MB/120 s PCM 16-bit mono, image_name sanitizer,
+"Analyze circuit" wording), agent_kit/progress.py
+(record_model_call hook, image_name in list rows), agent/loop.py and
+verification/service.py (usage_by_model/model_calls recording),
+ui/templates/index.html (mic button, main-view Simulation results,
+Model calls table, usage table), ui/static/app.js (recording to WAV
+24 kHz, status line with tokens/seconds, history file names),
+ui/static/style.css (mic/history styles), .env.example
+(TRANSCRIBE_MODEL=muse-voice-transcribe-1.0), tests/test_ui_step3.py
+(34 tests); stale assertions updated in tests/test_client.py
+(transcribe implemented) and tests/test_ui_step1.py (status/usage text).
+Tests: 284 offline tests pass (251 pre-existing incl. updates + 33 net
+new... see note), `.\.venv\Scripts\python.exe -m unittest discover -s
+tests` exit 0; node --check clean; 18 stub-DOM checks pass on the real
+app.js (status formats, tables, history, full voice flow incl. a WAV
+file validated by Python wave: mono 16-bit 24 kHz, samples correct).
+Note: 34 added, 1 removed = 284 total.
+Limitations: transcription reply shape UNCONFIRMED (no live call made);
+usage_by_model/model_calls missing on older cases (UI falls back to
+turns, without old verification calls); per-model time in m:ss; no
+sidebar/delete yet (improvements branch).
+Next: Milestone 8 (downloads) or the improvements branch.

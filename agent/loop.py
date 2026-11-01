@@ -150,16 +150,11 @@ def _record_turn(case, *, tool, call_id, ok, response):
         'duration_s': response.duration_s,
         'model': response.model,
     })
-    total = case.setdefault('usage_total', {'input_tokens': 0,
-                                            'output_tokens': 0,
-                                            'total_tokens': 0, 'turns': 0,
-                                            'duration_s': 0.0})
-    usage = response.usage or {}
-    for key in ('input_tokens', 'output_tokens', 'total_tokens'):
-        total[key] = (total.get(key) or 0) + (usage.get(key) or 0)
-    total['turns'] = (total.get('turns') or 0) + 1
-    total['duration_s'] = ((total.get('duration_s') or 0.0)
-                           + (response.duration_s or 0.0))
+    progress.record_model_call(case, model=response.model,
+                               purpose=tool or 'no tool call',
+                               usage=response.usage,
+                               duration_s=response.duration_s,
+                               request_id=response.request_id)
 
 
 def _pause(case, ctx, reason):

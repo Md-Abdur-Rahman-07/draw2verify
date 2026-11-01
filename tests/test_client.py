@@ -11,7 +11,6 @@ import requests
 from agent_kit import client
 from agent_kit.errors import (
     ConfigError,
-    FeatureNotImplemented,
     ModelResponseError,
     ModelServiceError,
 )
@@ -331,10 +330,6 @@ class ClientTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.respond(messages=[])
         self.session.post.assert_not_called()
-
-    def test_transcribe_not_implemented(self):
-        with self.assertRaises(FeatureNotImplemented):
-            client.transcribe(audio_path='x.wav')
 
     def test_image_part(self):
         with tempfile.TemporaryDirectory() as tmp:

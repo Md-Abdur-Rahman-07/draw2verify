@@ -30,6 +30,43 @@ def create(task='', mode='live', scenario='proposal'):
 def load(case_id):
     return json.loads((directory(case_id) / 'case.json').read_text(encoding='utf-8'))
 
+def _num(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0
+    return value
+
+def record_model_call(case, *, model, purpose, usage, duration_s, request_id):
+    """Append one model call to usage_total, usage_by_model and model_calls.
+
+    Single hook used by the agent loop (purpose = tool name or
+    "no tool call") and verification (purpose = check purpose) so the
+    three tallies always agree.
+    """
+    usage = usage if isinstance(usage, dict) else {}
+    total = case.setdefault('usage_total', {'input_tokens': 0,
+                                            'output_tokens': 0,
+                                            'total_tokens': 0, 'turns': 0,
+                                            'duration_s': 0.0})
+    for key in ('input_tokens', 'output_tokens', 'total_tokens'):
+        total[key] = _num(total.get(key)) + _num(usage.get(key))
+    total['turns'] = _num(total.get('turns')) + 1
+    total['duration_s'] = _num(total.get('duration_s')) + _num(duration_s)
+    name = model if isinstance(model, str) and model else 'unknown'
+    by_model = case.setdefault('usage_by_model', {})
+    entry = by_model.setdefault(name, {'calls': 0, 'input_tokens': 0,
+                                       'output_tokens': 0, 'total_tokens': 0,
+                                       'duration_s': 0.0})
+    for key in ('input_tokens', 'output_tokens', 'total_tokens'):
+        entry[key] = _num(entry.get(key)) + _num(usage.get(key))
+    entry['calls'] = _num(entry.get('calls')) + 1
+    entry['duration_s'] = _num(entry.get('duration_s')) + _num(duration_s)
+    calls = case.setdefault('model_calls', [])
+    calls.append({'n': len(calls) + 1, 'model': name, 'purpose': purpose,
+                  'usage': dict(usage),
+                  'duration_s': _num(duration_s), 'request_id': request_id,
+                  'created_at': now()})
+    return case
+
 def answer_clarification(case_id, question_id, answer):
     """Store a user answer as user_answer evidence and clear the question.
 
@@ -62,6 +99,7 @@ def list_cases():
     for path in RUNS.glob('*/case.json'):
         try:
             c=json.loads(path.read_text(encoding='utf-8'))
-            rows.append({k:c[k] for k in ('id','mode','status','task','updated_at')})
+            rows.append({**{k:c[k] for k in ('id','mode','status','task','updated_at')},
+                           'image_name': c.get('image_name')})
         except (ValueError,KeyError,OSError): continue
     return sorted(rows,key=lambda c:c['updated_at'],reverse=True)

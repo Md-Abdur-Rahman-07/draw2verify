@@ -31,18 +31,13 @@
 <p id="file-name" class="muted"></p>
 </div>
 <p class="muted">PNG, JPG or WebP · up to 10 MB · up to 25 megapixels</p>
-<label>Your question or goal
+<label for="task-input">Your question or goal</label>
+<div class="task-wrap">
 <textarea id="task-input" name="task" rows="4" placeholder="Why does OUT drop when I connect the load?"></textarea>
-</label>
-<details>
-<summary>Use a voice instruction</summary>
-<label>Audio file<input id="audio" type="file" accept="audio/*"></label>
-<button type="button" id="transcribe">Transcribe audio</button>
-<label>Editable transcript<textarea id="transcript" rows="3" placeholder="Review the transcript before using it."></textarea></label>
-<button type="button" id="use-transcript">Use transcript as task</button>
-<p class="muted">Voice input arrives in step 3. Transcripts are never sent automatically.</p>
-</details>
-<div class="actions"><button class="primary" type="submit" id="investigate-new">Investigate</button></div>
+<button type="button" id="mic-btn" aria-label="Record voice instruction" title="Record voice instruction"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="1" width="6" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 9 a6 6 0 0 0 12 0 M10 15 v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+</div>
+<p id="voice-status" class="muted" role="status"></p>
+<div class="actions"><button class="primary" type="submit" id="investigate-new">Analyze circuit</button></div>
 <p class="muted">One click creates the case and starts the investigation.</p>
 </form>
 <hr>
@@ -68,7 +63,7 @@
 </div>
 <p id="working-line" class="statusline" hidden></p>
 <div class="actions">
-<button id="investigate" type="button" disabled>Investigate</button>
+<button id="investigate" type="button" disabled>Analyze circuit</button>
 <button id="verify" type="button" disabled>Verify result</button>
 <button id="continue" type="button" disabled>Continue with feedback</button>
 </div>
@@ -78,11 +73,13 @@
 </article>
 <article>
 <h2>1 · Investigation</h2>
-<p id="investigation-empty" class="muted">No investigation yet. Upload a photo and press Investigate.</p>
+<p id="investigation-empty" class="muted">No investigation yet. Upload a photo and press Analyze circuit.</p>
 <h3>Investigation checklist</h3>
 <ul id="checklist"><li>Waiting for investigation</li></ul>
 <h3>Draft findings</h3>
 <ul id="findings"><li>No findings yet</li></ul>
+<h3>Model calls</h3>
+<div class="table-scroll"><table id="model-calls-table"><thead><tr><th>#</th><th>Model</th><th>Did</th><th>In</th><th>Out</th><th>Total</th><th>Time</th></tr></thead><tbody id="model-calls"><tr><td colspan="7">No model calls yet</td></tr></tbody></table></div>
 </article>
 <article>
 <h2>2 · Draft report</h2>
@@ -140,6 +137,11 @@
 <div id="compare-plot" class="plot"></div>
 </article>
 <article>
+<h2>Simulation results</h2>
+<label>Plot<select id="plot-sim"></select></label>
+<div id="plot" class="plot"></div>
+</article>
+<article>
 <h2>5 · Downloads</h2>
 <div class="actions">
 <button type="button" disabled>Schematic PDF</button>
@@ -150,7 +152,8 @@
 </article>
 <article id="usage-card" hidden>
 <h2>Model usage for this case</h2>
-<ul id="usage-summary"></ul>
+<div class="table-scroll"><table><thead><tr><th>Model</th><th>Calls</th><th>In</th><th>Out</th><th>Total</th><th>Time</th></tr></thead><tbody id="usage-summary"></tbody></table></div>
+<p id="usage-turns" class="muted"></p>
 </article>
 <article>
 <details id="technical">
@@ -165,10 +168,8 @@
 <tbody id="graph-rows"><tr><td colspan="4">No graph yet</td></tr></tbody>
 </table>
 </div>
-<h3>Simulation results</h3>
+<h3>Simulation runs</h3>
 <ul id="simulations"><li>No simulations yet</li></ul>
-<label>Plot<select id="plot-sim"></select></label>
-<div id="plot" class="plot"></div>
 <h3>Activity &amp; feedback</h3>
 <ol id="events"></ol>
 <p><a id="snapshot" hidden>Download developer snapshot</a></p>

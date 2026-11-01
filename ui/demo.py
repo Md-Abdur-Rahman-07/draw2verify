@@ -9,7 +9,7 @@ def transition(case, action):
         case['revision'] += 1
         case['status'] = 'draft_ready'
         case['verification'] = None
-        case['checklist'] = ['Read values and connections', 'Investigate requested output', 'Test separate alternative']
+        case['checklist'] = ['Read values and connections', 'Analyze requested output', 'Test separate alternative']
         case['findings'] = ['DEMO: a loaded voltage divider misses the requested output.',
             'DEMO: a separate resistor change meets the example target under assumed loading.']
         case['versions'] = ['original','proposal']

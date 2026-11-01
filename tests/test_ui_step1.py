@@ -149,9 +149,9 @@ class Step1PageTests(unittest.TestCase):
     def test_status_line_and_usage_strings_served(self):
         with self.client.get('/static/app.js') as response:
             script = response.text
-        for marker in ('is investigating', 'is verifying', 'last turn',
-                       'turn ', ' of ', 'Total time: ', 'Tokens: ',
-                       'Model turns: ', 'Models used: ', 'show-demos',
+        for marker in (' · turn ', 'tokens in ', 'last turn',
+                       'turn ', ' of ', 'a.step', 'model-calls',
+                       'usage_by_model', 'show-demos',
                        'draw2verify-theme'):
             self.assertIn(marker, script)
 

@@ -32,7 +32,6 @@ import requests
 
 from agent_kit import settings
 from agent_kit.errors import (
-    FeatureNotImplemented,
     ModelResponseError,
     ModelServiceError,
 )
@@ -418,5 +417,139 @@ def respond(*, role, instructions, messages, tool_definitions=None,
             http_status=http_status, attempts=attempts, raw=data)
 
 
-def transcribe(*, audio_path):
-    raise FeatureNotImplemented('Transcription adapter not implemented')
+TRANSCRIBE_PATH = '/asr/transcribe'
+TRANSCRIBE_AUDIO_FILENAME = 'recording.wav'
+TRANSCRIBE_REQUEST = {'audioEncoding': 'WAV', 'mode': 'PUSH_TO_TALK'}
+
+
+def parse_transcript(data):
+    """Extract transcript text from a reply (UNCONFIRMED shape candidates).
+
+    Tries a top-level "transcript"/"text" string, then a segments list of
+    objects with "transcript"/"text". Never returns an empty string.
+    """
+    if not isinstance(data, dict):
+        raise ModelResponseError('Transcription reply is not a JSON object')
+    for key in ('transcript', 'text'):
+        value = data.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    segments = data.get('segments')
+    if isinstance(segments, list):
+        parts = []
+        for segment in segments:
+            if not isinstance(segment, dict):
+                continue
+            for key in ('transcript', 'text'):
+                value = segment.get(key)
+                if isinstance(value, str) and value.strip():
+                    parts.append(value.strip())
+                    break
+        if parts:
+            return ' '.join(parts)
+    keys = ', '.join(sorted(str(key) for key in data))
+    raise ModelResponseError(
+        f'unrecognised transcription reply; top-level keys: {keys}')
+
+
+def _save_transcribe_reply(data):
+    """Save a sanitized copy of the raw reply for owner confirmation.
+
+    Best effort only; never fails the transcription call. Only the JSON
+    body is stored (redacted): no headers, key or audio.
+    """
+    try:
+        path = settings.ROOT / 'runtime' / 'last_transcribe_response.json'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(sanitize_json(data), indent=2,
+                                   sort_keys=True, default=str) + '\n',
+                        encoding='utf-8')
+    except OSError:
+        pass
+
+
+def transcribe(*, wav_bytes):
+    """Transcribe WAV audio with Muse Transcribe; return the text.
+
+    POST {base}/asr/transcribe (CONFIRMED request shape) with multipart
+    "request" JSON + "audio" WAV parts. Same timeouts, bounded retries
+    and safe records as respond(). The reply shape is UNCONFIRMED: see
+    parse_transcript. Raises ConfigError, ModelServiceError (transport/
+    HTTP) or ModelResponseError (unusable reply).
+    """
+    if not isinstance(wav_bytes, (bytes, bytearray)) or not wav_bytes:
+        raise ValueError('wav_bytes must be non-empty bytes')
+    started = time.monotonic()
+    model_id = settings.model('transcribe')
+    key = settings.api_key()
+    url = settings.base_url() + TRANSCRIBE_PATH
+    timeout = (settings.connect_timeout(), settings.read_timeout())
+    max_retries = settings.max_retries()
+    payload = json.dumps(dict(TRANSCRIBE_REQUEST, model=model_id),
+                         sort_keys=True)
+    headers = {'Authorization': f'Bearer {key}', 'Accept': 'application/json'}
+    session = _get_session()
+
+    attempts = 0
+    http_status = None
+    while True:
+        attempts += 1
+        files = [('request', (None, payload, 'application/json')),
+                 ('audio', (TRANSCRIBE_AUDIO_FILENAME, bytes(wav_bytes),
+                             'audio/wav'))]
+        try:
+            http = session.post(url, headers=headers, files=files,
+                                timeout=timeout)
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            record = _call_record(role='transcribe', model=model_id,
+                                  http_status=None, request_id=None, usage={},
+                                  attempts=attempts, started=started)
+            if attempts > max_retries:
+                _fail_service(
+                    f'Transcription API unreachable after {attempts} '
+                    f'attempt(s): {type(exc).__name__}',
+                    status_code=None, retryable=True, record=record)
+            _wait(backoff_delay(attempts))
+            continue
+        http_status = http.status_code
+        if http_status in RETRYABLE_STATUSES:
+            record = _call_record(role='transcribe', model=model_id,
+                                  http_status=http_status,
+                                  request_id=response_request_id(http),
+                                  usage={}, attempts=attempts, started=started)
+            if attempts > max_retries:
+                _fail_service(
+                    f'Transcription API returned HTTP {http_status} after '
+                    f'{attempts} attempt(s)',
+                    status_code=http_status, retryable=True, record=record)
+            _wait(_retry_delay(http, attempts))
+            continue
+        if not 200 <= http_status < 300:
+            record = _call_record(role='transcribe', model=model_id,
+                                  http_status=http_status,
+                                  request_id=response_request_id(http),
+                                  usage={}, attempts=attempts, started=started)
+            _fail_service(f'Transcription API returned HTTP {http_status}',
+                          status_code=http_status, retryable=False,
+                          record=record)
+        try:
+            data = http.json()
+        except ValueError:
+            record = _call_record(role='transcribe', model=model_id,
+                                  http_status=http_status,
+                                  request_id=response_request_id(http),
+                                  usage={}, attempts=attempts, started=started)
+            _fail_response('Transcription API returned malformed JSON',
+                           record=record)
+        _save_transcribe_reply(data)
+        record = _call_record(role='transcribe', model=model_id,
+                              http_status=http_status,
+                              request_id=response_request_id(http),
+                              usage=extract_usage(data)
+                              if isinstance(data, dict) else {},
+                              attempts=attempts, started=started)
+        try:
+            return parse_transcript(data)
+        except ModelResponseError as exc:
+            exc.record = record
+            raise

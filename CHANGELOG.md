@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-01 — milestone 7, step 3: voice input, usage books, fixes
+Voice input with Muse Transcribe: a mic button in the task box records
+up to 60 s, converts to WAV PCM 16-bit mono 24 kHz in the browser, and
+POST /api/transcribe returns text that is inserted for review (never
+auto-start). Transcription request CONFIRMED, reply UNCONFIRMED
+(candidate shapes parsed, sanitized reply saved for confirmation).
+Usage books extended: usage_by_model and model_calls recorded on every
+agent turn and verification call; Model calls table in section 1,
+per-model totals card, live status line with tokens and seconds.
+Simulation plot moved to the main view; saved list shows the uploaded
+file name; primary action renamed to "Analyze circuit". 284/284 offline
+tests pass (34 new, 1 stale removed).
+
 ## 2026-11-01 — milestone 7, step 2: schematic, plots, side-by-side
 Schematics are drawn automatically from each graph version (all 7
 symbols with polarity, engineering values, node labels, assumed/user
