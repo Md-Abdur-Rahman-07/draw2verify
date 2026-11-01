@@ -229,7 +229,7 @@ class TrimUnitTests(unittest.TestCase):
                 call_item('c2', 'update_graph'),
                 output_item('c2', big_result('graph work'))]
         sent, trimmed = agent_loop.trim_conversation(
-            conv, keep_call_ids=set(), protected_call_id='c2')
+            conv, keep_call_ids=set(), protected_call_ids={'c2'})
         self.assertTrue(trimmed)
         outputs = self.outputs_by_call(sent)
         self.assertNotIn('trimmed', outputs['c2'])
@@ -386,6 +386,55 @@ class ProbeGuardTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         source = (root / 'agent' / 'loop.py').read_text(encoding='utf-8')
         self.assertNotIn('previous_response', source)
+
+
+class TrimProtectionTests(unittest.TestCase):
+    def request(self, conversation, call_ids, keep='1'):
+        case = {'turns': [{'turn': number + 1, 'call_id': cid}
+                          for number, cid in enumerate(call_ids)]}
+        with patch.dict(os.environ, {'AGENT_TRIM_CONTEXT': 'true',
+                                     'AGENT_KEEP_FULL_TURNS': keep,
+                                     'AGENT_TRIM_OUTPUT_CHARS': '300'}):
+            return agent_loop._request_messages(conversation, case)
+
+    def outputs_by_call(self, messages):
+        return {item['call_id']: item['output'] for item in messages
+                if isinstance(item, dict)
+                and item.get('type') == 'function_call_output'}
+
+    def test_latest_of_each_protected_tool_stays_full(self):
+        tools = [
+            ('a0', 'set_checklist',
+             {'ok': True,
+              'result': {'items': [{'id': 'C1', 'status': 'open'}]}}),
+            ('a1', 'submit_report',
+             {'ok': True,
+              'result': {'report_id': 'r0', 'summary': 'first draft'}}),
+            ('a2', 'set_checklist',
+             {'ok': True, 'result': {'items': [{'id': 'C1'},
+                                              {'id': 'C2'}]}}),
+            ('a3', 'record_evidence', big_result('evidence')),
+            ('a4', 'submit_report',
+             {'ok': True,
+              'result': {'report_id': 'r1', 'summary': 'second draft'}}),
+            ('a5', 'update_graph', big_result('graph')),
+        ]
+        conv = [user_item('task')]
+        for cid, name, payload in tools:
+            conv.append(call_item(cid, name))
+            conv.append(output_item(cid, payload))
+        sent, trimmed = self.request(
+            conv, ['a0', 'a1', 'a2', 'a3', 'a4', 'a5'])
+        self.assertTrue(trimmed)
+        outputs = self.outputs_by_call(sent)
+        for cid in ('a2', 'a4', 'a5'):
+            self.assertNotIn('trimmed', outputs[cid])
+        for cid in ('a0', 'a1', 'a3'):
+            self.assertTrue(json.loads(outputs[cid])['trimmed'])
+        old_checklist = json.loads(outputs['a0'])
+        self.assertEqual(old_checklist['ids']['checklist_ids'], ['C1'])
+        old_report = json.loads(outputs['a1'])
+        self.assertEqual(old_report['ids']['report_ids'], ['r0'])
 
 
 if __name__ == '__main__':

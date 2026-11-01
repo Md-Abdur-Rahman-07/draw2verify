@@ -146,9 +146,10 @@ TRIM_NOTE = ('Full result saved; cite IDs from it (evidence/sim/graph ids '
 
 
 def _collect_output_ids(output):
-    """Every citable id in a tool output (evidence/sim/graph/question)."""
+    """Every citable id in a tool output (evidence/sim/graph/question/checklist/report)."""
     found = {'evidence_ids': set(), 'sim_ids': set(),
-             'graph_versions': set(), 'question_ids': set()}
+             'graph_versions': set(), 'question_ids': set(),
+             'checklist_ids': set(), 'report_ids': set()}
 
     def visit(value, key=None):
         if isinstance(value, dict):
@@ -166,6 +167,15 @@ def _collect_output_ids(output):
                 found['sim_ids'].add(value)
             elif low in ('question_id', 'question_ids'):
                 found['question_ids'].add(value)
+            elif low in ('checklist_id', 'checklist_ids'):
+                found['checklist_ids'].add(value)
+            elif low in ('report_id', 'report_ids'):
+                found['report_ids'].add(value)
+            elif low == 'id' and len(value) > 1 and value[1:].isdigit():
+                if value[:1] == 'C':
+                    found['checklist_ids'].add(value)
+                elif value[:1] == 'r':
+                    found['report_ids'].add(value)
         elif (isinstance(value, int) and not isinstance(value, bool)
                 and isinstance(key, str)):
             low = key.lower()
@@ -191,13 +201,13 @@ def _trimmed_output_text(output, max_chars):
                       sort_keys=True)
 
 
-def trim_conversation(conversation, *, keep_call_ids, protected_call_id=None,
+def trim_conversation(conversation, *, keep_call_ids, protected_call_ids=(),
                       max_chars=300):
     """Trimmed copy for the request; the stored conversation is untouched.
 
     Only function_call_output items can be trimmed. Kept in full: every
     output whose call_id is in keep_call_ids (last N turns), the
-    protected latest submit/checklist/clarification output, and outputs
+    protected latest submit/checklist/clarification outputs, and those
     without a call_id. Returns (messages, trimmed_any).
     """
     trimmed_any = False
@@ -207,7 +217,7 @@ def trim_conversation(conversation, *, keep_call_ids, protected_call_id=None,
                 or item.get('type') != 'function_call_output'
                 or not item.get('call_id')
                 or item.get('call_id') in keep_call_ids
-                or item.get('call_id') == protected_call_id
+                or item.get('call_id') in protected_call_ids
                 or not isinstance(item.get('output'), str)):
             pruned.append(item)
             continue
@@ -243,14 +253,17 @@ def _request_messages(conversation, case):
         if (isinstance(item, dict) and item.get('type') == 'function_call'
                 and item.get('call_id') and item.get('name')):
             names[item['call_id']] = item['name']
-    protected = None
+    protected = {}
     for item in conversation:
         if (isinstance(item, dict)
                 and item.get('type') == 'function_call_output'
-                and names.get(item.get('call_id')) in PROTECTED_TRIM_TOOLS):
-            protected = item.get('call_id')
+                and item.get('call_id')):
+            tool = names.get(item.get('call_id'))
+            if tool in PROTECTED_TRIM_TOOLS:
+                protected[tool] = item.get('call_id')
     messages, trimmed = trim_conversation(
-        conversation, keep_call_ids=keep_ids, protected_call_id=protected,
+        conversation, keep_call_ids=keep_ids,
+        protected_call_ids=set(protected.values()),
         max_chars=settings.trim_output_chars())
     if not trimmed:
         return conversation, False
