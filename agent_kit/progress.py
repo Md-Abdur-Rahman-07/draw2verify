@@ -59,29 +59,39 @@ def record_model_call(case, *, model, purpose, usage, duration_s, request_id):
 
     Single hook used by the agent loop (purpose = tool name or
     "no tool call") and verification (purpose = check purpose) so the
-    three tallies always agree.
+    three tallies always agree. Cached input tokens come from
+    usage.input_tokens_details.cached_tokens (0 when not reported).
     """
+    from agent_kit.usage import cached_tokens
     usage = usage if isinstance(usage, dict) else {}
+    cached = cached_tokens(usage)
     total = case.setdefault('usage_total', {'input_tokens': 0,
                                             'output_tokens': 0,
-                                            'total_tokens': 0, 'turns': 0,
+                                            'total_tokens': 0,
+                                            'cached_input_tokens': 0,
+                                            'turns': 0,
                                             'duration_s': 0.0})
     for key in ('input_tokens', 'output_tokens', 'total_tokens'):
         total[key] = _num(total.get(key)) + _num(usage.get(key))
+    total['cached_input_tokens'] = _num(total.get('cached_input_tokens')) \
+        + cached
     total['turns'] = _num(total.get('turns')) + 1
     total['duration_s'] = _num(total.get('duration_s')) + _num(duration_s)
     name = model if isinstance(model, str) and model else 'unknown'
     by_model = case.setdefault('usage_by_model', {})
     entry = by_model.setdefault(name, {'calls': 0, 'input_tokens': 0,
                                        'output_tokens': 0, 'total_tokens': 0,
+                                       'cached_input_tokens': 0,
                                        'duration_s': 0.0})
     for key in ('input_tokens', 'output_tokens', 'total_tokens'):
         entry[key] = _num(entry.get(key)) + _num(usage.get(key))
+    entry['cached_input_tokens'] = _num(entry.get('cached_input_tokens')) \
+        + cached
     entry['calls'] = _num(entry.get('calls')) + 1
     entry['duration_s'] = _num(entry.get('duration_s')) + _num(duration_s)
     calls = case.setdefault('model_calls', [])
     calls.append({'n': len(calls) + 1, 'model': name, 'purpose': purpose,
-                  'usage': dict(usage),
+                  'usage': dict(usage), 'cached_input_tokens': cached,
                   'duration_s': _num(duration_s), 'request_id': request_id,
                   'created_at': now()})
     return case

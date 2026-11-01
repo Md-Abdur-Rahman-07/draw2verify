@@ -201,9 +201,9 @@ class SelectionTests(RunnerBase):
         with self.assertRaises(runner.RunRefused):
             runner.select_cases(entries, 'dev', max_cases=0)
 
-    def test_bad_budget_and_missing_split_refuse(self):
+    def test_bad_limit_and_missing_split_refuse(self):
         with self.assertRaises(runner.RunRefused):
-            runner.prepare_run(split='dev', token_budget=0,
+            runner.prepare_run(split='dev', max_tokens=0,
                                manifest_path=self.manifest,
                                results_dir=self.results)
         with self.assertRaises(runner.RunRefused):
@@ -393,7 +393,7 @@ class ManifestTests(RunnerBase):
         self.assertTrue(self.run_json(run['run_id'])['frozen'])
 
 
-class BudgetResumeTests(RunnerBase):
+class LimitResumeTests(RunnerBase):
     def prepare(self, **kwargs):
         kwargs.setdefault('split', 'dev')
         kwargs.setdefault('manifest_path', self.manifest)
@@ -401,9 +401,9 @@ class BudgetResumeTests(RunnerBase):
         run, _selected, _base = runner.prepare_run(**kwargs)
         return run
 
-    def test_budget_stops_before_next_case(self):
+    def test_limit_stops_before_next_case(self):
         self.fake_agent({'analyze': ['draft'], 'verify': ['passed']})
-        run = self.prepare(token_budget=100)
+        run = self.prepare(max_tokens=100)
         runner.run_prepared(run['run_id'], self.results, self.manifest)
         first = self.case_record(run['run_id'], 'T01')
         second = self.case_record(run['run_id'], 'T02')
@@ -443,6 +443,39 @@ class BudgetResumeTests(RunnerBase):
             runner.prepare_run(resume_id='nope',
                                manifest_path=self.manifest,
                                results_dir=self.results)
+
+
+class TokenLimitTests(RunnerBase):
+    def prepare(self, **kwargs):
+        kwargs.setdefault('split', 'dev')
+        kwargs.setdefault('manifest_path', self.manifest)
+        kwargs.setdefault('results_dir', self.results)
+        run, _selected, _base = runner.prepare_run(**kwargs)
+        return run
+
+    def test_run_records_token_limit(self):
+        run = self.prepare(max_tokens=100)
+        self.assertEqual(self.run_json(run['run_id'])['token_limit'], 100)
+
+    def test_not_run_label_names_token_limit(self):
+        self.fake_agent({'analyze': ['draft'], 'verify': ['passed']})
+        run = self.prepare(max_tokens=100)
+        events = []
+        runner.run_prepared(run['run_id'], self.results, self.manifest,
+                            emit=events.append)
+        messages = [event['message'] for event in events]
+        self.assertTrue(any('not run (token limit reached)' in message
+                            for message in messages))
+
+    def test_cli_max_tokens(self):
+        self.fake_agent({'analyze': ['draft', 'draft'],
+                         'verify': ['passed', 'passed']})
+        code = runner.main(['--split', 'dev', '--max-tokens', '100'])
+        self.assertEqual(code, 0)
+        stored = runner.list_runs(self.results)[0]
+        self.assertEqual(stored['token_limit'], 100)
+        outcomes = [row['outcome'] for row in stored['case_rows']]
+        self.assertEqual(outcomes, ['completed', 'not_run_budget'])
 
 
 class CliTests(RunnerBase):
@@ -555,7 +588,7 @@ class EvalUiTests(RunnerBase):
         with self.client.get('/evaluation') as response:
             page = response.text
         for marker in ('id="split"', 'id="eval-cases"',
-                       'id="eval-budget"', 'id="run-evaluation"',
+                       'id="eval-max-tokens"', 'id="run-evaluation"',
                        'id="eval-progress"', 'id="eval-runs"',
                        'id="eval-case-rows"', 'Not scored yet'):
             self.assertIn(marker, page)

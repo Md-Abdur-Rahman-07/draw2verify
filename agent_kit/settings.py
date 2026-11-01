@@ -95,8 +95,12 @@ def _bool_env(name, default):
 
 
 def trim_context_enabled():
-    """False re-sends the full conversation (disables trimming)."""
-    return _bool_env('AGENT_TRIM_CONTEXT', True)
+    """False re-sends the full conversation (disables trimming).
+
+    Default false: it keeps the conversation prefix stable so the
+    API's input caching works. Keep the option for uncached setups.
+    """
+    return _bool_env('AGENT_TRIM_CONTEXT', False)
 
 
 def keep_full_turns():

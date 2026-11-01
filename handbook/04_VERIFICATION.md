@@ -12,7 +12,7 @@ Malformed judge JSON, failed APIs and absent artifacts never become passes.
 
 Failure produces actionable check IDs, locations, evidence and requested next action. It does
 not silently patch the graph. User Continue resumes the investigator; revised work is rechecked.
-Allow 3 corrective resubmissions, then unresolved/human review. API retries use a separate budget.
+Allow 3 corrective resubmissions, then unresolved/human review. API retries use a separate retry limit.
 Accepted diagnosis does not force the user to select the proposal.
 Acceptance: wrong value, wrong connection, invented citation, stale simulation, ungrounded claim,
 blind-reader input isolation, malformed judge, repeated failure, and successful recovery tests.

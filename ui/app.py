@@ -6,6 +6,7 @@ from flask_sock import Sock
 from flask import Flask, request, jsonify, render_template, send_file, abort
 from agent_kit.progress import create, save, load, list_cases, directory, answer_clarification, delete_case
 from agent_kit import client, settings, transcriptions
+from agent_kit.usage import cached_tokens_or_none
 from agent_kit.images import image_name as _image_name, normalize_image
 from agent_kit.errors import ConfigError, FeatureNotImplemented, ModelResponseError, ModelServiceError
 from agent_kit.tools.context import ToolContext, ToolError
@@ -256,10 +257,14 @@ def _backfill_usage_books(case_id, public):
     readings, which never entered the books). Rebuilt verification rows
     carry a note. Every call gets result ok/failed. Any remaining gap
     versus usage_total is shown as "Other / not itemized", never hidden.
+    Cached input tokens are recovered from stored usage details where
+    present (old tallies predate them and show as unknown).
     """
     total = public.get('usage_total')
     if not isinstance(total, dict):
         return
+    total = dict(total)
+    public['usage_total'] = total
     records = _saved_verification_records(case_id)
     turns = [t for t in (public.get('turns') or []) if isinstance(t, dict)]
     stored_by = public.get('usage_by_model')
@@ -276,11 +281,20 @@ def _backfill_usage_books(case_id, public):
             usage = t.get('usage') if isinstance(t.get('usage'), dict) else {}
             for field in ('input_tokens', 'output_tokens', 'total_tokens'):
                 entry[field] += _num(usage.get(field))
+            found = cached_tokens_or_none(usage)
+            if found is not None:
+                entry['cached_input_tokens'] = _num(
+                    entry.get('cached_input_tokens')) + found
             entry['calls'] += 1
             entry['duration_s'] += _num(t.get('duration_s'))
     stored_calls = public.get('model_calls')
     if isinstance(stored_calls, list) and stored_calls:
         calls = [dict(m) for m in stored_calls if isinstance(m, dict)]
+        for m in calls:
+            if m.get('cached_input_tokens') is None:
+                found = cached_tokens_or_none(m.get('usage'))
+                if found is not None:
+                    m['cached_input_tokens'] = found
     else:
         calls = []
         for t in turns:
@@ -289,6 +303,8 @@ def _backfill_usage_books(case_id, public):
                           'model': t.get('model') or 'unknown',
                           'purpose': t.get('tool') or 'no tool call',
                           'usage': dict(usage),
+                          'cached_input_tokens':
+                          cached_tokens_or_none(usage),
                           'duration_s': _num(t.get('duration_s')),
                           'request_id': t.get('request_id')})
     known_requests = {m.get('request_id') for m in calls if m.get('request_id')}
@@ -314,6 +330,8 @@ def _backfill_usage_books(case_id, public):
                             'purpose': _VERIFY_CHECK_PURPOSES.get(
                                 check_id, check_id or 'verification'),
                             'usage': dict(usage),
+                            'cached_input_tokens':
+                            cached_tokens_or_none(usage),
                             'duration_s': _num(entry.get('duration_s')),
                             'request_id': request_id,
                             'created_at': record.get('created_at'),
@@ -329,6 +347,10 @@ def _backfill_usage_books(case_id, public):
             row['note'] = _REBUILT_NOTE
             for field in ('input_tokens', 'output_tokens', 'total_tokens'):
                 row[field] += _num(usage.get(field))
+            found = cached_tokens_or_none(usage)
+            if found is not None:
+                row['cached_input_tokens'] = _num(
+                    row.get('cached_input_tokens')) + found
             row['calls'] += 1
             row['duration_s'] += _num(entry.get('duration_s'))
     verdicts = {}
@@ -366,8 +388,15 @@ def _backfill_usage_books(case_id, public):
     if rebuilt:
         for pos, m in enumerate(calls, 1):
             m['n'] = pos
+    if total.get('cached_input_tokens') is None:
+        present = [e['cached_input_tokens'] for e in by_model.values()
+                   if isinstance(e.get('cached_input_tokens'), (int, float))
+                   and not isinstance(e.get('cached_input_tokens'), bool)]
+        if present:
+            total['cached_input_tokens'] = sum(present)
     gaps = {}
-    for field in ('input_tokens', 'output_tokens', 'total_tokens'):
+    for field in ('input_tokens', 'output_tokens', 'total_tokens',
+                  'cached_input_tokens'):
         gaps[field] = _num(total.get(field)) - sum(
             _num(e.get(field)) for e in by_model.values())
     gaps['duration_s'] = _num(total.get('duration_s')) - sum(
@@ -381,6 +410,7 @@ def _backfill_usage_books(case_id, public):
             'calls': gap_calls, 'input_tokens': gaps['input_tokens'],
             'output_tokens': gaps['output_tokens'],
             'total_tokens': gaps['total_tokens'],
+            'cached_input_tokens': gaps['cached_input_tokens'],
             'duration_s': gaps['duration_s']}
     public['usage_by_model'] = by_model
     public['model_calls'] = calls
@@ -819,7 +849,7 @@ def run_evaluation():
         run, _, _ = eval_runner.prepare_run(
             split=data.get('split'), case_ids=case_ids,
             max_cases=data.get('max_cases'),
-            token_budget=data.get('token_budget'))
+            max_tokens=data.get('max_tokens'))
         get_executor().submit(eval_runner.execute_run, run['run_id'])
         return jsonify(run), 202
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-01 — Milestone 8 step 5: cached tokens, trimming off by default
+Finding: the Meta API already caches repeated input (live D10 run:
+80-95% of each turn's input cached from turn 4 on), and context
+trimming rewrites aging outputs, changing the conversation prefix and
+defeating that cache. AGENT_TRIM_CONTEXT now defaults to false (keeps
+the prefix stable so the API's input caching works; option and tests
+kept for uncached setups). Usage books record cached_input_tokens
+everywhere, recovered from stored usage details for older cases where
+present; the UI shows cached tokens next to input tokens in the Model
+usage tab, the overview summary and the evaluation page (with run
+totals). Owner decision: no money wording anywhere — token counts
+only, no per-model rate settings. Runner option renamed --token-budget
+to --max-tokens (record field token_limit; "not run (token limit
+reached)"); UI says "turn limit". 462/462 offline tests pass.
+
 ## 2026-11-01 — Milestone 8 step 4: post-run scorer and results view
 New evaluation/scorer.py (+ CLI `python -m evaluation.scorer RUN_ID`)
 scores finished runs against the reviewed references: six dimensions
@@ -25,9 +40,9 @@ are operational failures, never passes. Image sha256 checked per case;
 upload-identical normalization via shared agent_kit/images.py. Per-case
 records plus frozen graph/report/verification copies under
 evaluation/results/<run_id>/; run.json freezes git state, prompt hashes,
-model ids, limits and budget (no secrets); heldout refuses dirty trees
-unless --allow-dirty (labelled not frozen); token budget and resume
-supported; CLI with --split/--cases/--max-cases/--token-budget/--resume/
+model ids, limits and token limit (no secrets); heldout refuses dirty trees
+unless --allow-dirty (labelled not frozen); max-tokens cap and resume
+supported; CLI with --split/--cases/--max-cases/--max-tokens/--resume/
 --allow-dirty. The runner never imports the scorer and never reads the
 reference answers. Evaluation page: run form, background worker, progress
 line, runs list with frozen labels, per-case table with thumbnails; still
@@ -48,10 +63,10 @@ version + sha, report, verification result, goal status, assumptions,
 date and the aid-only line; failed/unverified designs keep their real
 status. Routes GET /api/cases/<id>/export/<name> (400 when no report);
 UI download buttons enabled when a report exists. Probe recorded:
-previous_response_id CONFIRMED with no billing benefit (642 vs 648
+previous_response_id CONFIRMED with no input-token saving (642 vs 648
 tokens), stays disabled. 378/378 offline tests pass (15 new).
 
-## 2026-11-01 — Milestone 8 step 1: context cost
+## 2026-11-01 — Milestone 8 step 1: context trimming
 inspect_image reader calls are now counted in the usage books (skipped on
 cache reuse). Agent requests re-send a trimmed conversation copy: tool
 outputs older than AGENT_KEEP_FULL_TURNS (default 6) become a short
@@ -82,7 +97,7 @@ Muse Voice calls, per-model totals, schematic from the graph, real ngspice
 plots, original vs proposal comparison, image names, status chips, delete
 cases, voice input (upload reply CONFIRMED; real-time streaming live-tested
 2026-11-01, grey live text in the task box). 343/343 offline tests pass.
-Next: Milestone 8, evaluation and submission (cost reduction first).
+Next: Milestone 8, evaluation and submission (token-use reduction first).
 
 ## 2026-11-01 — Milestone 7 dashboard step
 Single light theme dashboard: sidebar with filters and status chips, case
@@ -230,7 +245,7 @@ background job with checks/issues display and a separate goal summary.
 Agentic investigation loop done: one-tool-per-turn run_agent/resume_run with
 idempotent calls, draft-only submit_report, background worker with live UI
 routes and polling, and turn records carrying model, duration_s and running
-usage_total. First live run D01 (dev) reached draft_ready within budget; its
+usage_total. First live run D01 (dev) reached draft_ready within the turn limit; its
 two report-shape weaknesses are recorded for Milestones 5 and 6. 145/145
 offline tests pass.
 
@@ -247,7 +262,7 @@ graph/simulations/report views with a draft banner. 143/143 offline tests pass
 
 ## 2026-10-31 — milestone 4, step 1: agent loop and submit_report
 Added synchronous run_agent/resume_run (one tool per turn, persisted
-conversation, idempotent calls/, turn records, budget and pause handling) and
+conversation, idempotent calls/, turn records, turn-limit and pause handling) and
 the submit_report tool with draft-only immutable reports (7th definition).
 client.respond gained extra_body (parallel_tool_calls false); live_probe
 gained an opt-in --continuation mode (owner-run). 126/126 offline tests pass

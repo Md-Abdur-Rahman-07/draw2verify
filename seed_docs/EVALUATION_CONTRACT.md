@@ -4,7 +4,7 @@ This is a specification for implementing the later evaluator, not a claim that t
 
 ## Input and output isolation
 
-For each selected manifest case, send only image bytes and `task`. Store the resulting graph, report, verification status, plots/simulation artifacts, questions, model configuration, timings, and costs. After that, load the reference JSON by case ID. Do not use ground truth to repair the run before scoring. A normal clarification request is a valid result for designated cases. API failures remain operational failures, never circuit passes.
+For each selected manifest case, send only image bytes and `task`. Store the resulting graph, report, verification status, plots/simulation artifacts, questions, model configuration, timings, and token usage. After that, load the reference JSON by case ID. Do not use ground truth to repair the run before scoring. A normal clarification request is a valid result for designated cases. API failures remain operational failures, never circuit passes.
 
 ## Score separate dimensions
 

@@ -6,7 +6,7 @@ it freezes each run's artifacts under evaluation/results/<run_id>/
 for later judging.
 
 CLI: python -m evaluation.runner --split dev|heldout [--cases D01,D04]
-    [--max-cases N] [--token-budget N] [--resume RUN_ID] [--allow-dirty]
+    [--max-cases N] [--max-tokens N] [--resume RUN_ID] [--allow-dirty]
 """
 import argparse
 import copy
@@ -217,20 +217,20 @@ def _check_freeze(split, allow_dirty):
     return True, commit, clean
 
 
-def prepare_run(split=None, case_ids=None, max_cases=None, token_budget=None,
+def prepare_run(split=None, case_ids=None, max_cases=None, max_tokens=None,
                 allow_dirty=False, resume_id=None, manifest_path=None,
                 results_dir=None):
     """Validate and open a run; writes run.json with status 'running'.
 
     Returns (run record dict, selected manifest entries, image base dir).
-    With resume_id the stored split, case list and budget win and the
+    With resume_id the stored split, case list and token limit win and the
     selection arguments are ignored.
     """
     results_dir = Path(results_dir) if results_dir is not None else RESULTS
-    if token_budget is not None and (not isinstance(token_budget, int)
-                                     or isinstance(token_budget, bool)
-                                     or token_budget < 1):
-        raise RunRefused('--token-budget must be a positive integer')
+    if max_tokens is not None and (not isinstance(max_tokens, int)
+                                  or isinstance(max_tokens, bool)
+                                  or max_tokens < 1):
+        raise RunRefused('--max-tokens must be a positive integer')
     dataset_version, entries, base = load_manifest(manifest_path)
     if resume_id is not None:
         run_dir = results_dir / resume_id
@@ -257,7 +257,7 @@ def prepare_run(split=None, case_ids=None, max_cases=None, token_budget=None,
         'resumed_at': None, 'status': 'running', 'error': None,
         'git_commit': commit, 'tree_clean': clean, 'frozen': frozen,
         'prompt_hashes': prompt_hashes(), 'model_ids': model_ids(),
-        'limits': limits_snapshot(), 'token_budget': token_budget,
+        'limits': limits_snapshot(), 'token_limit': max_tokens,
         'tokens_used': 0, 'progress': {},
     }
     _atomic_write_json(results_dir / run_id / 'run.json', run)
@@ -565,7 +565,7 @@ def _finished_record(run_dir, case_id):
 def run_prepared(run_id, results_dir=None, manifest_path=None, emit=None):
     """Execute a prepared run (resume-aware); returns the run record.
 
-    Budget is enforced before each new case; finished records are
+    The token limit is enforced before each new case; finished records are
     skipped. Progress events go to emit() and into run.json.
     """
     results_dir = Path(results_dir) if results_dir is not None else RESULTS
@@ -589,7 +589,7 @@ def run_prepared(run_id, results_dir=None, manifest_path=None, emit=None):
     for cid in missing:
         pending.append(cid)
     run['tokens_used'] = used
-    budget = run.get('token_budget')
+    limit = run.get('token_limit')
 
     def say(index, cid, phase):
         message = 'case %d of %d: %s %s' % (index, total, cid, phase)
@@ -604,7 +604,7 @@ def run_prepared(run_id, results_dir=None, manifest_path=None, emit=None):
     try:
         for cid in list(pending):
             index = ordered.index(cid) + 1 if cid in ordered else total
-            if budget is not None and used >= budget:
+            if limit is not None and used >= limit:
                 record = {'case_id': cid, 'split': run.get('split'),
                           'live_case_id': None, 'outcome': 'not_run_budget',
                           'final_status': None, 'errors': [],
@@ -612,7 +612,7 @@ def run_prepared(run_id, results_dir=None, manifest_path=None, emit=None):
                           'duration_s': 0.0, 'finished': True}
                 _atomic_write_json(run_dir / 'cases' / ('%s.json' % cid),
                                    record)
-                say(index, cid, 'not run (budget)')
+                say(index, cid, 'not run (token limit reached)')
                 continue
             if cid not in by_id:
                 record = {'case_id': cid, 'split': run.get('split'),
@@ -726,7 +726,7 @@ def main(argv=None):
     parser.add_argument('--cases', default=None,
                         help='comma-separated seed case ids')
     parser.add_argument('--max-cases', type=int, default=None)
-    parser.add_argument('--token-budget', type=int, default=None)
+    parser.add_argument('--max-tokens', type=int, default=None)
     parser.add_argument('--resume', default=None, metavar='RUN_ID')
     parser.add_argument('--allow-dirty', action='store_true')
     args = parser.parse_args(argv)
@@ -734,7 +734,7 @@ def main(argv=None):
         run, _, _ = prepare_run(
             split=args.split,
             case_ids=_parse_cases(args.cases) if args.cases else None,
-            max_cases=args.max_cases, token_budget=args.token_budget,
+            max_cases=args.max_cases, max_tokens=args.max_tokens,
             allow_dirty=args.allow_dirty, resume_id=args.resume)
     except RunRefused as exc:
         print('refused: %s' % exc, file=sys.stderr)

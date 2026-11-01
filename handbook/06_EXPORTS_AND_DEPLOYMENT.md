@@ -8,5 +8,5 @@ Use precise graph-based drawing, not image generation for electrical topology.
 
 Local Flask starter binds 127.0.0.1, debug off. Do not expose it on a public server as-is.
 Deployment needs authentication, per-user case authorization, job isolation/queue, upload and API
-budgets, secure artifact serving, retention policy, and ngspice installed on the host/container.
+limits, secure artifact serving, retention policy, and ngspice installed on the host/container.
 Keys stay in server environment; browser never receives them. Exclude runtime and .env from Git.

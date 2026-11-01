@@ -205,11 +205,11 @@
 <section id="tab-usage" role="tabpanel" aria-labelledby="tabbtn-usage" tabindex="0" hidden>
 <article>
 <h2>Model calls</h2>
-<div class="table-scroll"><table id="model-calls-table"><thead><tr><th>#</th><th>Model</th><th>Did</th><th>Result</th><th>In</th><th>Out</th><th>Total</th><th>Time</th></tr></thead><tbody id="model-calls"><tr><td colspan="8">No model calls yet</td></tr></tbody></table></div>
+<div class="table-scroll"><table id="model-calls-table"><thead><tr><th>#</th><th>Model</th><th>Did</th><th>Result</th><th>In</th><th>Cached</th><th>Out</th><th>Total</th><th>Time</th></tr></thead><tbody id="model-calls"><tr><td colspan="9">No model calls yet</td></tr></tbody></table></div>
 </article>
 <article id="usage-card" hidden>
 <h2>Model usage for this case</h2>
-<div class="table-scroll"><table><thead><tr><th>Model</th><th>Calls</th><th>In</th><th>Out</th><th>Total</th><th>Time</th></tr></thead><tbody id="usage-summary"></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>Model</th><th>Calls</th><th>In</th><th>Cached</th><th>Out</th><th>Total</th><th>Time</th></tr></thead><tbody id="usage-summary"></tbody></table></div>
 <p id="usage-turns" class="muted"></p>
 </article>
 </section>
@@ -250,9 +250,10 @@
 <p>Prepared images and tasks go to the agent. Answer keys go only to the scorer after each run.</p>
 <label>Suite<select id="split"><option value="dev">Development</option><option value="heldout">Held-out</option></select></label>
 <label>Case ids (optional, comma-separated)<input id="eval-cases" type="text" placeholder="D01, D04"></label>
-<label>Token budget (optional)<input id="eval-budget" type="number" min="1" step="1"></label>
+<label>Max tokens (optional)<input id="eval-max-tokens" type="number" min="1" step="1"></label>
 <button id="run-evaluation" type="button">Run evaluation</button>
 <p id="eval-progress" role="status"></p>
+<p id="eval-totals" class="muted"></p>
 </article>
 <article>
 <h2>Measured results</h2>

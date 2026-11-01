@@ -11,6 +11,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from agent_kit import progress
+from agent_kit.usage import cached_tokens
 from agent_kit.settings import ROOT
 
 DIR = ROOT / 'runtime' / 'transcriptions'
@@ -83,6 +84,10 @@ def _add(row, usage, duration_s, count_key='calls'):
         value = usage.get(field) if isinstance(usage, dict) else None
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             row[field] = (row[field] or 0) + value
+    if isinstance(usage, dict):
+        cached = cached_tokens(usage)
+        row['cached_input_tokens'] = (row.get('cached_input_tokens')
+                                      or 0) + cached
     row['duration_s'] = (row['duration_s'] or 0) + duration_s
     row[count_key] += 1
 
@@ -94,8 +99,8 @@ def attach_records(case, ids):
         return []
     total = case.setdefault(
         'usage_total', {'input_tokens': None, 'output_tokens': None,
-                        'total_tokens': None, 'turns': 0,
-                        'duration_s': 0.0})
+                        'total_tokens': None, 'cached_input_tokens': None,
+                        'turns': 0, 'duration_s': 0.0})
     by_model = case.setdefault('usage_by_model', {})
     calls = case.setdefault('model_calls', [])
     shift = len(records)
@@ -106,9 +111,12 @@ def attach_records(case, ids):
         usage = record.get('usage')
         if not isinstance(usage, dict):
             usage = None
+        cached = cached_tokens(usage) \
+            if isinstance(usage, dict) else None
         calls.insert(pos, {'n': pos + 1,
                            'model': record.get('model') or 'unknown',
                            'purpose': VOICE_PURPOSE, 'usage': usage,
+                           'cached_input_tokens': cached,
                            'duration_s': record.get('duration_s') or 0,
                            'request_id': None,
                            'created_at': record.get('created_at'),
@@ -118,7 +126,8 @@ def attach_records(case, ids):
         row = by_model.setdefault(
             record.get('model') or 'unknown',
             {'calls': 0, 'input_tokens': None, 'output_tokens': None,
-             'total_tokens': None, 'duration_s': 0.0})
+             'total_tokens': None, 'cached_input_tokens': None,
+             'duration_s': 0.0})
         _add(row, usage, record.get('duration_s') or 0)
         _add(total, usage, record.get('duration_s') or 0,
              count_key='turns')

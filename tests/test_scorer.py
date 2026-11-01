@@ -172,7 +172,7 @@ class ScorerBase(unittest.TestCase):
                'error': None, 'git_commit': 'abc', 'tree_clean': True,
                'frozen': frozen, 'prompt_hashes': {'agent_instruction':
                                                    'h'},
-               'model_ids': {}, 'limits': {}, 'token_budget': None,
+               'model_ids': {}, 'limits': {}, 'token_limit': None,
                'tokens_used': 0, 'progress': {}}
         folder = self.results / run_id
         folder.mkdir(parents=True, exist_ok=True)

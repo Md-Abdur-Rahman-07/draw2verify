@@ -37,7 +37,7 @@ class TrimSettingsTests(unittest.TestCase):
     def test_defaults(self):
         stack = clear_env(*self.NAMES)
         self.addCleanup(stack.stop)
-        self.assertTrue(settings.trim_context_enabled())
+        self.assertFalse(settings.trim_context_enabled())
         self.assertEqual(settings.keep_full_turns(), 6)
         self.assertEqual(settings.trim_output_chars(), 300)
         self.assertFalse(settings.use_previous_response())
@@ -305,7 +305,8 @@ class TrimLoopTests(unittest.TestCase):
 
     def test_old_outputs_trimmed_in_request_only(self):
         self.fake.script = self.eight_turn_script()
-        with patch.dict(os.environ, {'AGENT_KEEP_FULL_TURNS': '2'}):
+        with patch.dict(os.environ, {'AGENT_TRIM_CONTEXT': 'true',
+                                     'AGENT_KEEP_FULL_TURNS': '2'}):
             case = agent_loop.run_agent(self.case['id'])
         self.assertEqual(case['status'], 'draft_ready')
         sent = self.fake.calls[-1]['messages']
@@ -363,7 +364,8 @@ class TrimLoopTests(unittest.TestCase):
 
     def test_keep_zero_trims_everything_old(self):
         self.fake.script = self.eight_turn_script()
-        with patch.dict(os.environ, {'AGENT_KEEP_FULL_TURNS': '0'}):
+        with patch.dict(os.environ, {'AGENT_TRIM_CONTEXT': 'true',
+                                     'AGENT_KEEP_FULL_TURNS': '0'}):
             case = agent_loop.run_agent(self.case['id'])
         sent = self.fake.calls[-1]['messages']
         outputs = self.outputs_by_call(sent)

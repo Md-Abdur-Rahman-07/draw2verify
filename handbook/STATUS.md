@@ -13,7 +13,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 5 | Independent verification | done (2026-10-31) |
 | 6 | Feedback and tested alternatives | done (2026-10-31) |
 | 7 | Complete user experience | done (2026-11-01) |
-| 8 | Evaluation and submission | IN PROGRESS (steps 1-4 done; held-out run next) |
+| 8 | Evaluation and submission | IN PROGRESS (steps 1-5 done; held-out run next) |
 
 ## Working now
 - Meta model API adapter: text/image requests, bounded retries, safe records.
@@ -25,7 +25,7 @@ are detailed implementation guides for their topics, not the schedule.
 - run_simulation tool: deterministic netlists, ngspice runs (op/dc/tran/ac),
   independent MNA physics check, compact summaries, content-addressed reuse.
 - Agentic loop (run_agent/resume_run): one tool per turn, persisted
-  conversation, idempotent calls/, turn records, budget pauses; submit_report
+  conversation, idempotent calls/, turn records, turn-limit pauses; submit_report
   tool saving draft-only reports.
 - Two UI pages: investigation and evaluation; responsive plain HTML/CSS/JS.
 - Local image upload validation, case creation/history, task clarification, event display.
@@ -57,11 +57,11 @@ transcription request is CONFIRMED (POST {base}/asr/transcribe), but the
 upload reply shape is CONFIRMED (live test 2026-11-01; fixture
 tests/fixtures/live_transcribe_response.json). Realtime voice contract
 CONFIRMED from the dashboard example; live-tested by the owner on 2026-11-01.
-previous_response_id contract CONFIRMED (no billing benefit observed):
+previous_response_id contract CONFIRMED (no input-token saving observed):
 live probe 2026-11-01: previous_response_id WORKS functionally but saved
 almost no input tokens (turn 2: 642 vs 648 with full history), so it stays
-disabled (AGENT_USE_PREVIOUS_RESPONSE=false); context trimming is the cost
-measure.
+disabled (AGENT_USE_PREVIOUS_RESPONSE=false); context trimming stays
+available but off by default.
 
 ## Not implemented
 - Remaining tool test_alternative (Milestone 6) and interactive
@@ -168,7 +168,7 @@ server changes.
 Live-tested by the owner on 2026-11-01 (grey live text inside the task
 box). Unit tests use stub sockets (the sandbox forbids listen()).
 
-## Known cost issue (to address before Milestone 8)
+## Known token-use issue (to address before Milestone 8)
 Each agent turn re-sends the whole conversation including the base64 image
 (D10 used about 303k tokens over 27 turns, mostly input). Options to
 evaluate: send the full image only in the first user message and rely on
@@ -177,8 +177,18 @@ server-side conversation state (e.g. previous_response_id) - confirm
 before use, never guess.
 Step 1 (2026-11-01): old tool outputs are trimmed in the request (short
 summary plus ids; disk stays complete); inspect_image reader calls are now
-counted. Server-side state CONFIRMED with no billing benefit (probe
+counted. Server-side state CONFIRMED with no input-token saving (probe
 2026-11-01: 642 vs 648 input tokens), so it stays disabled.
+Step 5 (2026-11-01) finding: the Meta API already caches repeated input
+(live D10 run: 80-95% of each turn's input reported as cached_tokens
+from turn 4 on, e.g. turn 21: 16,241 of 16,539). Trimming rewrites older
+outputs as they age out, changing the conversation prefix and defeating
+this caching, so it can raise input token use. Decision:
+AGENT_TRIM_CONTEXT now defaults to false (keeps the conversation prefix
+stable so the API's input caching works; option kept for uncached
+setups); cached tokens are recorded in the usage books next to input
+tokens. Owner decision: no money wording anywhere in the
+project; the runner limit is --max-tokens and the UI says "turn limit".
 
 ## Milestone 8 status (2026-11-01)
 Step 1 done: inspect_image reader usage recorded in the case books
@@ -186,8 +196,8 @@ Step 1 done: inspect_image reader usage recorded in the case books
 (last 6 turns full, latest submit/checklist/clarification output full,
 older outputs a short summary plus ids; disk stays complete;
 AGENT_TRIM_CONTEXT=false disables); per-turn input_items/trimmed
-recorded; previous_response probe CONFIRMED with no billing benefit, so
-it stays disabled.
+recorded; previous_response probe CONFIRMED with no input-token saving,
+so it stays disabled.
 Step 2 done: exports for the selected design (schematic PDF, parts CSV,
 simulation ZIP, all.zip) via GET /api/cases/<id>/export/<name>; UI
 download buttons enabled when a report exists. Every file states the
@@ -198,8 +208,8 @@ Step 3 done: evaluation runner (no scoring yet) plus export polish.
 evaluation/runner.py runs seed cases through the live workflow one at a
 time (analyze -> verify -> feedback -> re-verify, clarification and
 operational failures recorded honestly), with image sha checks, a frozen
-run.json (git state, prompt hashes, models, limits, budget), token
-budget, resume, and a CLI. The runner never imports the scorer and never
+run.json (git state, prompt hashes, models, limits, token limit), a
+max-tokens cap, resume, and a CLI. The runner never imports the scorer and never
 reads the reference answers. UI evaluation page runs one evaluation at
 a time with progress and per-case rows; scores still "Not scored yet".
 Polish: CSV fills node voltages fixed by an ideal source to ground;
@@ -217,6 +227,14 @@ pinned anchors, reference tolerances, number/keyword text checks); the
 unclear becomes needs-review, never a guess; no model calls. UI scores
 via a separate process and shows summary + per-case reasons; non-frozen
 runs are labelled development-only.
+Step 5 done: cached input tokens recorded; trimming off by default
+(AGENT_TRIM_CONTEXT=false keeps the conversation prefix stable so the
+API's input caching works; option and tests kept). Usage books record
+cached_input_tokens everywhere (model_calls, usage_by_model,
+usage_total, transcription rows); UI shows cached tokens next to input
+tokens. Owner decision: no money wording anywhere. Runner
+option renamed to --max-tokens (record field token_limit; "not run
+(token limit reached)"); UI says "turn limit".
 Pending: held-out run, README and demo.
 
 ## Improvements branch (after Milestone 8)
@@ -310,7 +328,7 @@ Next: Milestone 4, agentic investigation loop.
 2026-10-31: milestone 4, step 1 (loop + submit_report) implemented.
 No network calls; fake-model tests only.
 Files: agent/loop.py (run_agent/resume_run, persisted conversation.json,
-idempotent calls/, turns, budget, pauses), agent_kit/tools/submit_report.py +
+idempotent calls/, turns, turn limits, pauses), agent_kit/tools/submit_report.py +
 schema (7th definition), client.respond extra_body (parallel_tool_calls false),
 progress.last_answer bridge, system_instruction "How to work", live_probe
 --continuation mode (owner-run, two calls), tests/test_loop.py; stale
@@ -350,7 +368,7 @@ routes all done and tested.
 correctly (R1 10k from +12 V to OUT; R2 10k, RL 10k, C1 100 nF from OUT
 to GND), found OUT = 4 V because RL parallels R2, proposed R1 = 5 kOhm
 as a separate graph version and simulated it (6 V). Status draft_ready
-within the 15-turn budget. This is one development case, not an
+within the 15-turn limit. This is one development case, not an
 evaluation score.
 Known weaknesses found in that run (to fix):
 a. Report has one "outcome" field, so it said goal_met although the
@@ -629,7 +647,7 @@ Tests: 327 offline tests pass (311 + 16 new),
 node --check clean on all four scripts.
 Limitations: dashboard seen only in static checks, not yet in a browser;
 resizing from narrow to wide keeps a closed sidebar closed until toggled.
-Next: Milestone 8, evaluation and submission (cost reduction first, then
+Next: Milestone 8, evaluation and submission (token-use reduction first, then
 exports, evaluation runner/scorer, held-out run, README and demo).
 2026-11-01: Milestone 7 owner follow-up (combined overview, usage rebuild).
 No network calls; no agent/tool/verification/simulation changes. The main
@@ -644,7 +662,7 @@ ui/static/app.js (renderSteps, merged table), ui/static/style.css
 markers updated. Tests: 336 offline tests pass (330 + 6),
 .\.venv\Scripts\python.exe -m unittest discover -s tests exit 0;
 node --check clean on app.js.
-Next: Milestone 8, evaluation and submission (cost reduction first).
+Next: Milestone 8, evaluation and submission (token-use reduction first).
 2026-11-01: Milestone 7 complete. Light dashboard (25/75 sidebar, combined
 overview card with five step summaries, detail tabs Report/Verification/
 Compare & simulate/Model usage/Technical), How it works dialogs, one-click
@@ -659,9 +677,9 @@ turn; transcription records attached to new cases (once each, 24 h
 expiry, stale pruned at start). Tests: 343 offline tests pass,
 .\.venv\Scripts\python.exe -m unittest discover -s tests exit 0;
 node --check clean on all four scripts.
-Next: Milestone 8, evaluation and submission (cost reduction first, then
+Next: Milestone 8, evaluation and submission (token-use reduction first, then
 exports, evaluation runner/scorer, held-out run, README and demo).
-2026-11-01: Milestone 8 step 1 (context cost) implemented. No network calls;
+2026-11-01: Milestone 8 step 1 (context trimming) implemented. No network calls;
 no verification/simulation/evaluation changes. inspect_image reader usage
 is now recorded in the case books (purpose "inspect_image reading";
 skipped on cache reuse). Agent requests re-send a trimmed conversation
@@ -674,7 +692,7 @@ turn). Turns record input_items and trimmed. live_probe gained
 --previous-response (output-only + previous_response_id vs full history,
 UNCONFIRMED; AGENT_USE_PREVIOUS_RESPONSE=false; loop does not use it).
 Files: agent/loop.py, agent_kit/settings.py, agent_kit/tools/inspect_image.py,
-scripts/live_probe.py, .env.example, tests/test_context_cost.py (19 new);
+scripts/live_probe.py, .env.example, tests/test_context_trim.py (19 new);
 fake usage added to tests/test_inspect_image.py.
 Tests: 362 offline tests pass (343 + 19),
 .\.venv\Scripts\python.exe -m unittest discover -s tests exit 0.
@@ -696,7 +714,7 @@ Routes GET /api/cases/<id>/export/schematic.pdf|parts.csv|simulation.zip|
 all.zip, safe filenames draw2verify_<stem>_<design>_v<N>_<kind>.<ext>;
 400 when no report. UI download buttons enabled when a report exists,
 plus "Download selected design" with a "Downloads for:" label. Probe
-recorded: previous_response_id CONFIRMED, no billing benefit, stays
+recorded: previous_response_id CONFIRMED, no input-token saving, stays
 disabled.
 Files: exports/package.py, exports/schematic_layout.py,
 exports/schematic_pdf.py, exports/parts_csv.py, exports/sim_zip.py,
@@ -717,14 +735,14 @@ sha256 integrity per image, live case per seed (upload-identical image
 via shared agent_kit/images.py), run_agent then verify_case with
 verification_feedback + resume_run up to MAX_CORRECTION_RESUBMISSIONS;
 clarification stops cleanly, paused/failed/API errors are operational
-failures, budget stops before the next case, resume skips finished
+failures, the token limit stops before the next case, resume skips finished
 records, heldout refuses dirty trees unless --allow-dirty (frozen false).
 Per-case records plus frozen graph/reports/verification copies under
 evaluation/results/<run_id>/; run.json holds split, git state, prompt
-hashes, model ids, limits, budget and tokens (no secrets). CLI:
+hashes, model ids, limits, token limit and tokens (no secrets). CLI:
 python -m evaluation.runner --split dev|heldout [--cases ...]
-[--max-cases N] [--token-budget N] [--resume RUN_ID] [--allow-dirty].
-UI: split/case-ids/budget form, background worker (one at a time, 409
+[--max-cases N] [--max-tokens N] [--resume RUN_ID] [--allow-dirty].
+UI: split/case-ids/max-tokens form, background worker (one at a time, 409
 while busy), progress line, runs list with frozen labels, per-case table
 with thumbnails; "Not scored yet". Polish: parts_csv uses ideal-source
 node voltages (noted); schematic_pdf fills the page and moves source
@@ -774,4 +792,35 @@ the frozen copies lack them (deleted cases score needs-review there);
 prose-heavy findings often need review; variant numbers need cited
 alternative sims; scorer untested against real held-out runs (no live
 run yet).
+Next: milestone 8 held-out run, README, demo.
+2026-11-01: Milestone 8 step 5 (cached input tokens; trimming off by
+default) implemented, revised per owner decision: no money wording
+anywhere. No API requests; no agent/tool/verification/
+prompt/runner/scorer logic changes. Finding: the Meta API caches
+repeated input (live D10 run: 80-95% of each turn's input reported as
+cached_tokens from turn 4 on, e.g. turn 21: 16,241 of 16,539), and
+trimming rewrites aging outputs, changing the conversation prefix and
+defeating that cache. AGENT_TRIM_CONTEXT now defaults to false
+(documented in settings + .env.example as keeping the conversation
+prefix stable so the API's input caching works; option and tests kept).
+Usage books record cached_input_tokens everywhere (record_model_call,
+transcription attach incl. unknown-None rows); new agent_kit/usage.py
+reads it from input_tokens_details (the old money-estimate module is deleted). UI
+(Model usage tab, overview summary, evaluation page with run totals)
+shows cached tokens next to input tokens. Runner option renamed
+--token-budget to --max-tokens (record field token_limit; "not run
+(token limit reached)"); UI says "turn limit" ("Paused: turn limit
+reached"). Internal names (MAX_AGENT_TURNS, case budget key,
+turn_budget reason, not_run_budget outcome) unchanged.
+Files: agent_kit/usage.py, agent_kit/settings.py, agent_kit/progress.py,
+agent_kit/transcriptions.py, ui/app.py, ui/templates/index.html,
+ui/static/app.js, evaluation/runner.py, .env.example,
+tests/test_cached_tokens.py (5 new), tests/test_evaluation_runner.py
+(TokenLimitTests, 3 new), tests/test_context_trim.py (trim default).
+Tests: 462 offline tests pass,
+.\.venv\Scripts\python.exe -m unittest discover -s tests exit 0;
+node --check clean on app.js.
+Limitations: old tallies predate cached tracking (shown as unknown
+where unrecoverable); token-use effect of trim-off unmeasured until
+the next run.
 Next: milestone 8 held-out run, README, demo.

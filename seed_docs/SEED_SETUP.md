@@ -80,6 +80,6 @@ This updates answer-key numbers and does not call any model. It supports only th
 
 1. Run local validation first; it is free of API calls.
 2. Integrate one development image at a time; save and reuse existing model outputs when debugging later stages.
-3. Keep API retries separate from reasoning turns and use a bounded retry budget.
+3. Keep API retries separate from reasoning turns and use bounded retries.
 4. Do not automatically run all 30 cases on every commit.
-5. Run the held-out set after the agent and independent verifier are ready; record failures, questions, retries, and actual costs.
+5. Run the held-out set after the agent and independent verifier are ready; record failures, questions, retries, and actual token usage.
