@@ -278,6 +278,31 @@ Pending: held-out run, README and demo.
 Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
 logic changes on this branch; UI text via textContent only.
 
+2026-11-02: blind second reading visible in the UI. No API calls.
+New read-only GET /api/cases/<id>/blind-reading returns the stored
+reading (components, nodes, ground_node, uncertainties), model,
+request_id, reused flag, compared graph version, image check status,
+and comparison {match, differences[], notes[]}, recomputed read-only
+with graph_compare when inputs allow, else derived from the stored
+image check; 404 + available:false without a reading, never any file
+paths. Verification tab opens with the blind panel (one-sentence
+independence note + model, Spark vs Wonder drawings via schematic.js
+with a reading-to-graph converter, per-component table with agree /
+differs + reason / user-supplied notes, emphasis + tags in both
+drawings, uncertainties list, "Agreement is evidence, not proof.").
+Overview step 2 shows one blind-reading line (counts or not run yet).
+Evaluation page: per-run "scored" / "Not scored yet" labels and
+scored summaries on selection; outdated paragraph replaced.
+Files: ui/app.py (route + helpers), ui/static/app.js (blindGraph,
+renderBlind, run labels), ui/static/schematic.js (tags/emphasize
+options), ui/static/style.css (.sch-emph), ui/templates/index.html
+(panel, overview line, eval text), tests/test_ui_improvements.py
+(10 new: route incl. recompute/read-only/no-paths/404, panel +
+overview + conversion incl. node checks, emphasis node check, eval
+text), tests/test_evaluation_runner.py (page marker updated).
+Tests: 525 offline tests pass (514 + 11),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
 2026-11-02: external UI review fixes implemented. No API calls.
 (1) Evaluation page: the eval state and functions (loadEval,
 renderEvalRuns, renderEvalTotals, renderEvalCases, renderEvalScore,

@@ -10,6 +10,8 @@ import unittest
 from pathlib import Path
 
 from agent_kit import progress
+from agent_kit.tools.context import ToolContext
+from tests.test_loop import graph_v1
 from ui.app import app
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -150,6 +152,9 @@ function opSim(v) {
     vectors: { 'V(OUT)': { unit: 'V', values: [v] } },
     scale: { name: 'Point', values: [0] } };
 }
+const boxT = mkEl('div');
+globalThis.Schematic.draw(boxT, graph(5),
+  { tags: { R1: ['✓'], R2: ['differs'] }, emphasize: ['R2'] });
 const boxOp = mkEl('div');
 globalThis.Plots.draw(boxOp, opSim(4.0),
   { overlay: opSim(6.0), labelA: 'Original', labelB: 'A1' });
@@ -166,7 +171,8 @@ const boxAc = mkEl('div');
 globalThis.Plots.draw(boxAc, acSim(),
   { overlay: acSim(), labelA: 'Original', labelB: 'A1' });
 console.log(JSON.stringify({ schA: ser(boxA), schB: ser(boxB),
-  opCmp: ser(boxOp), opSingle: ser(boxOp1), acOvl: ser(boxAc) }));
+  opCmp: ser(boxOp), opSingle: ser(boxOp1), acOvl: ser(boxAc),
+  schTags: ser(boxT) }));
 '''
 
 
@@ -299,7 +305,7 @@ class ChangedMarkingTests(ImprovementsCase):
     def test_schematic_supports_differs_option(self):
         script = self.asset('schematic.js')
         self.assertIn('options.differs', script)
-        self.assertIn('diffTags(comp, changed, differs, differsText)',
+        self.assertIn('diffTags(comp, changed, differs, differsText, custom)',
                       script)
 
 
@@ -378,6 +384,12 @@ class NodeDomTests(unittest.TestCase):
 
     def test_ac_overlay_keeps_line_chart(self):
         self.assertIn('plot-line', self.classes('acOvl'))
+
+    def test_custom_tags_and_emphasis(self):
+        texts = self.texts('schTags')
+        self.assertIn('✓', texts)
+        self.assertIn('differs', texts)
+        self.assertIn('sch-emph', self.classes('schTags'))
 
 
 class ReportWordingTests(ImprovementsCase):
@@ -509,3 +521,193 @@ class ActiveNavTests(ImprovementsCase):
         page = self.page()
         self.assertIn('<nav>', page)
         self.assertIn('href="/evaluation"', page)
+
+
+class BlindRouteTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        runs = patch.object(progress, 'RUNS', Path(self.tmp.name))
+        runs.start()
+        self.addCleanup(runs.stop)
+        self.client = app.test_client()
+
+    def write(self, case_id, *parts, payload):
+        path = ToolContext(case_id).case_dir.joinpath(*parts)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload), encoding='utf-8')
+
+    def reading(self, value=1000, unit='ohm', nodes=('n1', 'n0')):
+        return {
+            'components': [{'id': 'R1', 'type': 'resistor', 'value': value,
+                            'unit': unit, 'nodes': list(nodes)}],
+            'nodes': [{'id': 'n1', 'labels': []},
+                      {'id': 'n0', 'labels': []}],
+            'ground_node': 'n0',
+            'uncertainties': ['R1 label partly smudged but readable.'],
+        }
+
+    def make_verified(self, reading_value=1000, with_user_answer=False,
+                      image_status='pass', reused=False):
+        case = progress.create('Explain the divider circuit')
+        graph = graph_v1()
+        if with_user_answer:
+            graph['components'][0]['evidence_ids'] = ['E1']
+            self.write(case['id'], 'evidence', 'E1.json', payload={
+                'id': 'E1', 'kind': 'user_answer', 'answer': 'R1 is 1k.'})
+        self.write(case['id'], 'graphs', 'v1.json', payload=graph)
+        self.write(case['id'], 'reports', 'r1.json', payload={
+            'id': 'r1', 'original': {'graph_version': 1}})
+        self.write(case['id'], 'verification', 'v1.json', payload={
+            'id': 'v1', 'report_id': 'r1', 'overall': 'passed',
+            'checks': [{'check_id': 'image', 'status': image_status,
+                        'issues': [], 'notes': [],
+                        'model_call': {'model': 'muse-wonder-1.0',
+                                       'request_id': 'req-9',
+                                       'reused': reused}}]})
+        self.write(case['id'], 'verification', 'blind_reading.json',
+                   payload={'image_sha256': 'abc', 'model': 'muse-wonder-1.0',
+                            'instructions_sha256': 'def',
+                            'reading': self.reading(value=reading_value),
+                            'usage': {}, 'request_id': 'req-9',
+                            'duration_s': 1.0})
+        return case
+
+    def files_under(self, case_id):
+        root = ToolContext(case_id).case_dir
+        return {str(path.relative_to(root)) for path in root.rglob('*')
+                if path.is_file()}
+
+    def test_returns_reading_and_comparison(self):
+        case = self.make_verified()
+        with self.client.get('/api/cases/%s/blind-reading'
+                             % case['id']) as response:
+            self.assertEqual(response.status_code, 200)
+            body = response.json
+        self.assertTrue(body['available'])
+        self.assertEqual(body['model'], 'muse-wonder-1.0')
+        self.assertEqual(body['request_id'], 'req-9')
+        self.assertFalse(body['reused'])
+        self.assertEqual(body['compared_graph_version'], 1)
+        self.assertEqual(body['image_check_status'], 'pass')
+        self.assertEqual(body['reading']['components'][0]['id'], 'R1')
+        self.assertEqual(body['reading']['ground_node'], 'n0')
+        self.assertEqual(body['reading']['uncertainties'],
+                         ['R1 label partly smudged but readable.'])
+        self.assertTrue(body['comparison']['match'])
+        self.assertEqual(body['comparison']['differences'], [])
+        self.assertIsInstance(body['comparison']['notes'], list)
+        blob = json.dumps(body)
+        for banned in ('.json', 'runtime', 'verification/', 'reports/',
+                       'graphs/', str(ToolContext(case['id']).case_dir)):
+            self.assertNotIn(banned, blob)
+
+    def test_recomputes_differences_read_only(self):
+        case = self.make_verified(reading_value=2000, image_status='fail')
+        before = self.files_under(case['id'])
+        with self.client.get('/api/cases/%s/blind-reading'
+                             % case['id']) as response:
+            body = response.json
+        self.assertFalse(body['comparison']['match'])
+        kinds = {(item.get('location'), item.get('kind'))
+                 for item in body['comparison']['differences']}
+        self.assertIn(('R1', 'value_differs'), kinds)
+        self.assertEqual(self.files_under(case['id']), before)
+
+    def test_user_supplied_value_becomes_note(self):
+        case = self.make_verified(reading_value=None, with_user_answer=True)
+        with self.client.get('/api/cases/%s/blind-reading'
+                             % case['id']) as response:
+            body = response.json
+        self.assertTrue(body['comparison']['match'])
+        notes = body['comparison']['notes']
+        self.assertTrue(any(note.startswith(
+            'R1 value supplied by the user') for note in notes))
+
+    def test_reused_flag(self):
+        case = self.make_verified(reused=True)
+        with self.client.get('/api/cases/%s/blind-reading'
+                             % case['id']) as response:
+            self.assertTrue(response.json['reused'])
+
+    def test_missing_reading_is_404(self):
+        case = progress.create('Explain the divider circuit')
+        with self.client.get('/api/cases/%s/blind-reading'
+                             % case['id']) as response:
+            self.assertEqual(response.status_code, 404)
+            self.assertFalse(response.json['available'])
+        self.write(case['id'], 'verification', 'blind_reading.json',
+                   payload={'reading': {'components': 'broken'}})
+        with self.client.get('/api/cases/%s/blind-reading'
+                             % case['id']) as response:
+            self.assertEqual(response.status_code, 404)
+            self.assertFalse(response.json['available'])
+
+
+class BlindPanelTests(ImprovementsCase):
+    def test_panel_markup(self):
+        page = self.page()
+        for marker in ('Independent blind reading (Muse Wonder)',
+                       'never saw the task',
+                       'id="blind-model"', 'id="blind-empty"',
+                       'id="blind-cols"', 'id="blind-title-a"',
+                       'id="blind-sch-a"', 'id="blind-sch-b"',
+                       'id="blind-table-wrap"', 'id="blind-rows"',
+                       'id="blind-uncertainties"', 'id="step-blind"',
+                       "Muse Wonder's blind reading",
+                       "Muse Spark's circuit",
+                       'Agreement is evidence, not proof.'):
+            self.assertIn(marker, page)
+
+    def test_render_blind_markers(self):
+        script = self.asset('app.js')
+        for marker in ('renderBlind', 'blindGraph', '/blind-reading',
+                       'Blind reading: not run yet.',
+                       'components agree', "difference'+(differ.length>1",
+                       "join(', ')", "'✓ agree'", 'differs: ',
+                       "['differs']", 'emphasize', 'not compared',
+                       'None recorded'):
+            self.assertIn(marker, script)
+
+    def test_schematic_emphasis_markers(self):
+        script = self.asset('schematic.js')
+        for marker in ('options.emphasize', 'options.tags', 'sch-emph'):
+            self.assertIn(marker, script)
+        self.assertIn('.sch-emph', self.asset('style.css'))
+
+    @unittest.skipUnless(HAS_NODE, 'node is required')
+    def test_blind_graph_conversion_with_node(self):
+        script = self.asset('app.js')
+        match = re.search(r'^function blindGraph\(reading\)\{.*$', script,
+                          re.M)
+        self.assertIsNotNone(match)
+        sch = (ROOT / 'ui' / 'static' / 'schematic.js').read_text(
+            encoding='utf-8')
+        probe = (sch + '\n' + match.group(0) +
+                 '\nconst g = blindGraph({components: ['
+                 "{id:'R1',type:'resistor',value:10000,unit:'ohm',"
+                 "nodes:['n1','n0']},"
+                 "{id:'C1',type:'capacitor',value:null,unit:'',"
+                 "nodes:['n1','n0']}],"
+                 "nodes: [{id:'n1',labels:['OUT']},{id:'n0',labels:[]}],"
+                 "ground_node: 'n0', uncertainties: []});"
+                 '\nconsole.log(JSON.stringify({r1: g.components[0], '
+                 'c1sub: Schematic.labelFor(g.components[1]).sub, '
+                 'ground: g.ground_node}));')
+        proc = subprocess.run(['node', '-e', probe], capture_output=True,
+                              text=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        out = json.loads(proc.stdout)
+        self.assertEqual(out['r1']['value'], 10000)
+        self.assertEqual(out['r1']['nodes'], ['n1', 'n0'])
+        self.assertEqual(out['ground'], 'n0')
+        self.assertEqual(out['c1sub'], '? F')
+
+
+class EvalScoredTextTests(ImprovementsCase):
+    def test_scored_text_logic(self):
+        page = self.page()
+        self.assertIn('Select a scored run to see its score summary.', page)
+        self.assertNotIn('scoring comes next', page)
+        script = self.asset('app.js')
+        self.assertIn("r.scores?' - scored':' - Not scored yet'", script)

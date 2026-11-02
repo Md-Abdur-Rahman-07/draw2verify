@@ -644,7 +644,8 @@ class EvalUiTests(RunnerBase):
         for marker in ('id="split"', 'id="eval-cases"',
                        'id="eval-max-tokens"', 'id="run-evaluation"',
                        'id="eval-progress"', 'id="eval-runs"',
-                       'id="eval-case-rows"', 'Not scored yet'):
+                       'id="eval-case-rows"',
+                       'Select a scored run to see its score summary'):
             self.assertIn(marker, page)
         with self.client.get('/static/app.js') as response:
             script = response.text

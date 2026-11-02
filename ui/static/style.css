@@ -460,6 +460,7 @@ h4 { font-size: 15px; margin: 16px 0 6px; }
 .sch-diode { stroke: var(--text); stroke-width: 2; fill: var(--text); }
 .sch-dot { fill: var(--text); stroke: none; }
 .sch-assumed { stroke: var(--border-strong); stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+.sch-emph .sch-comp, .sch-emph .sch-diode { stroke-width: 3.5; }
 .sch-wire.sch-dash { stroke-dasharray: 5 4; }
 .sch-text { fill: var(--text); font-size: 12px; font-family: inherit; }
 .sch-id { font-weight: 700; }

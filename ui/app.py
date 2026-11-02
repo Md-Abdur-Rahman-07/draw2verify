@@ -11,6 +11,7 @@ from agent_kit.images import image_name as _image_name, normalize_image
 from agent_kit.errors import ConfigError, FeatureNotImplemented, ModelResponseError, ModelServiceError
 from agent_kit.tools.context import ToolContext, ToolError
 from agent_kit.voice_stream import relay_voice_stream
+from verification import graph_compare
 from agent.loop import verification_feedback
 from evaluation import runner as eval_runner
 from exports import package as export_package, parts_csv, schematic_pdf, sim_zip
@@ -465,6 +466,133 @@ def graph_version(case_id, version):
     if not isinstance(record, dict):
         return jsonify(error='Unknown graph version'), 404
     return jsonify(record)
+
+
+def _user_answered_ids(case_id, graph):
+    """Component ids citing user_answer evidence (read-only scan)."""
+    found = set()
+    try:
+        ctx = ToolContext(case_id)
+    except (ValueError, ToolError):
+        return found
+    for entry in graph.get('components') or []:
+        if not isinstance(entry, dict):
+            continue
+        for eid in entry.get('evidence_ids') or []:
+            if not isinstance(eid, str):
+                continue
+            try:
+                data = json.loads(ctx.resolve(
+                    'evidence', eid + '.json').read_text(encoding='utf-8'))
+            except (ValueError, OSError, ToolError):
+                continue
+            if isinstance(data, dict) and data.get('kind') == 'user_answer':
+                found.add(entry.get('id'))
+    return found
+
+
+def _blind_comparison(case_id, graph, reading, image_check):
+    """Structured comparison, recomputed read-only when inputs allow it."""
+    status = image_check.get('status')
+    if isinstance(graph, dict):
+        try:
+            result = graph_compare.compare(
+                graph, reading, _user_answered_ids(case_id, graph))
+        except Exception:
+            result = None
+        if isinstance(result, dict) and not result.get('search_exceeded'):
+            return {
+                'match': bool(result.get('match')),
+                'differences': [
+                    {'location': item.get('location'),
+                     'kind': item.get('kind'),
+                     'message': item.get('message'),
+                     'requested_action': item.get('requested_action')}
+                    for item in (result.get('differences') or [])
+                    if isinstance(item, dict)],
+                'notes': [note for note in (result.get('notes') or [])
+                          if isinstance(note, str)],
+            }
+    issues = [item for item in (image_check.get('issues') or [])
+              if isinstance(item, dict)]
+    return {
+        'match': status == 'pass',
+        'differences': [
+            {'location': item.get('location'), 'kind': None,
+             'message': item.get('message'),
+             'requested_action': item.get('requested_action')}
+            for item in issues],
+        'notes': [note for note in (image_check.get('notes') or [])
+                  if isinstance(note, str)],
+    }
+
+
+@app.get('/api/cases/<case_id>/blind-reading')
+def blind_reading(case_id):
+    """Blind second reading plus its comparison (read-only, no model call)."""
+    load(case_id)
+    try:
+        ctx = ToolContext(case_id)
+        blob = json.loads(ctx.resolve(
+            'verification', 'blind_reading.json').read_text(
+                encoding='utf-8'))
+    except (ValueError, OSError, ToolError):
+        blob = None
+    reading = blob.get('reading') if isinstance(blob, dict) else None
+    if not isinstance(reading, dict) or not isinstance(
+            reading.get('components'), list):
+        return jsonify(available=False,
+                       error='No blind reading for this case'), 404
+    records = _saved_verification_records(case_id)
+    record = records[-1] if records else {}
+    image_check = {}
+    for check in record.get('checks') or []:
+        if isinstance(check, dict) and check.get('check_id') == 'image':
+            image_check = check
+            break
+    model_call = image_check.get('model_call')
+    if not isinstance(model_call, dict):
+        model_call = {}
+    graph = None
+    version = None
+    report_id = record.get('report_id')
+    if isinstance(report_id, str):
+        try:
+            report = json.loads(ctx.resolve(
+                'reports', report_id + '.json').read_text(encoding='utf-8'))
+        except (ValueError, OSError, ToolError):
+            report = None
+        if isinstance(report, dict):
+            original = report.get('original')
+            if not isinstance(original, dict):
+                original = {}
+            if isinstance(original.get('graph_version'), int):
+                version = original.get('graph_version')
+                try:
+                    graph = json.loads(ctx.resolve(
+                        'graphs', 'v%d.json' % version).read_text(
+                            encoding='utf-8'))
+                except (ValueError, OSError, ToolError):
+                    graph = None
+                if not isinstance(graph, dict):
+                    graph = None
+    nodes = reading.get('nodes')
+    return jsonify(
+        available=True,
+        model=model_call.get('model') or blob.get('model'),
+        request_id=model_call.get('request_id') or blob.get('request_id'),
+        reused=bool(model_call.get('reused')),
+        reading={
+            'components': reading.get('components'),
+            'nodes': nodes if isinstance(nodes, list) else [],
+            'ground_node': reading.get('ground_node'),
+            'uncertainties': [text for text in
+                              (reading.get('uncertainties') or [])
+                              if isinstance(text, str)],
+        },
+        compared_graph_version=version,
+        comparison=_blind_comparison(case_id, graph, reading, image_check),
+        image_check_status=image_check.get('status'))
 
 
 def _real_list(values):

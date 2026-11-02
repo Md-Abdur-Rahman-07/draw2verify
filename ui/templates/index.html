@@ -99,6 +99,7 @@
 <div id="step-checks"></div>
 <p id="step-verification-issues" class="muted"></p>
 <p id="step-verification-round" class="muted"></p>
+<p id="step-blind" class="muted"></p>
 </div>
 <div class="step">
 <h4>3 · Design</h4>
@@ -151,6 +152,32 @@
 </article>
 </section>
 <section id="tab-verification" role="tabpanel" aria-labelledby="tabbtn-verification" tabindex="0" hidden>
+<article id="blind-panel">
+<h2>Independent blind reading (Muse Wonder)</h2>
+<p>Muse Wonder read the photo on its own: it never saw the task, the agent's graph or its report.</p>
+<p id="blind-model" class="muted"></p>
+<p id="blind-empty" class="muted">Blind reading: not run yet.</p>
+<div id="blind-cols" class="compare-cols" hidden>
+<div>
+<h3 id="blind-title-a">Muse Spark's circuit</h3>
+<div id="blind-sch-a" class="schematic"></div>
+</div>
+<div>
+<h3>Muse Wonder's blind reading</h3>
+<div id="blind-sch-b" class="schematic"></div>
+</div>
+</div>
+<div id="blind-table-wrap" hidden>
+<h3>Component comparison</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>Component</th><th>Muse Spark</th><th>Muse Wonder</th><th>Result</th></tr></thead>
+<tbody id="blind-rows"></tbody>
+</table></div>
+<h3>Reader uncertainties</h3>
+<ul id="blind-uncertainties"></ul>
+<p class="muted">Agreement is evidence, not proof.</p>
+</div>
+</article>
 <article>
 <h2>Independent verification</h2>
 <p id="review">No verification performed. Press Verify result once a draft report exists.</p>
@@ -259,7 +286,7 @@
 </article>
 <article>
 <h2>Measured results</h2>
-<p>Not scored yet. Runs below show live workflow outcomes only; scoring comes next.</p>
+<p>Runs below show live workflow outcomes. Select a scored run to see its score summary.</p>
 <h3>Runs</h3>
 <ul id="eval-runs"><li>No evaluation has been run.</li></ul>
 <h3>Cases</h3>

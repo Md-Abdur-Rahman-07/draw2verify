@@ -342,18 +342,22 @@ function originTag(comp) {
 }
 
 /* Tags under a component: origin first, then exactly one diff marker. */
-function diffTags(comp, changed, differs, differsText) {
+function diffTags(comp, changed, differs, differsText, custom) {
   var tags = [];
   var tag = originTag(comp);
   if (tag) tags.push(tag);
   if (changed[comp.id]) tags.push('changed');
   else if (differs[comp.id] && differsText) tags.push(differsText);
+  var extra = (custom || {})[comp.id];
+  if (Array.isArray(extra)) extra.forEach(function (t) { tags.push(t); });
   return tags;
 }
 
 /* One component symbol with wires supplied by the caller. */
 function placeSymbol(g, plan, cx, cy, deg, comp, changed) {
-  var sym = el('g', { transform: 'translate(' + cx + ' ' + cy + ') rotate(' + deg + ')' });
+  var attrs = { transform: 'translate(' + cx + ' ' + cy + ') rotate(' + deg + ')' };
+  if (plan && plan.emph && comp && plan.emph[comp.id]) attrs['class'] = 'sch-emph';
+  var sym = el('g', attrs);
   var tag = originTag(comp);
   if (tag) {
     sym.append(el('rect', { x: -42, y: -26, width: 84, height: 52,
@@ -387,7 +391,11 @@ function draw(container, graph, opts) {
       differsText = options.differs.text;
     }
   }
+  var custom = (options.tags && typeof options.tags === 'object') ? options.tags : {};
+  var emph = {};
+  (options.emphasize || []).forEach(function (id) { emph[id] = true; });
   var plan = layout(graph);
+  plan.emph = emph;
   container.replaceChildren();
   var W = plan.width;
   var H = plan.height;
@@ -417,7 +425,7 @@ function draw(container, graph, opts) {
   // Top-line components and arcs between non-ground nodes.
   plan.tops.forEach(function (t) {
     var comp = t.comp;
-    var tags = diffTags(comp, changed, differs, differsText);
+    var tags = diffTags(comp, changed, differs, differsText, custom);
     var label = labelFor(comp);
     var xa = X[t.a];
     var xb = X[t.b];
@@ -483,7 +491,7 @@ function draw(container, graph, opts) {
     plan.lanes[id].forEach(function (lane, li) {
       var lx = plan.laneX(id, li);
       var comp = lane.item.comp;
-      var tags = diffTags(comp, changed, differs, differsText);
+      var tags = diffTags(comp, changed, differs, differsText, custom);
       var label = labelFor(comp);
       if (lane.kind === 'drop') {
         var sy = YTOP + plan.SYM_DY;
@@ -531,7 +539,7 @@ function draw(container, graph, opts) {
   // Components with both terminals on ground: small run on the rail.
   plan.rail.forEach(function (r) {
     var comp = r.comp;
-    var tags = diffTags(comp, changed, differs, differsText);
+    var tags = diffTags(comp, changed, differs, differsText, custom);
     placeSymbol(svg, plan, r.x, YGND, 0, comp, changed);
     drawLabel(svg, r.x, YGND - 34, 'middle', labelFor(comp), tags);
   });
@@ -539,7 +547,7 @@ function draw(container, graph, opts) {
   // Unresolved stubs hanging off ground: below the rail, ending in "?".
   plan.groundStubs.forEach(function (s) {
     var comp = s.comp;
-    var tags = diffTags(comp, changed, differs, differsText);
+    var tags = diffTags(comp, changed, differs, differsText, custom);
     var sy = YGND + 66;
     var rot = (terms(comp)[0] === plan.ground) ? -90 : 90;
     svg.append(el('line', { x1: s.x, y1: YGND, x2: s.x, y2: sy - 36,

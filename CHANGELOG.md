@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-02 — Improvements branch: blind reading visible in the UI
+No API calls; no agent/verifier/comparison/simulation/runner/scorer
+changes. New read-only GET /api/cases/<id>/blind-reading (reading,
+compared graph version, recomputed-or-stored comparison, image check
+status; 404 with available:false and no paths when absent). The
+Verification tab opens with an "Independent blind reading (Muse
+Wonder)" panel: both drawings side by side, a per-component
+agree/differs/note table with emphasis + tags in the drawings, reader
+uncertainties, and an "evidence, not proof" footer. Overview step 2
+gains a one-line blind-reading count. The Evaluation page drops the
+outdated "scoring comes next" text: runs say "scored" or
+"Not scored yet" and scored summaries show on selection. 525/525
+offline tests pass (11 new).
+
 ## 2026-11-02 — Improvements branch: external UI review fixes
 No API calls; no agent/tool/verifier/simulation/evaluation changes.
 (1) Evaluation page fixed: eval functions were nested inside
