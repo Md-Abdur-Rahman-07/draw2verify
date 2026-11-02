@@ -35,8 +35,6 @@ Headline results:
   human review (16 of 20 combined) because the scorer matches exact wording
   and number strings.
 
-No money figures appear anywhere; token counts only.
-
 ## What was evaluated and how
 
 - Test images: 10 development and 20 held-out prepared circuit test images

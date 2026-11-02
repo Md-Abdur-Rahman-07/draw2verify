@@ -13,7 +13,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 5 | Independent verification | done (2026-10-31) |
 | 6 | Feedback and tested alternatives | done (2026-10-31) |
 | 7 | Complete user experience | done (2026-11-01) |
-| 8 | Evaluation and submission | IN PROGRESS (held-out runs + results doc done; README and demo pending) |
+| 8 | Evaluation and submission | done (2026-11-02) |
 
 ## Working now
 - Meta model API adapter: text/image requests, bounded retries, safe records.
@@ -1090,5 +1090,19 @@ records), agent_kit/settings.py (agent_max_output_tokens),
 Tests: 491 offline tests pass (489 + 2 new),
 `.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
 Also documented in docs/EVALUATION_RESULTS.md and CHANGELOG.md.
-Next: README and demo.
+Next: README and demo done (see below).
+
+2026-11-02: Milestone 8 complete. Public README rewritten for judges
+and new users (pitch, workflow diagram, models and roles, evaluation
+summary with headline numbers and limitations, setup for Windows and
+macOS/Linux, evaluation commands, structure, safety notes, exclusions,
+license note, credits); docs/DEMO_SCRIPT.md added (3-minute plan with
+exact clicks, say lines, and a network-failure backup); one sentence
+removed from docs/EVALUATION_RESULTS.md, nothing else changed there.
+No API calls, no code behaviour changes.
+Files: README.md, docs/DEMO_SCRIPT.md, docs/EVALUATION_RESULTS.md
+(one sentence), handbook/STATUS.md, CHANGELOG.md.
+Tests: 491 offline tests pass,
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+Next: improvements branch for the owner's UI review.
 

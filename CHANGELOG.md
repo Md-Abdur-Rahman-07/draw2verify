@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-02 — Milestone 8 complete
+Public README rewritten (pitch, Mermaid workflow, model roles,
+evaluation summary with headline numbers and limitations, setup for
+Windows and macOS/Linux, evaluation commands, structure, safety notes,
+exclusions, license note, credits); new docs/DEMO_SCRIPT.md (3-minute
+plan with exact clicks, say lines, and a network-failure backup); one
+sentence removed from docs/EVALUATION_RESULTS.md. No API calls, no
+code behaviour changes. 491/491 offline tests pass.
+
 ## 2026-11-02 — Post-evaluation fix: explicit agent output cap with one retry
 Post-evaluation fix; not part of the frozen evaluation. E14 failed in
 the main held-out run because a model reply ended with status
