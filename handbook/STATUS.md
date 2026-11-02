@@ -13,7 +13,7 @@ are detailed implementation guides for their topics, not the schedule.
 | 5 | Independent verification | done (2026-10-31) |
 | 6 | Feedback and tested alternatives | done (2026-10-31) |
 | 7 | Complete user experience | done (2026-11-01) |
-| 8 | Evaluation and submission | IN PROGRESS (steps 1-5 done; trial-run fixes done; held-out run next) |
+| 8 | Evaluation and submission | IN PROGRESS (held-out runs + results doc done; README and demo pending) |
 
 ## Working now
 - Meta model API adapter: text/image requests, bounded retries, safe records.
@@ -1049,5 +1049,46 @@ Tests: 489/489 offline tests pass,
 `.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0;
 `.\.venv\Scripts\python.exe seed_tools\validate_seeds.py` PASS (30
 images, hashes, references).
-Next: frozen held-out run.
+Next: frozen held-out run done (see below).
+
+2026-11-02: Milestone 8 frozen held-out run
+heldout-20261102-064246-103d4017 finished. No code changes, no scorer or
+reference changes. 20 cases, 18 scored; operational failures E14 (model
+reply cut off: "Model response incomplete: max_output_tokens" on the
+first analyze stage) and E17 (paused api_error after losing the API
+connection during a Wi-Fi drop, no completed turn). Run frozen:true,
+tree clean, commit e002c941581230227ec5a876dfc2b0a4e51956dd.
+Scores: components 16/16, connectivity 16/16, numerical 13/15,
+behaviour 1/3 with 15 needs-review, verification 13/15, recovery 8/8;
+wrongly accepted 2/15 accepted and 2/18 scored (E16, E20, LED
+constant-2-V illustration vs declared LED_RED_GENERIC); not run 0.
+E11 correct numbers but not accepted within 3 correction rounds
+(conservative failure). Tokens used 3,636,166 (per-case usage_total
+sums match). Full results: docs/EVALUATION_RESULTS.md.
+
+2026-11-02: Milestone 8 operational re-run
+heldout-20261102-075851-51a96165 (E14, E17 only) finished with the same
+agent/verifier/simulation code and prompt hashes (only result files
+added between commits e002c94 and 1eccd91; tree clean, frozen:true).
+Both cases completed and verified: components/connectivity/numerical/
+verification/recovery 2/2, behaviour 0/1 with 1 needs-review, wrongly
+accepted 0/2. Combined with the main run: 20/20 cases scored.
+Tokens used 716,297. Full results: docs/EVALUATION_RESULTS.md.
+Pending: README and demo.
+
+2026-11-02: Post-evaluation fix; not part of the frozen evaluation. E14
+failed in the main held-out run because a model reply ended with status
+incomplete (max_output_tokens). Agent turns now send an explicit
+max_output_tokens (AGENT_MAX_OUTPUT_TOKENS, default 16000, in settings
+and .env.example); a reply still incomplete for max_output_tokens is
+retried once with double the limit before pausing, and the retry is
+recorded in the turn record (output_retry). Prompts, tools, and
+verification unchanged.
+Files: agent/loop.py (_agent_respond helper, output_retry in turn
+records), agent_kit/settings.py (agent_max_output_tokens),
+.env.example (AGENT_MAX_OUTPUT_TOKENS), tests/test_loop.py (2 new).
+Tests: 491 offline tests pass (489 + 2 new),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+Also documented in docs/EVALUATION_RESULTS.md and CHANGELOG.md.
+Next: README and demo.
 

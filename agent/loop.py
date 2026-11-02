@@ -272,8 +272,34 @@ def _request_messages(conversation, case):
     return messages, True
 
 
+def _agent_respond(request_messages, instructions, definitions):
+    """One agent-turn request; retry once with a doubled output cap.
+
+    Returns (response, output_retried). Only a reply cut off at the
+    output-token limit is retried; anything else raises as before.
+    """
+    output_budget = settings.agent_max_output_tokens()
+    try:
+        response = client.respond(
+            role='agent', instructions=instructions,
+            messages=request_messages, tool_definitions=definitions,
+            reasoning_effort='medium', max_output_tokens=output_budget,
+            extra_body={'parallel_tool_calls': False})
+    except ModelResponseError as exc:
+        if 'max_output_tokens' not in str(exc):
+            raise
+        response = client.respond(
+            role='agent', instructions=instructions,
+            messages=request_messages, tool_definitions=definitions,
+            reasoning_effort='medium',
+            max_output_tokens=output_budget * 2,
+            extra_body={'parallel_tool_calls': False})
+        return response, True
+    return response, False
+
+
 def _record_turn(case, *, tool, call_id, ok, response, input_items,
-                 trimmed):
+                 trimmed, output_retry=False):
     case.setdefault('turns', []).append({
         'turn': len(case['turns']) + 1,
         'tool': tool,
@@ -284,6 +310,7 @@ def _record_turn(case, *, tool, call_id, ok, response, input_items,
         'duration_s': response.duration_s,
         'model': response.model,
         'input_items': input_items, 'trimmed': trimmed,
+        'output_retry': output_retry,
     })
     progress.record_model_call(case, model=response.model,
                                purpose=tool or 'no tool call',
@@ -338,11 +365,8 @@ def _run_segments(case_id, limit):
             try:
                 request_messages, trimmed = _request_messages(conversation,
                                                              case)
-                response = client.respond(
-                    role='agent', instructions=instructions,
-                    messages=request_messages, tool_definitions=definitions,
-                    reasoning_effort='medium',
-                    extra_body={'parallel_tool_calls': False})
+                response, output_retried = _agent_respond(
+                    request_messages, instructions, definitions)
             except (ModelServiceError, ModelResponseError):
                 case = ctx.load_case()
                 _pause(case, ctx, 'api_error')
@@ -356,7 +380,7 @@ def _run_segments(case_id, limit):
                 case['budget']['used'] = int(case['budget'].get('used') or 0) + 1
                 _record_turn(case, tool=None, call_id=None, ok=True,
                              input_items=len(request_messages),
-                             trimmed=trimmed,
+                             trimmed=trimmed, output_retry=output_retried,
                              response=response)
                 conversation.append({'role': 'user', 'content': [
                     {'type': 'input_text', 'text': NUDGE_TEXT}]})
@@ -387,6 +411,7 @@ def _run_segments(case_id, limit):
             case['budget']['used'] = int(case['budget'].get('used') or 0) + 1
             _record_turn(case, tool=first.name, call_id=first.call_id,
                          input_items=len(request_messages), trimmed=trimmed,
+                         output_retry=output_retried,
                          ok=bool(output.get('ok')), response=response)
             ctx.save_case(case)
             if output.get('ok') and first.name == 'submit_report':

@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-11-02 — Post-evaluation fix: explicit agent output cap with one retry
+Post-evaluation fix; not part of the frozen evaluation. E14 failed in
+the main held-out run because a model reply ended with status
+incomplete (max_output_tokens). Agent turns now send an explicit
+max_output_tokens (AGENT_MAX_OUTPUT_TOKENS, default 16000, in settings
+and .env.example); a reply still incomplete for max_output_tokens is
+retried once with double the limit before pausing, and the retry is
+recorded in the turn record (output_retry). Prompts, tools, and
+verification unchanged. 491/491 offline tests pass (2 new: incomplete
+then complete succeeds with one retry; incomplete twice pauses with
+api_error as before).
+
+## 2026-11-02 — Milestone 8: frozen held-out runs and results document
+Main held-out run heldout-20261102-064246-103d4017 (frozen, commit
+e002c94): 20 cases, 18 scored; operational failures E14 (reply cut off
+at the output-token limit) and E17 (API connection lost during a Wi-Fi
+drop). Components 16/16, connectivity 16/16, numerical 13/15,
+behaviour 1/3 with 15 needs-review, verification 13/15, recovery 8/8;
+wrongly accepted 2/15 accepted and 2/18 scored (E16, E20). Operational
+re-run heldout-20261102-075851-51a96165 (E14, E17; same code, only
+result files added between commits): both completed and verified.
+Results, combined 20-case view, labelled post-run analysis, and token
+usage (3,636,166 + 716,297 tokens, no money figures) in
+docs/EVALUATION_RESULTS.md. No scorer, run-file, or reference changes.
+489/489 offline tests pass at scoring time.
+
 ## 2026-11-02 — Records: author review, stopped held-out run, history rewrite
 Records only; no code changes, no API calls. All 30 answer keys
 (ground_truth/dev/D01-D10, ground_truth/heldout/E01-E20) marked

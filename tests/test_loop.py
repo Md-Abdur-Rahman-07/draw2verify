@@ -324,6 +324,34 @@ class LoopTests(LoopCase):
                 self.assertIsNone(paused.get('report'))
                 self.assertEqual(len(paused['turns']), 1)
 
+    def test_output_limit_retry_then_success(self):
+        self.fake.script = [
+            ModelResponseError(
+                'Model response incomplete: max_output_tokens'),
+            make_response([('call_1', 'request_clarification',
+                            {'question': 'Help?'})]),
+        ]
+        case = agent_loop.run_agent(self.case['id'])
+        self.assertEqual(case['status'], 'needs_input')
+        self.assertEqual(len(case['turns']), 1)
+        self.assertTrue(case['turns'][0]['output_retry'])
+        self.assertEqual(self.fake.calls[0]['max_output_tokens'], 16000)
+        self.assertEqual(self.fake.calls[1]['max_output_tokens'], 32000)
+
+    def test_output_limit_retry_twice_pauses(self):
+        self.fake.script = [
+            ModelResponseError(
+                'Model response incomplete: max_output_tokens'),
+            ModelResponseError(
+                'Model response incomplete: max_output_tokens'),
+        ]
+        case = agent_loop.run_agent(self.case['id'])
+        self.assertEqual(case['status'], 'paused')
+        self.assertEqual(case['pause_reason'], 'api_error')
+        self.assertEqual(len(case['turns']), 0)
+        self.assertEqual([call['max_output_tokens']
+                          for call in self.fake.calls], [16000, 32000])
+
     def test_crash_recovery_does_not_reexecute(self):
         registry.dispatch('record_evidence', self.ctx,
                           {'evidence': evidence_obs()})

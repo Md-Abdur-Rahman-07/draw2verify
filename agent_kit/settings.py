@@ -145,3 +145,8 @@ def max_retries():
     if value < 0:
         raise ConfigError(f'{MAX_RETRIES_VAR} must be zero or positive')
     return value
+
+
+def agent_max_output_tokens():
+    """Per-turn output cap for agent model calls."""
+    return limit('AGENT_MAX_OUTPUT_TOKENS', 16000)
