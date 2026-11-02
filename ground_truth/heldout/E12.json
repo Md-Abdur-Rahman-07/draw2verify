@@ -1,9 +1,9 @@
 {
   "schema_version": "draw2verify.seed-reference.v1",
   "id": "E12",
-  "reviewed_by": "assistant_visual_review",
+  "reviewed_by": "Abdur Rahman Eshan (project author)",
   "reviewed_at": "2026-10-31",
-  "human_approved": false,
+  "human_approved": true,
   "status": "reference_prepared",
   "image_sha256": "67efab00bee332b29da81d0ab65599a86cc2d31a22f48579a2d7771de7736000",
   "graph": {

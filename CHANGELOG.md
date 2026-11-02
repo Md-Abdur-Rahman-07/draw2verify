@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-02 — Records: author review, stopped held-out run, history rewrite
+Records only; no code changes, no API calls. All 30 answer keys
+(ground_truth/dev/D01-D10, ground_truth/heldout/E01-E20) marked
+human_approved after author review on 2026-10-31
+(reviewed_by "Abdur Rahman Eshan (project author)"); answer content
+untouched (metadata-only rewrite, 2 changed lines per file).
+seed_docs provenance now reads "prepared with assistant help; reviewed
+and approved by the project author (Abdur Rahman Eshan) on 2026-10-31";
+author review, not independent third-party review. A held-out run
+(heldout-20261102-052822-fb55d20d) was stopped by the owner after
+starting to correct the Git author name; partial results deleted unread,
+never scored. Git history rewritten (git filter-repo) replacing author
+'KaiLoonLow01' with 'Abdur Rahman Eshan' (same email, dates, messages,
+content; commit IDs changed); dev run records refer to pre-rewrite IDs.
+489/489 offline tests pass; seed validation PASS. Next: frozen held-out
+run.
+
 ## 2026-11-01 — Milestone 8: scorer false-failure fixes (D05 blocks, D08 negation)
 Dev run D03/D05/D06/D08: all 4 agent answers correct, but the scorer
 failed D05 on an unrequested dc block and D08 on negated forbidden

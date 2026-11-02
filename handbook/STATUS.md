@@ -1025,3 +1025,29 @@ Limitations: analysis inference is keyword-based (all real references
 carry analysis_kind); behaviour prose matching stays keyword-based.
 Next: milestone 8 held-out run, README, demo.
 
+2026-11-02: Records only (no code changes, no API calls). Answer-key
+author review, stopped held-out run, and Git history rewrite noted.
+A held-out run (heldout-20261102-052822-fb55d20d) was stopped by the
+owner after starting, for an administrative reason (correcting the Git
+author name). Its partial results were deleted unread and never scored.
+Git history rewritten with git filter-repo to replace the local author
+name 'KaiLoonLow01' with 'Abdur Rahman Eshan' (same email, dates,
+messages and content; commit IDs changed). Development run records
+refer to pre-rewrite commit IDs.
+Answer keys marked human_approved (author review, 2026-10-31): all 30
+reference files (ground_truth/dev/D01-D10, ground_truth/heldout/E01-E20)
+now carry "reviewed_by": "Abdur Rahman Eshan (project author)",
+"reviewed_at": "2026-10-31", "human_approved": true; answer content
+untouched (metadata-only rewrite via a small load-and-dump script
+preserving key order and 2-space JSON style; git diff: 30 files, 2
+changed lines each, only reviewed_by/human_approved; reviewed_at already
+2026-10-31). seed_docs provenance updated to "prepared with assistant
+help; reviewed and approved by the project author (Abdur Rahman Eshan)
+on 2026-10-31"; this is author review, not an independent third-party
+review.
+Tests: 489/489 offline tests pass,
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0;
+`.\.venv\Scripts\python.exe seed_tools\validate_seeds.py` PASS (30
+images, hashes, references).
+Next: frozen held-out run.
+

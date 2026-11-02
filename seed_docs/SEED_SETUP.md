@@ -48,7 +48,7 @@ The images include different capacitor drawing styles. Reference calculations us
 
 ## Meaning of ground truth here
 
-These are assistant-authored reference annotations based on visual inspection of the actual uploaded drawings, with local mathematical checks. They are not outputs from your live agent and are not an independent human certification. `human_approved` remains false so the provenance of the review is honest. A maintainer can review and approve them before freezing the benchmark.
+These reference annotations were prepared with assistant help, based on visual inspection of the actual uploaded drawings, with local mathematical checks; reviewed and approved by the project author (Abdur Rahman Eshan) on 2026-10-31. They are not outputs from your live agent. This is author review, not an independent third-party review. `human_approved` is true in all 30 reference files.
 
 The graph contains visible components. An externally applied ideal source is recorded separately in `supplies`; a supply label is not added as a fictitious drawn voltage-source component. Values use ohms and farads. A diode's node order is anode, cathode. Component evidence currently points to the full source image, not fabricated bounding boxes.
 
