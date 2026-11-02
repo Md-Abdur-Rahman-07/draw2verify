@@ -24,6 +24,7 @@
 <button type="button" data-f="notstarted" aria-pressed="false">Not started</button>
 </div>
 <label class="demo-toggle"><input type="checkbox" id="show-demos"> Show demo cases</label>
+<label class="demo-toggle"><input type="checkbox" id="show-eval-cases"> Show evaluation cases</label>
 <div id="history"></div>
 </aside>
 <div class="content">
@@ -132,9 +133,10 @@
 </div>
 <section id="tab-report" role="tabpanel" aria-labelledby="tabbtn-report" tabindex="0">
 <article>
-<h2>Draft report</h2>
-<p id="report-banner" class="banner" hidden>Draft: not independently verified</p>
+<h2 id="report-heading">Draft report</h2>
+<p id="report-banner" class="banner" hidden>Draft: not yet independently verified</p>
 <p id="report-summary">No draft report yet. It appears here after the analysis submits one.</p>
+<p id="report-summary-note" class="muted" hidden></p>
 <p id="report-outcome" class="muted"></p>
 <h3>Findings</h3>
 <ul id="report-findings"></ul>
@@ -192,7 +194,7 @@
 <p id="compare-alt-note" class="muted" hidden>No alternative was proposed.</p>
 <h3>Differences</h3>
 <ul id="compare-diff"><li>No comparison yet.</li></ul>
-<h3>Simulation overlay</h3>
+<h3>Simulation comparison</h3>
 <p id="compare-plot-note" class="muted"></p>
 <div id="compare-plot" class="plot"></div>
 </article>

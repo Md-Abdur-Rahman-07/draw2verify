@@ -62,6 +62,8 @@ nav a { text-decoration: none; padding: 10px 4px; }
 
 nav a:hover { text-decoration: underline; }
 
+nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
 main {
   margin: 0;
   padding: 0 0 48px;
@@ -448,7 +450,7 @@ footer { text-align: center; padding: 28px 16px; color: var(--muted); font-size:
 h4 { font-size: 15px; margin: 16px 0 6px; }
 
 /* Schematic and plot surfaces. */
-.schematic svg, svg.plot-chart { width: 100%; height: auto; display: block; background: var(--input-bg); border: 1px solid var(--border); border-radius: 6px; }
+.schematic svg, svg.plot-chart, svg.plot-bars { width: 100%; height: auto; display: block; background: var(--input-bg); border: 1px solid var(--border); border-radius: 6px; }
 .schematic svg { padding: 8px; }
 
 /* Schematic strokes and text. */
@@ -473,6 +475,8 @@ h4 { font-size: 15px; margin: 16px 0 6px; }
 .plot-marker { stroke: var(--text); stroke-width: 1.5; fill: var(--input-bg); }
 .plot-f3 { stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .plot-f3dot { fill: var(--text); }
+.opbar-a { fill: #c9c9c9; stroke: #8a8a8a; stroke-width: 1; }
+.opbar-b { fill: #595959; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0; font-size: 13px; }
 .legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .plot-controls { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0; }

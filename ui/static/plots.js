@@ -176,6 +176,125 @@ function drawTable(container, sim) {
     'Operating point: single values, no sweep to chart.'));
 }
 
+/* One operating-point value: measurements first, else first sample. */
+function opCell(sim, probe) {
+  var m = ((sim.measurements || {})[probe]) || {};
+  if (typeof m.value === 'number') return { value: m.value, unit: m.unit || '' };
+  var entry = (sim.vectors || {})[probe] || {};
+  var vals = entry.values || [];
+  if (vals.length && typeof vals[0] === 'number') {
+    return { value: vals[0], unit: entry.unit || '' };
+  }
+  return null;
+}
+
+function fmtDelta(d, unit) {
+  if (typeof d !== 'number' || !isFinite(d)) return '?';
+  if (d === 0) return '0 ' + (unit || '');
+  return (d > 0 ? '+' : '') + engUnit(d, unit || '');
+}
+
+/* DC operating-point comparison: value table plus paired bars.
+ * A single point has no sweep to chart, so op pairs never draw lines. */
+function drawOpCompare(container, simA, simB, opts) {
+  var labelA = opts.labelA || 'Original';
+  var labelB = opts.labelB || 'Alternative';
+  var keys = {};
+  [simA, simB].forEach(function (sim) {
+    Object.keys(sim.measurements || {}).forEach(function (p) { keys[p] = true; });
+    Object.keys(sim.vectors || {}).forEach(function (p) { keys[p] = true; });
+  });
+  var probes = Object.keys(keys).sort().filter(function (p) {
+    return opCell(simA, p) || opCell(simB, p);
+  });
+  var table = h('table', null, null);
+  var thead = h('thead', null, null);
+  var head = h('tr', null, null);
+  head.append(h('th', null, 'Probe'));
+  head.append(h('th', null, labelA));
+  head.append(h('th', null, labelB));
+  head.append(h('th', null, 'Change'));
+  thead.append(head);
+  table.append(thead);
+  var body = h('tbody', null, null);
+  var rows = [];
+  probes.forEach(function (probe) {
+    var a = opCell(simA, probe);
+    var b = opCell(simB, probe);
+    var unit = (a && a.unit) || (b && b.unit) || '';
+    var tr = h('tr', null, null);
+    tr.append(h('td', null, probe));
+    tr.append(h('td', null, a ? engUnit(a.value, a.unit) : '—'));
+    tr.append(h('td', null, b ? engUnit(b.value, b.unit) : '—'));
+    tr.append(h('td', null, (a && b) ? fmtDelta(b.value - a.value, unit) : '—'));
+    body.append(tr);
+    rows.push({ probe: probe, a: a, b: b });
+  });
+  table.append(body);
+  var wrap = h('div', { className: 'table-scroll' }, null);
+  wrap.append(table);
+  container.append(wrap);
+  if (!rows.length) {
+    container.append(h('p', { className: 'muted' },
+      'No operating-point values to compare.'));
+    return;
+  }
+  var vals = [];
+  rows.forEach(function (r) {
+    if (r.a) vals.push(r.a.value);
+    if (r.b) vals.push(r.b.value);
+  });
+  var lo = Math.min.apply(null, [0].concat(vals));
+  var hi = Math.max.apply(null, [0].concat(vals));
+  if (!(hi > lo)) hi = lo + 1;
+  var BW = 640;
+  var ML = 150;
+  var MR = 110;
+  var BH = rows.length * 46 + 24;
+  var x = function (v) { return ML + (v - lo) / (hi - lo) * (BW - ML - MR); };
+  var svg = el('svg', { viewBox: '0 0 ' + BW + ' ' + BH, role: 'img',
+    'class': 'plot-bars', 'aria-label': 'Operating-point comparison bars' });
+  svg.append(el('title', null, 'Operating-point comparison bars'));
+  var x0 = x(0);
+  svg.append(el('line', { x1: x0, y1: 8, x2: x0, y2: BH - 8, 'class': 'axis' }));
+  rows.forEach(function (r, i) {
+    var y0 = 12 + i * 46;
+    svg.append(el('text', { x: ML - 8, y: y0 + 24, 'text-anchor': 'end',
+      'class': 'sch-text sch-tick' }, r.probe));
+    [{ cell: r.a, cls: 'opbar-a', y: y0 },
+     { cell: r.b, cls: 'opbar-b', y: y0 + 15 }].forEach(function (bar) {
+      if (!bar.cell) return;
+      var v = bar.cell.value;
+      var left = Math.min(x0, x(v));
+      var right = Math.max(x0, x(v));
+      svg.append(el('rect', { x: left.toFixed(1), y: bar.y,
+        width: Math.max(right - left, 1).toFixed(1), height: 12,
+        'class': bar.cls }));
+      if (v >= 0) {
+        svg.append(el('text', { x: right + 5, y: bar.y + 10,
+          'class': 'sch-text sch-tick' }, engUnit(v, bar.cell.unit)));
+      } else {
+        svg.append(el('text', { x: left - 5, y: bar.y + 10,
+          'text-anchor': 'end',
+          'class': 'sch-text sch-tick' }, engUnit(v, bar.cell.unit)));
+      }
+    });
+  });
+  container.append(svg);
+  var legend = h('div', { className: 'legend' }, null);
+  [{ cls: 'opbar-a', name: labelA }, { cls: 'opbar-b', name: labelB }].forEach(
+    function (item) {
+      var wrap2 = h('span', { className: 'legend-item' }, null);
+      var sw = el('svg', { width: 34, height: 12, 'aria-hidden': 'true' });
+      sw.append(el('rect', { x: 2, y: 1, width: 30, height: 10,
+        'class': item.cls }));
+      wrap2.append(sw);
+      wrap2.append(h('span', null, item.name));
+      legend.append(wrap2);
+    });
+  container.append(legend);
+}
+
 function drawChart(container, simA, simB, opts) {
   var state = { probes: {}, phase: false };
   probeNames(simA).forEach(function (p) { state.probes[p] = true; });
@@ -454,18 +573,19 @@ function draw(container, sim, opts) {
     return;
   }
   var kind = ((sim.analysis || {}).type);
+  if (overlay && (!hasSamples(overlay) ||
+      ((overlay.analysis || {}).type) !== kind)) {
+    overlay = null;
+  }
   if (kind === 'op') {
-    drawTable(container, sim);
+    if (overlay) drawOpCompare(container, sim, overlay, options);
+    else drawTable(container, sim);
     return;
   }
   if (kind !== 'ac' && kind !== 'dc' && kind !== 'tran') {
     container.append(h('p', { className: 'muted' },
       'No simulation data for this version.'));
     return;
-  }
-  if (overlay && (!hasSamples(overlay) ||
-      ((overlay.analysis || {}).type) !== kind)) {
-    overlay = null;
   }
   drawChart(container, sim, overlay, options);
 }

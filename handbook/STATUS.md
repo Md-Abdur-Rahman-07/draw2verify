@@ -275,7 +275,42 @@ wrongly accepted; earlier D07 stays wrongly accepted.
 Pending: held-out run, README and demo.
 
 ## Improvements branch (after Milestone 8)
-Owner will review the UI there.
+Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
+logic changes on this branch; UI text via textContent only.
+
+2026-11-02: external UI review fixes implemented. No API calls.
+(1) Evaluation page: the eval state and functions (loadEval,
+renderEvalRuns, renderEvalTotals, renderEvalCases, renderEvalScore,
+startEval) were nested inside showNewView, so /evaluation threw
+"loadEval is not defined" and the sidebar stayed empty; they are now
+top-level and showNewView only switches views.
+(2) One honest report status: the banner derives only from the case
+(no verification -> "Draft: not yet independently verified";
+verified -> "Independently verified"; verification_failed ->
+"Verification failed: see issues"; verification_inconclusive ->
+"Verification inconclusive"; needs_human_review -> "Needs human
+review: correction limit reached"; stale report -> "Out of date: the
+circuit changed after this report"). The stored submission-time label
+is never shown as a status; Report tab, Overview, Compare, and exports
+text checked for contradictions (none left).
+(3) Compare: "changed" tags appear only on the alternative drawing;
+the original shows a neutral "differs in A1" note instead
+(schematic differs option).
+(4) DC comparison: op-vs-op pairs show a Probe/Original/Alternative/
+Change table plus paired horizontal bars (inline SVG, neutral greys,
+darker alternative bar, legend) instead of a meaningless single-point
+line overlay; ac/tran/dc-sweep overlays unchanged.
+Files: ui/static/app.js, ui/static/schematic.js, ui/static/plots.js,
+ui/static/style.css (.opbar-a/.opbar-b, plot-bars sizing),
+ui/templates/index.html (banner placeholder, "Simulation comparison"
+heading), tests/test_ui_improvements.py (14 new: brace-level
+top-level-definition check + node syntax checks, /evaluation markup,
+six status words incl. node-evaluated bannerText, no stored label,
+differs/changed markers, op markers; node stub-DOM checks for the
+alternative-only tag, op table+bars without lines, plain single-op
+table, kept ac overlay), tests/test_jobs.py (banner strings updated).
+Tests: 505 offline tests pass (491 + 14),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
 
 ## Progress log
 2026-10-31: scaffold created. Append milestone, files, tests, limitations, and next task here.

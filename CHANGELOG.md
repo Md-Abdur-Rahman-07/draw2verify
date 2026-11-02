@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-02 — Improvements branch: external UI review fixes
+No API calls; no agent/tool/verifier/simulation/evaluation changes.
+(1) Evaluation page fixed: eval functions were nested inside
+showNewView, so /evaluation threw "loadEval is not defined"; they are
+now top-level. (2) One honest report status in the banner, derived
+only from the case (draft/verified/failed/inconclusive/needs-review/
+stale wordings); the stored submission-time label is never shown as a
+status. (3) Compare marks "changed" only on the alternative drawing;
+the original shows "differs in A1". (4) Op-vs-op comparison shows a
+Probe/Original/Alternative/Change table plus paired neutral-grey bars
+instead of a single-point line overlay; ac/tran/dc-sweep overlays
+kept. 505/505 offline tests pass (14 new, incl. node stub-DOM
+checks).
+
 ## 2026-11-02 — Milestone 8 complete
 Public README rewritten (pitch, Mermaid workflow, model roles,
 evaluation summary with headline numbers and limitations, setup for

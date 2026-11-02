@@ -328,11 +328,12 @@ class CaseViewTests(JobsCase):
         self.assertIn('Compare designs', page)
         with self.client.get('/static/app.js') as response:
             script = response.text
-        for text in ('Independently verified (see Independent verification)',
-                     'Draft: verification failed (see Independent '
-                     'verification)',
-                     'Draft: verification inconclusive (see Independent '
-                     'verification)',
+        for text in ('Out of date: the circuit changed after this report',
+                     'Independently verified',
+                     'Verification failed: see issues',
+                     'Verification inconclusive',
+                     'Needs human review: correction limit reached',
+                     'Draft: not yet independently verified',
                      '(original)', '(alternative '):
             self.assertIn(text, script)
 

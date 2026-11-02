@@ -128,7 +128,11 @@ def list_cases():
     for path in RUNS.glob('*/case.json'):
         try:
             c=json.loads(path.read_text(encoding='utf-8'))
+            info = c.get('evaluation')
+            summary = ({k: info.get(k) for k in ('run_id', 'case_id', 'split')}
+                       if isinstance(info, dict) else None)
             rows.append({**{k:c[k] for k in ('id','mode','status','task','updated_at')},
-                           'image_name': c.get('image_name')})
+                           'image_name': c.get('image_name'),
+                           'evaluation': summary})
         except (ValueError,KeyError,OSError): continue
     return sorted(rows,key=lambda c:c['updated_at'],reverse=True)
