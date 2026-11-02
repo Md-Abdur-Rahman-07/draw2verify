@@ -408,6 +408,13 @@ class ReportWordingTests(ImprovementsCase):
         self.assertIn("$('report-heading')", script)
         self.assertIn('id="report-heading"', self.page())
 
+    def test_overview_summary_caption(self):
+        script = self.asset('app.js')
+        self.assertIn('SUMMARY_NOTE', script)
+        self.assertIn("$('step-analysis-report-note').textContent=r?"
+                      'SUMMARY_NOTE', script)
+        self.assertIn('id="step-analysis-report-note"', self.page())
+
     def test_summary_caption_and_unchanged_summary(self):
         script = self.asset('app.js')
         self.assertIn(self.CAPTION, script)
