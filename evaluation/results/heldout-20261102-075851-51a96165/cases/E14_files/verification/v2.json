@@ -1,0 +1,169 @@
+{
+  "changes": {
+    "added_evidence": [
+      "E5"
+    ],
+    "added_sims": [
+      "a307b616850eb865"
+    ],
+    "added_versions": [],
+    "removed_evidence": [
+      "E4"
+    ],
+    "removed_sims": [
+      "0e09ef343a4a881b",
+      "abbfe1300b2cd525",
+      "f8be2c6410a296a6"
+    ],
+    "removed_versions": [],
+    "report_fields": [
+      "summary",
+      "original",
+      "findings"
+    ]
+  },
+  "checks": [
+    {
+      "check_id": "structure",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "simulation",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "checklist",
+      "issues": [],
+      "notes": [
+        "Task coverage is judged by verify_claims."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "image",
+      "issues": [],
+      "model_call": {
+        "duration_s": 9.608164999983273,
+        "model": "muse-wonder-1.0",
+        "request_id": "0753e4bf-d8f6-4db3-9ef4-1e510608db2d",
+        "reused": true,
+        "usage": {
+          "input_tokens": 2232,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1226,
+          "output_tokens_details": {
+            "reasoning_tokens": 784
+          },
+          "total_tokens": 3458
+        }
+      },
+      "notes": [
+        "Blind reading reused from verification/blind_reading.json.",
+        "Blind reading agrees with the reported original graph (agreement, not proof)."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "claims",
+      "issues": [],
+      "model_call": {
+        "duration_s": 10.948515500000212,
+        "model": "muse-wonder-1.0",
+        "request_id": "52f8a24e-7c5e-4d29-b430-788e608adefb",
+        "reused": false,
+        "usage": {
+          "input_tokens": 8010,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1037,
+          "output_tokens_details": {
+            "reasoning_tokens": 768
+          },
+          "total_tokens": 9047
+        }
+      },
+      "notes": [],
+      "status": "pass"
+    }
+  ],
+  "created_at": "2026-11-02T08:04:48.695348+00:00",
+  "goal_summary": {
+    "alternatives": [],
+    "analysis_status": "complete",
+    "original": {
+      "goal_status": "not_applicable",
+      "graph_version": 1
+    }
+  },
+  "id": "v2",
+  "model_calls": [
+    {
+      "check_id": "image",
+      "duration_s": 9.608164999983273,
+      "model": "muse-wonder-1.0",
+      "request_id": "0753e4bf-d8f6-4db3-9ef4-1e510608db2d",
+      "reused": true,
+      "usage": {
+        "input_tokens": 2232,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1226,
+        "output_tokens_details": {
+          "reasoning_tokens": 784
+        },
+        "total_tokens": 3458
+      }
+    },
+    {
+      "check_id": "claims",
+      "duration_s": 10.948515500000212,
+      "model": "muse-wonder-1.0",
+      "request_id": "52f8a24e-7c5e-4d29-b430-788e608adefb",
+      "reused": false,
+      "usage": {
+        "input_tokens": 8010,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1037,
+        "output_tokens_details": {
+          "reasoning_tokens": 768
+        },
+        "total_tokens": 9047
+      }
+    }
+  ],
+  "overall": "passed",
+  "previous_verification_id": "v1",
+  "report_id": "r2",
+  "snapshot": {
+    "evidence": {
+      "E1": "513c7435b8c4eee57d3fc59731e37a6b4874d83702bb1c52b3dec393e3e9e024",
+      "E2": "2c74c56a44495071bd1a3d0902eaa1efc61a8a7a29fa51f27aa36e9feec9b688",
+      "E3": "21312cd22baa4a7bc6bc290e4c4716aa2fc0f672be86f84e7891d73cdd52a0d3",
+      "E4": "a908b1bbd4c5b65eda44e1ece03861544ed577ffe2b7c4e71208e11cf1a4ae34",
+      "E5": "75340e0e57f5a9426b5b612cba40b219969686473d78d0a0ff1c8fed5c937d85"
+    },
+    "graphs": {
+      "1": "e9bd461b30b58627433ab334d4a9d0d10b3e2f4c39412b80f51ac9c9dc545895"
+    },
+    "report": {
+      "id": "r2",
+      "sha256": "90fb93f41fd22f0782d2e1fa2be2131e44c04c58b3c256c20dffb9ccaafffd19"
+    },
+    "sims": {
+      "73e00422c6b2c13d": "834fa98ca6a9a8318435a5d44ecfb95814111dbee81cbe10646be540f3ef1efe",
+      "a307b616850eb865": "cf2e5a389c1025e18a9b8d9289a0aeb63803e82049b6081f24412b380a34a58e"
+    }
+  },
+  "snapshot_changed": false,
+  "snapshot_changes": []
+}

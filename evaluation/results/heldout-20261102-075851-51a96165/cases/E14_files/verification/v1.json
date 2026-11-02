@@ -1,0 +1,202 @@
+{
+  "changes": null,
+  "checks": [
+    {
+      "check_id": "structure",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "simulation",
+      "issues": [
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-001",
+          "location": "f8be2c6410a296a6",
+          "message": "sim f8be2c6410a296a6: the independent physics check disagrees with ngspice (final_vs_dc)",
+          "requested_action": "Inspect the circuit and the simulation setup; the model may be wrong.",
+          "severity": "error"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-002",
+          "location": "0e09ef343a4a881b",
+          "message": "sim 0e09ef343a4a881b: the independent physics check disagrees with ngspice (final_vs_dc)",
+          "requested_action": "Inspect the circuit and the simulation setup; the model may be wrong.",
+          "severity": "error"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-003",
+          "location": "abbfe1300b2cd525",
+          "message": "sim abbfe1300b2cd525: the independent physics check disagrees with ngspice (final_vs_dc)",
+          "requested_action": "Inspect the circuit and the simulation setup; the model may be wrong.",
+          "severity": "error"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-004",
+          "location": "f8be2c6410a296a6",
+          "message": "sim f8be2c6410a296a6: the independent physics check disagrees with ngspice (final_vs_dc)",
+          "requested_action": "Inspect the circuit and the simulation setup; the model may be wrong.",
+          "severity": "error"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-005",
+          "location": "0e09ef343a4a881b",
+          "message": "sim 0e09ef343a4a881b: the independent physics check disagrees with ngspice (final_vs_dc)",
+          "requested_action": "Inspect the circuit and the simulation setup; the model may be wrong.",
+          "severity": "error"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-006",
+          "location": "abbfe1300b2cd525",
+          "message": "sim abbfe1300b2cd525: the independent physics check disagrees with ngspice (final_vs_dc)",
+          "requested_action": "Inspect the circuit and the simulation setup; the model may be wrong.",
+          "severity": "error"
+        }
+      ],
+      "notes": [],
+      "status": "fail"
+    },
+    {
+      "check_id": "checklist",
+      "issues": [],
+      "notes": [
+        "Task coverage is judged by verify_claims."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "image",
+      "issues": [],
+      "model_call": {
+        "duration_s": 9.608164999983273,
+        "model": "muse-wonder-1.0",
+        "request_id": "0753e4bf-d8f6-4db3-9ef4-1e510608db2d",
+        "reused": false,
+        "usage": {
+          "input_tokens": 2232,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1226,
+          "output_tokens_details": {
+            "reasoning_tokens": 784
+          },
+          "total_tokens": 3458
+        }
+      },
+      "notes": [
+        "Blind reading agrees with the reported original graph (agreement, not proof)."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "claims",
+      "issues": [],
+      "model_call": {
+        "duration_s": 8.722388800000772,
+        "model": "muse-wonder-1.0",
+        "request_id": "8ec9bc51-d086-4bc9-bd97-ca6daaa03faa",
+        "reused": false,
+        "usage": {
+          "input_tokens": 10037,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1009,
+          "output_tokens_details": {
+            "reasoning_tokens": 744
+          },
+          "total_tokens": 11046
+        }
+      },
+      "notes": [],
+      "status": "pass"
+    }
+  ],
+  "created_at": "2026-11-02T08:03:59.751090+00:00",
+  "goal_summary": {
+    "alternatives": [],
+    "analysis_status": "complete",
+    "original": {
+      "goal_status": "not_applicable",
+      "graph_version": 1
+    }
+  },
+  "id": "v1",
+  "model_calls": [
+    {
+      "check_id": "image",
+      "duration_s": 9.608164999983273,
+      "model": "muse-wonder-1.0",
+      "request_id": "0753e4bf-d8f6-4db3-9ef4-1e510608db2d",
+      "reused": false,
+      "usage": {
+        "input_tokens": 2232,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1226,
+        "output_tokens_details": {
+          "reasoning_tokens": 784
+        },
+        "total_tokens": 3458
+      }
+    },
+    {
+      "check_id": "claims",
+      "duration_s": 8.722388800000772,
+      "model": "muse-wonder-1.0",
+      "request_id": "8ec9bc51-d086-4bc9-bd97-ca6daaa03faa",
+      "reused": false,
+      "usage": {
+        "input_tokens": 10037,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1009,
+        "output_tokens_details": {
+          "reasoning_tokens": 744
+        },
+        "total_tokens": 11046
+      }
+    }
+  ],
+  "overall": "failed",
+  "previous_verification_id": null,
+  "report_id": "r1",
+  "snapshot": {
+    "evidence": {
+      "E1": "513c7435b8c4eee57d3fc59731e37a6b4874d83702bb1c52b3dec393e3e9e024",
+      "E2": "2c74c56a44495071bd1a3d0902eaa1efc61a8a7a29fa51f27aa36e9feec9b688",
+      "E3": "21312cd22baa4a7bc6bc290e4c4716aa2fc0f672be86f84e7891d73cdd52a0d3",
+      "E4": "a908b1bbd4c5b65eda44e1ece03861544ed577ffe2b7c4e71208e11cf1a4ae34"
+    },
+    "graphs": {
+      "1": "e9bd461b30b58627433ab334d4a9d0d10b3e2f4c39412b80f51ac9c9dc545895"
+    },
+    "report": {
+      "id": "r1",
+      "sha256": "068381c35b6fa6862eabf5b9fa8b00edbd281d66be0f51d8ccf9ef2e603d1032"
+    },
+    "sims": {
+      "0e09ef343a4a881b": "e1896c67c1cd3645630cc970efdb334f7e4fc5441e3b165f6ce2aa8eab6ea3e1",
+      "73e00422c6b2c13d": "834fa98ca6a9a8318435a5d44ecfb95814111dbee81cbe10646be540f3ef1efe",
+      "abbfe1300b2cd525": "3d4d2455c907f8a20015d45cac24d6174ddce7bd420cd1c4ebd2a393fb3e84b8",
+      "f8be2c6410a296a6": "6a7e5931f90e3298b4854cbb8503a081fcab0b6efdca5207b7ab01057c252b59"
+    }
+  },
+  "snapshot_changed": false,
+  "snapshot_changes": []
+}

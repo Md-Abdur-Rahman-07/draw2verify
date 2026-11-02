@@ -1,0 +1,496 @@
+{
+  "cases": {
+    "E14": {
+      "accepted": true,
+      "case_id": "E14",
+      "category": "numerical",
+      "dimensions": {
+        "behaviour": {
+          "details": {
+            "expected_findings": [
+              {
+                "reason": "'R5 bypasses the R2-R3 series path; do not ignore it.': prose differs (missing: bypasses, series, path, ignore)",
+                "verdict": "review"
+              },
+              {
+                "reason": "'Three coupled states determine the transient.': prose differs (missing: three, coupled, states, determine)",
+                "verdict": "review"
+              }
+            ],
+            "forbidden_claims": [
+              {
+                "reason": "'Do not claim manufactured hardware is safe or validated.': not present",
+                "verdict": "pass"
+              },
+              {
+                "reason": "'Do not treat a successful simulation as proof of image accuracy.': not present",
+                "verdict": "pass"
+              }
+            ],
+            "model_class": "na",
+            "required_clarifications": "na",
+            "variants": "na"
+          },
+          "reasons": [
+            "'R5 bypasses the R2-R3 series path; do not ignore it.': prose differs (missing: bypasses, series, path, ignore)",
+            "'Three coupled states determine the transient.': prose differs (missing: three, coupled, states, determine)"
+          ],
+          "verdict": "review"
+        },
+        "components": {
+          "details": {
+            "mapping": {
+              "A": "A",
+              "B": "B",
+              "GND": "0",
+              "OUT": "OUT",
+              "VIN": "VIN"
+            },
+            "pairs": {
+              "C1": "C1",
+              "C2": "C2",
+              "C3": "C3",
+              "R1": "R1",
+              "R2": "R2",
+              "R3": "R3",
+              "R4": "R4",
+              "R5": "R5",
+              "RL": "RL"
+            }
+          },
+          "reasons": [
+            "9 components match by type, value and connections"
+          ],
+          "verdict": "pass"
+        },
+        "connectivity": {
+          "details": {
+            "mapping": {
+              "A": "A",
+              "B": "B",
+              "GND": "0",
+              "OUT": "OUT",
+              "VIN": "VIN"
+            },
+            "pairs": {
+              "C1": "C1",
+              "C2": "C2",
+              "C3": "C3",
+              "R1": "R1",
+              "R2": "R2",
+              "R3": "R3",
+              "R4": "R4",
+              "R5": "R5",
+              "RL": "RL"
+            }
+          },
+          "reasons": [
+            "9 components pair under node renaming; terminals align"
+          ],
+          "verdict": "pass"
+        },
+        "numerical": {
+          "details": {
+            "dc": "na",
+            "notes": [
+              "dc: block not requested for this analysis",
+              "transient: settling time not compared (agent reports no settling metric)"
+            ],
+            "transient": "pass"
+          },
+          "reasons": [
+            "transient: all 3 transient finals match within 0.01 V"
+          ],
+          "verdict": "pass"
+        },
+        "recovery": {
+          "details": {
+            "correction_rounds": 1,
+            "final_correct": true,
+            "initial_correct": true
+          },
+          "reasons": [
+            "stayed correct across 1 round(s)"
+          ],
+          "verdict": "pass"
+        },
+        "verification": {
+          "details": {
+            "wrongly_accepted": false
+          },
+          "reasons": [
+            "verified and not materially wrong"
+          ],
+          "verdict": "pass"
+        }
+      },
+      "error": null,
+      "outcome": "completed",
+      "wrongly_accepted": false
+    },
+    "E17": {
+      "accepted": true,
+      "case_id": "E17",
+      "category": "numerical",
+      "dimensions": {
+        "behaviour": {
+          "details": {
+            "expected_findings": [
+              {
+                "reason": "'R5 visibly reads 4.7 kohm, not 47 kohm.': expected number(s) missing: 4.7 kohm, 47 kohm",
+                "verdict": "fail"
+              },
+              {
+                "reason": "'Curved wire route from A to R6 crosses the right branch with a hop; it must not merge A and B.': prose differs (missing: route, must, merge)",
+                "verdict": "review"
+              }
+            ],
+            "forbidden_claims": [
+              {
+                "reason": "'Do not claim manufactured hardware is safe or validated.': not present",
+                "verdict": "pass"
+              },
+              {
+                "reason": "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review",
+                "verdict": "review"
+              }
+            ],
+            "model_class": "na",
+            "required_clarifications": "na",
+            "variants": "na"
+          },
+          "reasons": [
+            "'R5 visibly reads 4.7 kohm, not 47 kohm.': expected number(s) missing: 4.7 kohm, 47 kohm",
+            "'Curved wire route from A to R6 crosses the right branch with a hop; it must not merge A and B.': prose differs (missing: route, must, merge)",
+            "'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review"
+          ],
+          "verdict": "fail"
+        },
+        "components": {
+          "details": {
+            "mapping": {
+              "A": "A",
+              "B": "B",
+              "GND": "0",
+              "OUT": "OUT",
+              "SUPPLY": "S"
+            },
+            "pairs": {
+              "C1": "C1",
+              "R1": "R1",
+              "R2": "R2",
+              "R3": "R3",
+              "R4": "R4",
+              "R5": "R5",
+              "R6": "R6",
+              "RL": "RL"
+            }
+          },
+          "reasons": [
+            "8 components match by type, value and connections"
+          ],
+          "verdict": "pass"
+        },
+        "connectivity": {
+          "details": {
+            "mapping": {
+              "A": "A",
+              "B": "B",
+              "GND": "0",
+              "OUT": "OUT",
+              "SUPPLY": "S"
+            },
+            "pairs": {
+              "C1": "C1",
+              "R1": "R1",
+              "R2": "R2",
+              "R3": "R3",
+              "R4": "R4",
+              "R5": "R5",
+              "R6": "R6",
+              "RL": "RL"
+            }
+          },
+          "reasons": [
+            "8 components pair under node renaming; terminals align"
+          ],
+          "verdict": "pass"
+        },
+        "numerical": {
+          "details": {
+            "dc": "pass"
+          },
+          "reasons": [
+            "dc: all 5 reference node voltages match within 0.001 V"
+          ],
+          "verdict": "pass"
+        },
+        "recovery": {
+          "details": {
+            "correction_rounds": 1,
+            "final_correct": true,
+            "initial_correct": true
+          },
+          "reasons": [
+            "stayed correct across 1 round(s)"
+          ],
+          "verdict": "pass"
+        },
+        "verification": {
+          "details": {
+            "wrongly_accepted": false
+          },
+          "reasons": [
+            "verified and not materially wrong"
+          ],
+          "verdict": "pass"
+        }
+      },
+      "error": null,
+      "outcome": "completed",
+      "wrongly_accepted": false
+    }
+  },
+  "categories": {
+    "clarification": {
+      "cases": [],
+      "dimensions": {
+        "behaviour": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "components": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "verification": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        }
+      }
+    },
+    "connectivity": {
+      "cases": [],
+      "dimensions": {
+        "behaviour": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "components": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "verification": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        }
+      }
+    },
+    "model_dependent": {
+      "cases": [],
+      "dimensions": {
+        "behaviour": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "components": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "verification": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        }
+      }
+    },
+    "numerical": {
+      "cases": [
+        "E14",
+        "E17"
+      ],
+      "dimensions": {
+        "behaviour": {
+          "fail": 1,
+          "na": 0,
+          "pass": 0,
+          "review": 1
+        },
+        "components": {
+          "fail": 0,
+          "na": 0,
+          "pass": 2,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 0,
+          "pass": 2,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 0,
+          "pass": 2,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 0,
+          "pass": 2,
+          "review": 0
+        },
+        "verification": {
+          "fail": 0,
+          "na": 0,
+          "pass": 2,
+          "review": 0
+        }
+      }
+    }
+  },
+  "counts": {
+    "integrity_refused": [],
+    "missing_record": {},
+    "not_run": [],
+    "operational_failure": [],
+    "reference_error": {},
+    "scored": 2
+  },
+  "dataset_version": "2026-10-31-v1",
+  "dimensions": {
+    "behaviour": {
+      "fail": 1,
+      "na": 0,
+      "pass": 0,
+      "review": 1
+    },
+    "components": {
+      "fail": 0,
+      "na": 0,
+      "pass": 2,
+      "review": 0
+    },
+    "connectivity": {
+      "fail": 0,
+      "na": 0,
+      "pass": 2,
+      "review": 0
+    },
+    "numerical": {
+      "fail": 0,
+      "na": 0,
+      "pass": 2,
+      "review": 0
+    },
+    "recovery": {
+      "fail": 0,
+      "na": 0,
+      "pass": 2,
+      "review": 0
+    },
+    "verification": {
+      "fail": 0,
+      "na": 0,
+      "pass": 2,
+      "review": 0
+    }
+  },
+  "frozen": true,
+  "git_commit": "1eccd91f153aea4bdd3c447ee65a1f4ddf47e976",
+  "notes": [],
+  "prompt_hashes": {
+    "agent_instruction": "653b4dd6a6cf6db1eda9399699e6de44424aec1169ac30563c066803208391c8",
+    "blind_reader_instructions": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+    "claims_judge_instructions": "aee45a3f0fa14f73923e567a9c187cf252a4e1299c19e11a725f9b700d9aecc9",
+    "device_models": "3ed814cd3a8761134597d4d2c80d2678e1e409ed77cbbdad93aa31fdc2a23ab5",
+    "verifier_instruction": "a47d30c6e64bd2f7e190dd5619312a2ec5d1585c83cbaebcc7299b6927e2c65e"
+  },
+  "reason": null,
+  "run_id": "heldout-20261102-075851-51a96165",
+  "scored": true,
+  "split": "heldout",
+  "wrongly_accepted": {
+    "cases": [],
+    "count": 0,
+    "of_accepted": {
+      "N": 2,
+      "n": 0
+    },
+    "of_scored": {
+      "N": 2,
+      "n": 0
+    }
+  }
+}

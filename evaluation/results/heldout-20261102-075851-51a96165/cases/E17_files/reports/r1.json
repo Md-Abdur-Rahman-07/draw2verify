@@ -1,0 +1,106 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "A1: No voltage-source symbol is drawn; +12V is a label. An ideal 12 V source V1 from SUPPLY to GND was added for simulation per task instruction."
+  ],
+  "created_at": "2026-11-02T08:08:29.252247+00:00",
+  "evidence_sha256": {
+    "E1": "04dccc60faa5db5cc7d82f80dfd2b83c297a621c4cd28ac4b61e836368341445",
+    "E2": "c290eac26b5d9ffe75ed15599cdb3127e8ff1c195441f05f6c98188baa5ef96e",
+    "E3": "d2c86d5bcc549457e15ea34c6d96bece947edd6bede2965d86286e5071e4de32",
+    "E4": "f0149f05bb3635288802b7bf3ab19ad78c7b5a387e4f8131eb223bed0cfe6d16",
+    "E5": "f3fe9792f7eb70c4daddee150b95d4790bc168045b59c9a89d57bc3fc50b712f",
+    "E6": "758aeef3bb4bc9ee58773d6184ee8f7347f620095b0052bd6b3a47ca03d61831",
+    "E7": "ace1ae0fe7aa8d65a33fe4759ae3602043170fa1fe05dab2fdd3c6f827b877ed",
+    "E8": "b490967a46df0064b3e1691868edd6b7e37b2039b9bdcfd14d53a3519379c5b1",
+    "E9": "b9064d369e8ee64ded0d6b813524c003f865ddb868fefdc361a1ca7be761d4d4"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C6"
+      ],
+      "claim": "Bridge is R1 10k / R2 6.8k on left with node A, R3 4.7k / R4 3.3k on right with node B, and R5 4.7k directly between A and B dots.",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Output branch is R6 1k from A to OUT node, with RL 22k and C1 100nF from OUT node to GND; OUT is an open terminal.",
+      "evidence_ids": [
+        "E1",
+        "E7"
+      ],
+      "id": "F2",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "+12V is a label with open terminal and junction dot, not a drawn source symbol; four GND symbols tie R2, R4, RL and C1 bottoms to common ground.",
+      "evidence_ids": [
+        "E1",
+        "E8"
+      ],
+      "id": "F3",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C6"
+      ],
+      "claim": "Curved wire from A to R6 crosses the B vertical wire with a hand-drawn hop and no dot, so it is read as no connection to B; R6 is therefore sourced from A, not B.",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E6"
+      ],
+      "id": "F4",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C7"
+      ],
+      "claim": "DC operating point with ideal 12 V gives VA 4.410 V, VB 4.792 V, VOUT 4.218 V; C1 carries 0 A DC. Target window 3.9-4.1 V is missed by about 0.12 V high.",
+      "evidence_ids": [
+        "E9"
+      ],
+      "id": "F5",
+      "kind": "measured",
+      "sim_ids": [
+        "79b19769b4841e70"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_met",
+    "graph_version": 1,
+    "sim_ids": [
+      "79b19769b4841e70"
+    ]
+  },
+  "summary": "Drawn bridge with A-sourced output gives DC OUT about 4.22 V with ideal 12 V, outside 4.0 V +/-0.1 V. Main drawing uncertainty is the hop crossing, read as A to R6 with no B connection.",
+  "unresolved": []
+}

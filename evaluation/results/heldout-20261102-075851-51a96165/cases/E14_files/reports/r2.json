@@ -1,0 +1,74 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "A1: Ideal 0-to-5V step source added at VIN; all capacitors initially discharged (zero initial conditions, user-supplied settings)."
+  ],
+  "created_at": "2026-11-02T08:04:37.536524+00:00",
+  "evidence_sha256": {
+    "E1": "513c7435b8c4eee57d3fc59731e37a6b4874d83702bb1c52b3dec393e3e9e024",
+    "E2": "2c74c56a44495071bd1a3d0902eaa1efc61a8a7a29fa51f27aa36e9feec9b688",
+    "E3": "21312cd22baa4a7bc6bc290e4c4716aa2fc0f672be86f84e7891d73cdd52a0d3",
+    "E4": "a908b1bbd4c5b65eda44e1ece03861544ed577ffe2b7c4e71208e11cf1a4ae34",
+    "E5": "75340e0e57f5a9426b5b612cba40b219969686473d78d0a0ff1c8fed5c937d85"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "claim": "Drawn circuit: VIN-R1(4.7k)-A; A-C1(4.7u)-GND; A-R4(47k)-GND; A-R2(10k)-B; B-C2(2.2u)-GND; B-R3(2.2k)-OUT; A-R5(100k)-OUT; OUT-C3(1u)-GND; OUT-RL(22k)-GND; OUT terminal at OUT node.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C4",
+        "C5"
+      ],
+      "claim": "500ms 0-5V step transient (zero IC): final values V(A)=4.0226V, V(B)=2.9320V, V(OUT)=2.69207V; all start at 0V and rise monotonically to final. Time courses for A,B,OUT stored in transient samples artifacts.",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "73e00422c6b2c13d",
+        "a307b616850eb865"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "OUT total final change =2.69207V (0 to final); 2% band lower =2.63823V. The settled 500ms waveform rises monotonically from 0V and first remains above the band at ~146ms; final OUT ~2.69V.",
+      "evidence_ids": [
+        "E5"
+      ],
+      "id": "F3",
+      "kind": "calculated",
+      "sim_ids": [
+        "a307b616850eb865"
+      ]
+    }
+  ],
+  "id": "r2",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "73e00422c6b2c13d",
+      "a307b616850eb865"
+    ]
+  },
+  "summary": "Passive RC network with ideal 0-5V step, zero IC, 500ms. Final OUT ~2.69V; 2% settling ~146ms from settled transient waveform. Only settled runs whose final_vs_dc check agrees are cited; short-stop runs were omitted because their finals are still in transient (expected disagreement), not a model error. Draft only, not independently verified.",
+  "unresolved": []
+}

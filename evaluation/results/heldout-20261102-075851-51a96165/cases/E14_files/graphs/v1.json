@@ -1,0 +1,218 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A1",
+      "text": "Ideal 0-to-5V step voltage source added at VIN per task; all capacitors initially discharged (zero initial conditions)."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "VIN",
+        "A"
+      ],
+      "notes": "4.7k VIN to A",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 4700
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "A",
+        "B"
+      ],
+      "notes": "10k A to B",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R3",
+      "model": null,
+      "nodes": [
+        "B",
+        "OUT"
+      ],
+      "notes": "2.2k B to OUT",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2200
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R4",
+      "model": null,
+      "nodes": [
+        "A",
+        "GND"
+      ],
+      "notes": "47k A to GND",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 47000
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R5",
+      "model": null,
+      "nodes": [
+        "A",
+        "OUT"
+      ],
+      "notes": "100k A to OUT",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 100000
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "RL",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "22k OUT to GND",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 22000
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "A",
+        "GND"
+      ],
+      "notes": "4.7u A to GND",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 4.7e-06
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "C2",
+      "model": null,
+      "nodes": [
+        "B",
+        "GND"
+      ],
+      "notes": "2.2u B to GND",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 2.2e-06
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "C3",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "1u OUT to GND",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-06
+    },
+    {
+      "evidence_ids": [],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "VIN",
+        "GND"
+      ],
+      "notes": "Ideal 0-5V step at VIN",
+      "origin": "user_supplied",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 5
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "A",
+      "labels": [
+        "A"
+      ]
+    },
+    {
+      "id": "B",
+      "labels": [
+        "B"
+      ]
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    },
+    {
+      "id": "OUT",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "VIN",
+      "labels": [
+        "VIN"
+      ]
+    }
+  ],
+  "note": "v1 drawn RC network with step source at VIN",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}
