@@ -17,7 +17,7 @@ flowchart TD
     E --> H[Download schematic PDF, parts CSV, simulation ZIP]
 ```
 
-A first-time user needs one click: upload the drawing, describe the task, and press **Analyze circuit**. clarification answers, correction rounds, and design selection stay on the same page.
+A first-time user needs one click: upload the drawing, describe the task, and press **Analyze circuit**. Clarification answers, correction rounds, and design selection stay on the same page.
 
 ## Models and tools
 
@@ -48,7 +48,6 @@ Limitations of the evaluation:
 - Author-reviewed keys (Abdur Rahman Eshan, 2026-10-31), not independent third-party review.
 - Supported circuit scope only: loaded resistor networks, RC timing/filter circuits, and LED current limiting with explicit models. Unsupported circuits are identified, not forced into dividers.
 - Single run per case (E14 and E17 ran twice only because the first attempts failed operationally).
-- Token usage is reported in tokens only.
 
 ## Setup
 

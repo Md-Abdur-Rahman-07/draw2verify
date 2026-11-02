@@ -218,8 +218,7 @@ matching. The expected strings, quoted from scores.md:
   circuits are identified, not forced into dividers.
 - Single run per case (E14 and E17 ran twice only because the first
   attempts failed operationally).
-- Token usage is reported per case from usage_total below (tokens only;
-  no money figures).
+- Token usage per case is listed below.
 
 ## Token usage (tokens only)
 
