@@ -1,0 +1,156 @@
+{
+  "duration_s": 12.256996299955063,
+  "image_sha256": "835df5e6cd2590e7d7bf7d0603faf757c4a87ea3c38307e399c7c849c8b5e6ae",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "Rs",
+        "nodes": [
+          "12V",
+          "BUS"
+        ],
+        "type": "resistor",
+        "unit": "\u03a9",
+        "value": 330
+      },
+      {
+        "id": "C0",
+        "nodes": [
+          "BUS",
+          "GND"
+        ],
+        "type": "capacitor",
+        "unit": "\u03bcF",
+        "value": 47
+      },
+      {
+        "id": "R1",
+        "nodes": [
+          "BUS",
+          "OUT_A"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 4.7
+      },
+      {
+        "id": "R2",
+        "nodes": [
+          "OUT_A",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 6.8
+      },
+      {
+        "id": "RL1",
+        "nodes": [
+          "OUT_A",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 10
+      },
+      {
+        "id": "C1",
+        "nodes": [
+          "OUT_A",
+          "GND"
+        ],
+        "type": "capacitor",
+        "unit": "\u03bcF",
+        "value": 1
+      },
+      {
+        "id": "R3",
+        "nodes": [
+          "BUS",
+          "OUT_B"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 2.2
+      },
+      {
+        "id": "R4",
+        "nodes": [
+          "OUT_B",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 3.3
+      },
+      {
+        "id": "RL2",
+        "nodes": [
+          "OUT_B",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 4.7
+      },
+      {
+        "id": "C2",
+        "nodes": [
+          "OUT_B",
+          "GND"
+        ],
+        "type": "capacitor",
+        "unit": "nF",
+        "value": 470
+      }
+    ],
+    "ground_node": "GND",
+    "nodes": [
+      {
+        "id": "12V",
+        "labels": [
+          "+12 V"
+        ]
+      },
+      {
+        "id": "BUS",
+        "labels": [
+          "BUS"
+        ]
+      },
+      {
+        "id": "OUT_A",
+        "labels": [
+          "OUT_A"
+        ]
+      },
+      {
+        "id": "OUT_B",
+        "labels": [
+          "OUT_B"
+        ]
+      },
+      {
+        "id": "GND",
+        "labels": [
+          "ground"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "request_id": "621fc15a-91ad-4e29-b184-5ea0538dd6fa",
+  "usage": {
+    "input_tokens": 2128,
+    "input_tokens_details": {
+      "cached_tokens": 2036
+    },
+    "output_tokens": 1458,
+    "output_tokens_details": {
+      "reasoning_tokens": 961
+    },
+    "total_tokens": 3586
+  }
+}

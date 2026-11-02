@@ -1,0 +1,141 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "VIN_SRC"
+      ],
+      "id": "A_SRC",
+      "text": "VIN terminal is drawn as open circle; no drawn source symbol. Added ideal 0 V DC voltage source with AC magnitude 1 for small-signal AC sweep as explicit assumption per task."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "vin",
+        "a"
+      ],
+      "notes": "100 nF series input cap",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-07
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "a",
+        "gnd"
+      ],
+      "notes": "10k shunt to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "a",
+        "out"
+      ],
+      "notes": "1k series",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C2",
+      "model": null,
+      "nodes": [
+        "out",
+        "gnd"
+      ],
+      "notes": "10nF shunt",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-08
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RL",
+      "model": null,
+      "nodes": [
+        "out",
+        "gnd"
+      ],
+      "notes": "47k load to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 47000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "VIN_SRC",
+      "model": null,
+      "nodes": [
+        "vin",
+        "gnd"
+      ],
+      "notes": "ideal AC source added for sweep",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 0.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "gnd",
+  "nodes": [
+    {
+      "id": "vin",
+      "labels": [
+        "VIN"
+      ]
+    },
+    {
+      "id": "a",
+      "labels": [
+        "A"
+      ]
+    },
+    {
+      "id": "out",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "gnd",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "v1: drawn high-pass C1-R1 into low-pass R2-(C2||RL); assumed ideal VIN source to ground",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

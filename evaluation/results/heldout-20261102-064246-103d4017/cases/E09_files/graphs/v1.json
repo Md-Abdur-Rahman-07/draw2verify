@@ -1,0 +1,117 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A_STEP",
+      "text": "Ideal 0-to-5 V step source added at VIN for transient task; user-supplied 0V to 5V at t=0. Capacitor C1 initially discharged (0 V)."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "n_vin",
+        "n_out"
+      ],
+      "notes": "47k series",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 47000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "n_out",
+        "n_gnd"
+      ],
+      "notes": "10uF to ground",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-05
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "n_out",
+        "n_gnd"
+      ],
+      "notes": "100k to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 100000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R3",
+      "model": null,
+      "nodes": [
+        "n_out",
+        "n_gnd"
+      ],
+      "notes": "1M to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000000.0
+    },
+    {
+      "evidence_ids": [],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "n_vin",
+        "n_gnd"
+      ],
+      "notes": "ideal step source for task",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 5.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "n_gnd",
+  "nodes": [
+    {
+      "id": "n_vin",
+      "labels": [
+        "VIN"
+      ]
+    },
+    {
+      "id": "n_out",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "n_gnd",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "v1 drawn RC with R2||R3 load; added ideal step source",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

@@ -1,0 +1,128 @@
+{
+  "duration_s": 11.055148800020106,
+  "image_sha256": "e913a53b017b127c11fe104d243e2539cb47903b2aa0ee482dadd513ae43f24c",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "RS",
+        "nodes": [
+          "n_vin",
+          "n_rs_c1"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 1
+      },
+      {
+        "id": "C1",
+        "nodes": [
+          "n_rs_c1",
+          "n_bias"
+        ],
+        "type": "capacitor",
+        "unit": "\u03bcF",
+        "value": 1
+      },
+      {
+        "id": "R1",
+        "nodes": [
+          "n_5v",
+          "n_bias"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 47
+      },
+      {
+        "id": "R2",
+        "nodes": [
+          "n_bias",
+          "n_gnd"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 47
+      },
+      {
+        "id": "R3",
+        "nodes": [
+          "n_bias",
+          "n_out"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 2.2
+      },
+      {
+        "id": "C2",
+        "nodes": [
+          "n_out",
+          "n_gnd"
+        ],
+        "type": "capacitor",
+        "unit": "nF",
+        "value": 10
+      },
+      {
+        "id": "RL",
+        "nodes": [
+          "n_out",
+          "n_gnd"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 100
+      }
+    ],
+    "ground_node": "n_gnd",
+    "nodes": [
+      {
+        "id": "n_vin",
+        "labels": [
+          "VIN"
+        ]
+      },
+      {
+        "id": "n_rs_c1",
+        "labels": []
+      },
+      {
+        "id": "n_5v",
+        "labels": [
+          "+5 V"
+        ]
+      },
+      {
+        "id": "n_bias",
+        "labels": [
+          "BIAS"
+        ]
+      },
+      {
+        "id": "n_out",
+        "labels": [
+          "OUT"
+        ]
+      },
+      {
+        "id": "n_gnd",
+        "labels": []
+      }
+    ],
+    "uncertainties": []
+  },
+  "request_id": "a35da07d-588f-493b-af08-e66d2ba784f7",
+  "usage": {
+    "input_tokens": 2128,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 942,
+    "output_tokens_details": {
+      "reasoning_tokens": 539
+    },
+    "total_tokens": 3070
+  }
+}

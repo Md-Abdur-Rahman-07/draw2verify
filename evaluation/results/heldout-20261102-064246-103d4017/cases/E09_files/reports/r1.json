@@ -1,0 +1,79 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Ideal 0-to-5 V step source V1 added at VIN (assumption A_STEP): rise 1 us at t=0, per task; C1 initially discharged (0 V initial condition)."
+  ],
+  "created_at": "2026-11-02T07:01:55.669581+00:00",
+  "evidence_sha256": {
+    "E1": "5456dd2a742e5ccd105f824e02c0b5f61168eee60dcfd00952a65f9e4c698bef",
+    "E2": "efec5cb844319aae9997afa97dbb509b3b415d122ab888432fc7141b5c9ab57c"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Drawn circuit is VIN via R1 47k to OUT; OUT to GND via C1 10uF, R2 100k, and R3 1M in parallel.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "Transient uses ideal 0 V to 5 V step at VIN at t=0 with capacitor initially discharged; simulation initial solution shows n_vin=0, n_out=0.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F2",
+      "kind": "assumption",
+      "sim_ids": [
+        "443d394816dc42e3"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "3 s transient of V(OUT) starts at 0 V and rises exponentially toward ~3.30 V; simulated final at 3 s is 3.2958 V (min 0 V, max 3.2958 V).",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "443d394816dc42e3"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "Final (steady-state) value is ~3.30 V from divider 5V*(R2||R3)/(R1+R2||R3); time constant tau = C1*(R1||R2||R3) ~0.31 s, so 3 s is ~9.7 tau (fully settled).",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F4",
+      "kind": "calculated",
+      "sim_ids": [
+        "443d394816dc42e3"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "443d394816dc42e3"
+    ]
+  },
+  "summary": "RC charging with divider load: OUT rises exponentially from 0 V to ~3.30 V with tau ~0.31 s; 3 s plot shows complete settling, final 3.296 V.",
+  "unresolved": []
+}

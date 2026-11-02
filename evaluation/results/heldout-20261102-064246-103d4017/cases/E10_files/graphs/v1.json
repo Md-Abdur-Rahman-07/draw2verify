@@ -1,0 +1,193 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "VSRC"
+      ],
+      "id": "A1",
+      "text": "Ideal zero-impedance small-signal voltage source added at VIN for AC simulation (1 V DC operating point, AC magnitude 1 V); no source symbol drawn, VIN was only a terminal label."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RB",
+      "model": null,
+      "nodes": [
+        "VIN",
+        "GND"
+      ],
+      "notes": "100k shunt to ground at input",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 100000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "VIN",
+        "A"
+      ],
+      "notes": "1k series",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "A",
+        "GND"
+      ],
+      "notes": "220nF shunt",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 2.2e-07
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "A",
+        "B"
+      ],
+      "notes": "2.2k series",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2200.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C2",
+      "model": null,
+      "nodes": [
+        "B",
+        "GND"
+      ],
+      "notes": "100nF shunt",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-07
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R3",
+      "model": null,
+      "nodes": [
+        "B",
+        "OUT"
+      ],
+      "notes": "4.7k series",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 4700.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C3",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "47nF shunt",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 4.7e-08
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RL",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "22k load",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 22000.0
+    },
+    {
+      "evidence_ids": [],
+      "id": "VSRC",
+      "model": null,
+      "nodes": [
+        "VIN",
+        "GND"
+      ],
+      "notes": "ideal AC source",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 1.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    },
+    {
+      "id": "VIN",
+      "labels": [
+        "VIN"
+      ]
+    },
+    {
+      "id": "A",
+      "labels": [
+        "A"
+      ]
+    },
+    {
+      "id": "B",
+      "labels": [
+        "B"
+      ]
+    },
+    {
+      "id": "OUT",
+      "labels": [
+        "OUT"
+      ]
+    }
+  ],
+  "note": "v1 drawn 3-stage RC ladder with RB shunt and RL load plus assumed ideal source",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

@@ -1,0 +1,109 @@
+{
+  "alternatives": [
+    {
+      "description": "Change only R3 to 5.6 kohm, all other values unchanged",
+      "goal_status": "not_applicable",
+      "graph_version": 2,
+      "id": "A1",
+      "sim_ids": [
+        "613db1429271b949",
+        "f6aa8867cf24b315",
+        "9f4485b958cedd9c",
+        "abc25095612bc0e5"
+      ]
+    }
+  ],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Added ideal 1 V AC voltage source VIN_SRC (VIN to GND) as small-signal stimulus; not drawn. OUT/VIN magnitude equals |V(OUT)| (assumption A1 in graph v1/v2)."
+  ],
+  "created_at": "2026-11-02T07:24:24.288779+00:00",
+  "evidence_sha256": {
+    "E1": "bc6064f55b876232b892c45c792994c4f441ee06cde4f7e630808cf5aea34d76",
+    "E2": "109d496d14870f768f1b87a8a67338e6c535dd3923dbcebe47d270d114e0390f",
+    "E3": "9fa96a926e33f5f5c0174bd410515c1536d35077e3dacd8174e801c5cd791d68",
+    "E4": "14fef5222ab50241ac716196960e6771d40bab4377544eaa54d42dc36f4eb6e7"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Drawn circuit is Twin-T notch: VIN-Rs(1k)-IN; R1(10k) IN-A; R2(10k) A-OUT; C3(20nF) A-GND; C1(10nF) IN-B; C2(10nF) B-OUT; R3(5k) B-GND; RL(100k) OUT-GND",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2",
+        "C3"
+      ],
+      "claim": "Original (R3=5k) AC 10Hz-100kHz with 1V drive: |OUT| ~0.826V at 10Hz, falls to deep notch ~1.59kHz with |OUT|~1.34e-05 V (-97.5dB re 1V), rises to ~0.708V at 100kHz; calculated balanced f0=1/(2*pi*10k*10n)~1591.5Hz consistent with simulated minimum",
+      "evidence_ids": [
+        "E3",
+        "E4"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "b7fcce65d0b16285",
+        "025be5ad6431c82b"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "With only R3=5.6k: notch becomes shallow and moves slightly lower, minimum ~1.545-1.55kHz with |OUT|~0.0127V (-37.9dB), e.g. 0.01744V at 1591.5Hz; passband ends essentially unchanged ~0.826V at 10Hz and ~0.719V at 100kHz",
+      "evidence_ids": [
+        "E4"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "613db1429271b949",
+        "f6aa8867cf24b315",
+        "9f4485b958cedd9c",
+        "abc25095612bc0e5"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Comparison: R3 5k->5.6k detunes balanced Twin-T (R3=R/2 broken), so notch depth degrades by ~60dB from ~13uV to ~12.7mV and notch frequency shifts down ~40-50Hz from ~1592Hz to ~1548Hz",
+      "evidence_ids": [
+        "E3",
+        "E4"
+      ],
+      "id": "F4",
+      "kind": "calculated",
+      "sim_ids": [
+        "025be5ad6431c82b",
+        "abc25095612bc0e5"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "b7fcce65d0b16285",
+      "025be5ad6431c82b"
+    ]
+  },
+  "summary": "Twin-T notch plotted 10Hz-100kHz. Original R3=5k balanced notch ~1.59kHz, ~13uV (-97dB). R3=5.6k only: notch ~1.55kHz, ~12.7mV (-38dB) - shallower and slightly lower in frequency.",
+  "unresolved": [
+    {
+      "checklist_id": null,
+      "text": "Exact notch minima from coarse single-point AC samples and 201-point sweep; not an optimizer search - report frequencies as approximate (~)."
+    }
+  ]
+}

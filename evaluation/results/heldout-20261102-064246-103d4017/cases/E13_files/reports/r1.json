@@ -1,0 +1,172 @@
+{
+  "alternatives": [
+    {
+      "description": "Remove only RL2 (open OUT_B load); all other values unchanged",
+      "goal_status": "not_applicable",
+      "graph_version": 2,
+      "id": "A1",
+      "sim_ids": [
+        "fb5f012248682a45"
+      ]
+    }
+  ],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Ideal 12 V DC source added at input terminal per task; not drawn as voltage-source symbol (A_supply).",
+    "DC operating point: C0, C1, C2 draw zero current (open circuits); only resistive dividers plus Rs determine DC outputs.",
+    "Resistors modeled as ideal linear resistors with drawn nominal values."
+  ],
+  "created_at": "2026-11-02T07:18:38.618070+00:00",
+  "evidence_sha256": {
+    "E1": "4618473e9542dae2589ba53cd4aa8e8f891a5eebfef1209f0e8a006637d56db4",
+    "E2": "bb1d20ae0cd3722fcad24c83ca30c73f0038c6f7a425845fe368bc39b3082918",
+    "E3": "09694e842e414812b004be8767d837c2ff3b7a4eb1dde6fac9608cd2bc2ce02b",
+    "E4": "3f9eef8a91af622df86ba44ec93db775ea74d630d6c426e870486bbc7b85cac7",
+    "E5": "a0f62cca969c3ee08b26c52e24db4ee4f478e45b5eb02ae098753f16f2ea8571"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Input is +12 V terminal feeding BUS through Rs=330 ohm; C0=47 uF decouples BUS to ground",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F0a",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "OUT_A branch is R1=4.7k from BUS with R2=6.8k, RL1=10k and C1=1uF from OUT_A to ground",
+      "evidence_ids": [
+        "E1",
+        "E3"
+      ],
+      "id": "F0b",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "OUT_B branch is R3=2.2k from BUS with R4=3.3k, RL2=4.7k and C2=470nF from OUT_B to ground",
+      "evidence_ids": [
+        "E1",
+        "E4"
+      ],
+      "id": "F0c",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Original DC BUS voltage is 10.739 V with ideal 12 V supply",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E5"
+      ],
+      "id": "F1",
+      "kind": "measured",
+      "sim_ids": [
+        "c2b4314fa06c7599"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Original DC OUT_A is 4.969 V with all loads connected",
+      "evidence_ids": [
+        "E3",
+        "E5"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "c2b4314fa06c7599"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Original DC OUT_B is 5.030 V with all loads connected",
+      "evidence_ids": [
+        "E4",
+        "E5"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "c2b4314fa06c7599"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "With only RL2 removed, OUT_A rises to 5.058 V, a change of +0.089 V (+89 mV)",
+      "evidence_ids": [
+        "E5"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "c2b4314fa06c7599",
+        "fb5f012248682a45"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5",
+        "C6"
+      ],
+      "claim": "With only RL2 removed, BUS rises from 10.739 V to 10.932 V (+0.193 V) and OUT_B rises to 6.559 V; total supply current falls from 3.82 mA to 3.24 mA",
+      "evidence_ids": [
+        "E5"
+      ],
+      "id": "F5",
+      "kind": "measured",
+      "sim_ids": [
+        "c2b4314fa06c7599",
+        "fb5f012248682a45"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C6"
+      ],
+      "claim": "Coupling: OUT_B current must flow through shared Rs, so BUS = 12 V - I_total*Rs; removing RL2 lowers the OUT_B branch current, lowers I_total and the drop across Rs, raising the common BUS; the unchanged OUT_A divider then scales the higher BUS up by its fixed ratio, so OUT_A rises even though its own branch was untouched",
+      "evidence_ids": [
+        "E1",
+        "E5"
+      ],
+      "id": "F6",
+      "kind": "calculated",
+      "sim_ids": [
+        "c2b4314fa06c7599",
+        "fb5f012248682a45"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "c2b4314fa06c7599"
+    ]
+  },
+  "summary": "DC outputs ~4.97 V (OUT_A) and ~5.03 V (OUT_B) from ~10.74 V BUS. Removing only RL2 raises BUS by ~0.19 V via reduced drop on shared 330-ohm Rs, so OUT_A rises ~89 mV to ~5.06 V.",
+  "unresolved": []
+}

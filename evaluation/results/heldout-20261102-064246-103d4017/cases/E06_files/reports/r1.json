@@ -1,0 +1,74 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Two ground symbols treated as single GND net in graph v1.",
+    "No voltage-source component added; +5 V, AUX, OUT are terminal labels only, per no-simulation task."
+  ],
+  "created_at": "2026-11-02T06:52:25.925217+00:00",
+  "evidence_sha256": {
+    "E1": "d530df3f95e629bba3099c24867ce339a36b34a3bb68e77547a28227832245b0",
+    "E2": "711f9e2dd9ac910e0aa6b47c421659faa75fd391a5f675b71d2624b3c04d1632",
+    "E3": "d21960c5ffd6efe2208130369e1bad2e0508d1ec947d95be8a78a39d432afce0"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "The two crossing wires do NOT connect: horizontal AUX-R3-R4 wire hops over vertical R1-OUT-R2 wire with a bridge arc and no dot.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Contrast: connection is shown elsewhere as a solid round dot where OUT tee joins the vertical wire, confirming dot means connect and hop means no connect in this drawing.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F2",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "Vertical divider string: +5V terminal to R1 3.3k to middle node, middle node to OUT terminal and to R2 6.8k to GND.",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F3",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "Separate horizontal/vertical string: AUX terminal through R3 1k to isolated horizontal net that passes over (unconnected) then goes right and down through R4 2.2k to GND.",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F4",
+      "kind": "observed",
+      "sim_ids": []
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": []
+  },
+  "summary": "Center crossing is a non-connecting hop: two independent nets cross without a dot. R1-R2 form one +5V divider to OUT/GND; R3-R4 form a separate AUX-to-GND path.",
+  "unresolved": []
+}

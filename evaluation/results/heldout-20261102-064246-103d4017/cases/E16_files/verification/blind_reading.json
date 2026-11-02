@@ -1,0 +1,160 @@
+{
+  "duration_s": 14.032368100015447,
+  "image_sha256": "aa0b4389b8522ae76e0b51a490f52ba0adba03895ce0a5e1f87dbf0aaa6e1888",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "Rs",
+        "nodes": [
+          "IN9",
+          "BUS"
+        ],
+        "type": "resistor",
+        "unit": "\u03a9",
+        "value": 220
+      },
+      {
+        "id": "Co",
+        "nodes": [
+          "BUS",
+          "GND"
+        ],
+        "type": "capacitor",
+        "unit": "\u00b5F",
+        "value": 10
+      },
+      {
+        "id": "R1",
+        "nodes": [
+          "BUS",
+          "L1"
+        ],
+        "type": "resistor",
+        "unit": "\u03a9",
+        "value": 470
+      },
+      {
+        "id": "D1",
+        "nodes": [
+          "L1",
+          "GND"
+        ],
+        "type": "led",
+        "unit": null,
+        "value": "red"
+      },
+      {
+        "id": "RB1",
+        "nodes": [
+          "L1",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 47
+      },
+      {
+        "id": "R2",
+        "nodes": [
+          "BUS",
+          "L2"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 1
+      },
+      {
+        "id": "D2",
+        "nodes": [
+          "L2",
+          "GND"
+        ],
+        "type": "led",
+        "unit": null,
+        "value": "red"
+      },
+      {
+        "id": "RB2",
+        "nodes": [
+          "L2",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 47
+      },
+      {
+        "id": "RMON1",
+        "nodes": [
+          "BUS",
+          "SENSE"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 10
+      },
+      {
+        "id": "RMON2",
+        "nodes": [
+          "SENSE",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 10
+      }
+    ],
+    "ground_node": "GND",
+    "nodes": [
+      {
+        "id": "IN9",
+        "labels": [
+          "+9 V"
+        ]
+      },
+      {
+        "id": "BUS",
+        "labels": [
+          "BUS"
+        ]
+      },
+      {
+        "id": "L1",
+        "labels": [
+          "L1"
+        ]
+      },
+      {
+        "id": "L2",
+        "labels": [
+          "L2"
+        ]
+      },
+      {
+        "id": "SENSE",
+        "labels": [
+          "SENSE"
+        ]
+      },
+      {
+        "id": "GND",
+        "labels": []
+      }
+    ],
+    "uncertainties": []
+  },
+  "request_id": "e31356a3-bea5-4264-a1d7-b5774077a875",
+  "usage": {
+    "input_tokens": 2128,
+    "input_tokens_details": {
+      "cached_tokens": 2036
+    },
+    "output_tokens": 1652,
+    "output_tokens_details": {
+      "reasoning_tokens": 1159
+    },
+    "total_tokens": 3780
+  }
+}

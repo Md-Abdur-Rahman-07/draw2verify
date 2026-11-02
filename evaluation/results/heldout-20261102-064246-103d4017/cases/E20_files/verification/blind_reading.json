@@ -1,0 +1,162 @@
+{
+  "duration_s": 15.82693380001001,
+  "image_sha256": "5ce1fe949bfeb6986c1f889210015aca7bb689f21497cdaffe18ac5b19be1e84",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "Rs",
+        "nodes": [
+          "N_12V",
+          "N_BUS"
+        ],
+        "type": "resistor",
+        "unit": "\u03a9",
+        "value": 100
+      },
+      {
+        "id": "C0",
+        "nodes": [
+          "N_BUS",
+          "GND"
+        ],
+        "type": "capacitor",
+        "unit": "\u00b5F",
+        "value": 10
+      },
+      {
+        "id": "R_LED",
+        "nodes": [
+          "N_BUS",
+          "N_L"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 1
+      },
+      {
+        "id": "D1",
+        "nodes": [
+          "N_L",
+          "GND"
+        ],
+        "type": "led",
+        "unit": null,
+        "value": null
+      },
+      {
+        "id": "RB",
+        "nodes": [
+          "N_L",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 100
+      },
+      {
+        "id": "R1",
+        "nodes": [
+          "N_BUS",
+          "N_REF"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 10
+      },
+      {
+        "id": "R2",
+        "nodes": [
+          "N_REF",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 4.7
+      },
+      {
+        "id": "R3",
+        "nodes": [
+          "N_REF",
+          "N_OUT"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 1
+      },
+      {
+        "id": "C1",
+        "nodes": [
+          "N_OUT",
+          "GND"
+        ],
+        "type": "capacitor",
+        "unit": "\u00b5F",
+        "value": 1
+      },
+      {
+        "id": "RL",
+        "nodes": [
+          "N_OUT",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 22
+      }
+    ],
+    "ground_node": "GND",
+    "nodes": [
+      {
+        "id": "N_12V",
+        "labels": [
+          "+12V"
+        ]
+      },
+      {
+        "id": "N_BUS",
+        "labels": [
+          "BUS"
+        ]
+      },
+      {
+        "id": "N_L",
+        "labels": [
+          "L"
+        ]
+      },
+      {
+        "id": "N_REF",
+        "labels": [
+          "REF"
+        ]
+      },
+      {
+        "id": "N_OUT",
+        "labels": [
+          "OUT"
+        ]
+      },
+      {
+        "id": "GND",
+        "labels": [
+          "GND"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "request_id": "8250895c-8a2b-4b32-9133-a87b6308e30c",
+  "usage": {
+    "input_tokens": 4254,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 1497,
+    "output_tokens_details": {
+      "reasoning_tokens": 992
+    },
+    "total_tokens": 5751
+  }
+}

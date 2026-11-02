@@ -1,0 +1,265 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V_SUP"
+      ],
+      "id": "A_SUP",
+      "text": "No drawn voltage-source symbol; +12V is a label only. V_SUP 12V ideal added for provisional simulation only with user-supplied 12V setting."
+    },
+    {
+      "component_ids": [
+        "D1"
+      ],
+      "id": "A_LED",
+      "text": "D1 drawn as LED with no part number, color, Vf or ratings. Provisional generic LED_RED_GENERIC model used for simulation only; not the drawn part datasheet model."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "Rs",
+      "model": null,
+      "nodes": [
+        "N_SUP",
+        "BUS"
+      ],
+      "notes": "Rs=100 ohm from +12V terminal to BUS",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 100
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C0",
+      "model": null,
+      "nodes": [
+        "BUS",
+        "GND"
+      ],
+      "notes": "C0=10uF BUS to GND",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-05
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R_LED",
+      "model": null,
+      "nodes": [
+        "BUS",
+        "L"
+      ],
+      "notes": "R_LED=1k to node L",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "D1",
+      "model": "LED_RED_GENERIC",
+      "nodes": [
+        "L",
+        "GND"
+      ],
+      "notes": "D1 LED anode L cathode GND per triangle/bar orientation",
+      "origin": "drawn",
+      "type": "led",
+      "unit": "",
+      "value": null
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RB",
+      "model": null,
+      "nodes": [
+        "L",
+        "GND"
+      ],
+      "notes": "RB=100k L to GND in parallel with D1",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 100000
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "BUS",
+        "REF"
+      ],
+      "notes": "R1=10k BUS to REF",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "REF",
+        "GND"
+      ],
+      "notes": "R2=4.7k REF to GND",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 4700
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R3",
+      "model": null,
+      "nodes": [
+        "REF",
+        "OUT"
+      ],
+      "notes": "R3=1k REF to OUT",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "C1=1uF OUT to GND",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-06
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RL",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "RL=22k OUT to GND",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 22000
+    },
+    {
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "V_SUP",
+      "model": null,
+      "nodes": [
+        "N_SUP",
+        "GND"
+      ],
+      "notes": "Assumed ideal 12V source for +12V label",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 12
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "N_SUP",
+      "labels": [
+        "+12V"
+      ]
+    },
+    {
+      "id": "BUS",
+      "labels": [
+        "BUS"
+      ]
+    },
+    {
+      "id": "L",
+      "labels": [
+        "L"
+      ]
+    },
+    {
+      "id": "REF",
+      "labels": [
+        "REF"
+      ]
+    },
+    {
+      "id": "OUT",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "v1 drawn topology with assumed 12V source and provisional red LED model",
+  "parent_version": null,
+  "uncertainties": [
+    {
+      "blocks_simulation": false,
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "U_LED_RATING",
+      "text": "LED D1 rated/max current, Vf, part number and color missing; cannot verify within rated current from drawing alone"
+    },
+    {
+      "blocks_simulation": false,
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "U_SUPPLY",
+      "text": "Supply tolerance, regulation and source impedance not drawn; 12V label only"
+    },
+    {
+      "blocks_simulation": false,
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "U_LED_MODEL",
+      "text": "LED model provisional; actual Vf/current may differ, results conditional"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,147 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A1",
+      "text": "No voltage-source symbol is drawn; only +10V label and ground symbol are drawn. V1 10V ideal source added for simulation per user task 'With an ideal 10 V supply'."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "TOP",
+        "A"
+      ],
+      "notes": "2.2k left branch top",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2200.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "A",
+        "GND"
+      ],
+      "notes": "4.4k left branch bottom",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 4400.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R3",
+      "model": null,
+      "nodes": [
+        "TOP",
+        "B"
+      ],
+      "notes": "1k right branch top",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R4",
+      "model": null,
+      "nodes": [
+        "B",
+        "GND"
+      ],
+      "notes": "2k right branch bottom",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2000.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R5",
+      "model": null,
+      "nodes": [
+        "A",
+        "B"
+      ],
+      "notes": "10k bridge",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "TOP",
+        "GND"
+      ],
+      "notes": "10V ideal supply for simulation",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 10.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "TOP",
+      "labels": [
+        "+10 V"
+      ]
+    },
+    {
+      "id": "A",
+      "labels": [
+        "A"
+      ]
+    },
+    {
+      "id": "B",
+      "labels": [
+        "B"
+      ]
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "Bridge: two dividers with R5 between midpoints, 10V top rail, grounded bottom rail",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

@@ -1,0 +1,140 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A1",
+      "text": "Ideal 12 V supply added between +12V terminal and ground for simulation; only '+12V' label is drawn, no source symbol."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "n_sup",
+        "n_A"
+      ],
+      "notes": "1k series from supply to A",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R4",
+      "model": null,
+      "nodes": [
+        "n_A",
+        "n_gnd"
+      ],
+      "notes": "10k shunt A to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "n_A",
+        "n_B"
+      ],
+      "notes": "2.2k series A to B/OUT",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2200.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R5",
+      "model": null,
+      "nodes": [
+        "n_B",
+        "n_gnd"
+      ],
+      "notes": "4.7k shunt B to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 4700.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R3",
+      "model": null,
+      "nodes": [
+        "n_B",
+        "n_gnd"
+      ],
+      "notes": "3.3k shunt B to ground at far right",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 3300.0
+    },
+    {
+      "evidence_ids": [],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "n_sup",
+        "n_gnd"
+      ],
+      "notes": "ideal 12V supply for calculation",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 12.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "n_gnd",
+  "nodes": [
+    {
+      "id": "n_sup",
+      "labels": [
+        "+12V"
+      ]
+    },
+    {
+      "id": "n_A",
+      "labels": [
+        "A"
+      ]
+    },
+    {
+      "id": "n_B",
+      "labels": [
+        "B",
+        "OUT"
+      ]
+    },
+    {
+      "id": "n_gnd",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "v1: divider R1-R2-R3 series with R4 shunt at A and R5 shunt at B; three grounds common",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

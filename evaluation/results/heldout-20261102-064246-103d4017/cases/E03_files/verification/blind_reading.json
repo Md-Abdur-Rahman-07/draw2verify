@@ -1,0 +1,98 @@
+{
+  "duration_s": 8.653514700010419,
+  "image_sha256": "145dbc29158d116d5e8fd0349d6c394de8b91284d55001adae41b47376882048",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "R1",
+        "nodes": [
+          "N1",
+          "N2"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 2.2
+      },
+      {
+        "id": "R2",
+        "nodes": [
+          "N2",
+          "N4"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 4.4
+      },
+      {
+        "id": "R3",
+        "nodes": [
+          "N1",
+          "N3"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 1
+      },
+      {
+        "id": "R4",
+        "nodes": [
+          "N3",
+          "N4"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 2
+      },
+      {
+        "id": "R5",
+        "nodes": [
+          "N2",
+          "N3"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 10
+      }
+    ],
+    "ground_node": "N4",
+    "nodes": [
+      {
+        "id": "N1",
+        "labels": [
+          "+10 V"
+        ]
+      },
+      {
+        "id": "N2",
+        "labels": [
+          "A"
+        ]
+      },
+      {
+        "id": "N3",
+        "labels": [
+          "B"
+        ]
+      },
+      {
+        "id": "N4",
+        "labels": []
+      }
+    ],
+    "uncertainties": []
+  },
+  "request_id": "33315df6-8a26-4996-a129-67716d90c6c9",
+  "usage": {
+    "input_tokens": 2116,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 867,
+    "output_tokens_details": {
+      "reasoning_tokens": 582
+    },
+    "total_tokens": 2983
+  }
+}

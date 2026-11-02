@@ -1,0 +1,154 @@
+{
+  "changes": null,
+  "checks": [
+    {
+      "check_id": "structure",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "simulation",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "checklist",
+      "issues": [],
+      "notes": [
+        "Task coverage is judged by verify_claims."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "image",
+      "issues": [],
+      "model_call": {
+        "duration_s": 11.055148800020106,
+        "model": "muse-wonder-1.0",
+        "request_id": "a35da07d-588f-493b-af08-e66d2ba784f7",
+        "reused": false,
+        "usage": {
+          "input_tokens": 2128,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 942,
+          "output_tokens_details": {
+            "reasoning_tokens": 539
+          },
+          "total_tokens": 3070
+        }
+      },
+      "notes": [
+        "Blind reading agrees with the reported original graph (agreement, not proof)."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "claims",
+      "issues": [
+        {
+          "check_id": "claims",
+          "evidence": [],
+          "issue_id": "claims-001",
+          "location": "task",
+          "message": "Task not addressed: A plotted OUT/VIN response curve from 1 Hz to 1 MHz; the report only describes the response with endpoint magnitudes and estimated corners, with no plot provided.",
+          "requested_action": "Cover the missing point or record why it cannot be covered.",
+          "severity": "error"
+        }
+      ],
+      "model_call": {
+        "duration_s": 23.65607699996326,
+        "model": "muse-wonder-1.0",
+        "request_id": "8f8510e9-2e72-41e3-8372-1d5fdd936faf",
+        "reused": false,
+        "usage": {
+          "input_tokens": 6277,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 2017,
+          "output_tokens_details": {
+            "reasoning_tokens": 1617
+          },
+          "total_tokens": 8294
+        }
+      },
+      "notes": [],
+      "status": "fail"
+    }
+  ],
+  "created_at": "2026-11-02T07:08:10.948708+00:00",
+  "goal_summary": {
+    "alternatives": [],
+    "analysis_status": "complete",
+    "original": {
+      "goal_status": "not_met",
+      "graph_version": 1
+    }
+  },
+  "id": "v1",
+  "model_calls": [
+    {
+      "check_id": "image",
+      "duration_s": 11.055148800020106,
+      "model": "muse-wonder-1.0",
+      "request_id": "a35da07d-588f-493b-af08-e66d2ba784f7",
+      "reused": false,
+      "usage": {
+        "input_tokens": 2128,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 942,
+        "output_tokens_details": {
+          "reasoning_tokens": 539
+        },
+        "total_tokens": 3070
+      }
+    },
+    {
+      "check_id": "claims",
+      "duration_s": 23.65607699996326,
+      "model": "muse-wonder-1.0",
+      "request_id": "8f8510e9-2e72-41e3-8372-1d5fdd936faf",
+      "reused": false,
+      "usage": {
+        "input_tokens": 6277,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 2017,
+        "output_tokens_details": {
+          "reasoning_tokens": 1617
+        },
+        "total_tokens": 8294
+      }
+    }
+  ],
+  "overall": "failed",
+  "previous_verification_id": null,
+  "report_id": "r1",
+  "snapshot": {
+    "evidence": {
+      "E1": "2bf1a3a91660dfb4b8835d61450d33c0555dd21dffd4e5f9382da0b5846bb505",
+      "E2": "47f320ab4cfa539ac1bc7d89667b2dfa13fccce40dfec94a46f8dc863be3f2de",
+      "E3": "c5626b871c7420947a30f3f73c9962f07701aff29413464f65213d7e0c5bc5f8"
+    },
+    "graphs": {
+      "1": "24fd00ab15a316eec9ac41bc4bccdd531ac141ab16623581b9b9336c57b05d4a"
+    },
+    "report": {
+      "id": "r1",
+      "sha256": "c614680f95521288b3b3b27c6253a2c501f6607c09a466e98dc1db4ba8acfeaf"
+    },
+    "sims": {
+      "c03988dd31b6e8f2": "84cd42160a2f956b93c4a924fa68321f4a97d77ae13e13657cd35719afee0bbc",
+      "ccb229ea5f8df1a3": "861ddf83900099d5733a88f2c54b19e00b5c1b60e7a3d0dc74f4685ba10674b5"
+    }
+  },
+  "snapshot_changed": false,
+  "snapshot_changes": []
+}

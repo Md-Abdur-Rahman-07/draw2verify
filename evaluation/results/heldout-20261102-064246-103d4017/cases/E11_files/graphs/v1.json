@@ -1,0 +1,196 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "VDD",
+        "VIN_SRC"
+      ],
+      "id": "A1",
+      "text": "Ideal 5V supply (VDD 5V to GND) and VIN 0V DC source added for simulation per task; +5V circle and VIN circle are terminals only, not drawn source symbols."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RS",
+      "model": null,
+      "nodes": [
+        "vin",
+        "n1"
+      ],
+      "notes": "source series resistor",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "n1",
+        "bias"
+      ],
+      "notes": "input coupling cap",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-06
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "vdd",
+        "bias"
+      ],
+      "notes": "upper divider",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 47000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "bias",
+        "gnd"
+      ],
+      "notes": "lower divider to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 47000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R3",
+      "model": null,
+      "nodes": [
+        "bias",
+        "out"
+      ],
+      "notes": "series to OUT",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2200.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C2",
+      "model": null,
+      "nodes": [
+        "out",
+        "gnd"
+      ],
+      "notes": "shunt cap at OUT",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-08
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RL",
+      "model": null,
+      "nodes": [
+        "out",
+        "gnd"
+      ],
+      "notes": "load to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 100000.0
+    },
+    {
+      "evidence_ids": [],
+      "id": "VDD",
+      "model": null,
+      "nodes": [
+        "vdd",
+        "gnd"
+      ],
+      "notes": "ideal 5V supply per task",
+      "origin": "user_supplied",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 5.0
+    },
+    {
+      "evidence_ids": [],
+      "id": "VIN_SRC",
+      "model": null,
+      "nodes": [
+        "vin",
+        "gnd"
+      ],
+      "notes": "VIN 0V DC operating point per task",
+      "origin": "user_supplied",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 0.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "gnd",
+  "nodes": [
+    {
+      "id": "vin",
+      "labels": [
+        "VIN"
+      ]
+    },
+    {
+      "id": "n1",
+      "labels": []
+    },
+    {
+      "id": "bias",
+      "labels": [
+        "BIAS"
+      ]
+    },
+    {
+      "id": "out",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "vdd",
+      "labels": [
+        "+5V"
+      ]
+    },
+    {
+      "id": "gnd",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "v1 drawn passive network with user-supplied ideal sources for task operating point",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

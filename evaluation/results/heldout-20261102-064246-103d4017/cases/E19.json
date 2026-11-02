@@ -1,0 +1,61 @@
+{
+  "alternative_graph_versions": {},
+  "case_id": "E19",
+  "clarification": {
+    "question": "At node A there are two dots and a vertical wire from R4=10k (to GND) ending in an arrowhead touching the A dot, with smudging. Should R4=10k to GND be connected directly to node A (the junction of R1/R2/C1), or should R4 be left unconnected / treated as something else? Please reply e.g. 'R4 connected to A' or 'R4 not connected'.",
+    "question_id": "Q1"
+  },
+  "correction_rounds": 0,
+  "duration_s": 50.43599339999491,
+  "errors": [],
+  "final_report_id": null,
+  "final_status": "needs_input",
+  "final_verification": null,
+  "finished": true,
+  "first_verification": null,
+  "graph_versions": [],
+  "initial_report_id": null,
+  "live_case_id": "a55894027eaa446b999d1e6a5f31dd27",
+  "original_graph_version": null,
+  "outcome": "clarification_requested",
+  "questions_asked": [
+    {
+      "question": null,
+      "question_id": "Q1",
+      "turn": 4
+    }
+  ],
+  "report_graphs": {
+    "copied_versions": [],
+    "final": {
+      "alternatives": {},
+      "original": null
+    },
+    "final_report_id": null,
+    "initial": {
+      "alternatives": {},
+      "original": null
+    },
+    "initial_report_id": null
+  },
+  "sim_ids": [],
+  "split": "heldout",
+  "usage_by_model": {
+    "muse-spark-1.3": {
+      "cached_input_tokens": 30675,
+      "calls": 5,
+      "duration_s": 49.09960959997261,
+      "input_tokens": 46592,
+      "output_tokens": 3021,
+      "total_tokens": 49613
+    }
+  },
+  "usage_total": {
+    "cached_input_tokens": 30675,
+    "duration_s": 49.09960959997261,
+    "input_tokens": 46592,
+    "output_tokens": 3021,
+    "total_tokens": 49613,
+    "turns": 5
+  }
+}

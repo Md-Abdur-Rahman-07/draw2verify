@@ -1,0 +1,117 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A1",
+      "text": "Ideal 12 V DC source added between +12 V terminal and GND; image shows +12 V label only with no drawn source symbol"
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "n_in",
+        "n_out"
+      ],
+      "notes": "4.7k series",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 4700.0
+    },
+    {
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "n_out",
+        "n_gnd"
+      ],
+      "notes": "6.8k shunt",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 6800.0
+    },
+    {
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "RL",
+      "model": null,
+      "nodes": [
+        "n_out",
+        "n_gnd"
+      ],
+      "notes": "22k load",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 22000.0
+    },
+    {
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "n_out",
+        "n_gnd"
+      ],
+      "notes": "220nF shunt, open at DC",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 2.2e-07
+    },
+    {
+      "evidence_ids": [],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "n_in",
+        "n_gnd"
+      ],
+      "notes": "ideal 12V supply",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 12.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "n_gnd",
+  "nodes": [
+    {
+      "id": "n_in",
+      "labels": [
+        "+12 V"
+      ]
+    },
+    {
+      "id": "n_out",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "n_gnd",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "v1: divider R1 vs R2||RL with C1 open at DC, 12V ideal source",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

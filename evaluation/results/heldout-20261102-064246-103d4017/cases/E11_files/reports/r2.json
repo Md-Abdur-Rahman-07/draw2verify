@@ -1,0 +1,107 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Ideal 5 V source from +5V terminal to ground and 0 V DC source at VIN added for simulation; drawn circles are terminals only.",
+    "AC analysis uses the ideal 5 V supply with zero AC voltage, i.e. AC ground, with 1 V AC at VIN; tabulated magnitudes equal |OUT/VIN|.",
+    "No graphical image-plot tool is available in this run, so the requested 1 Hz to 1 MHz curve is reported as dense tabulated simulation data plus ASCII shape."
+  ],
+  "created_at": "2026-11-02T07:09:54.537876+00:00",
+  "evidence_sha256": {
+    "E1": "2bf1a3a91660dfb4b8835d61450d33c0555dd21dffd4e5f9382da0b5846bb505",
+    "E2": "47f320ab4cfa539ac1bc7d89667b2dfa13fccce40dfec94a46f8dc863be3f2de",
+    "E3": "c5626b871c7420947a30f3f73c9962f07701aff29413464f65213d7e0c5bc5f8",
+    "E4": "f533949192d391190ae399ae88cbce00014fc5803991e08ec1cb675f84ed37b9"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "claim": "Drawn network: VIN through Rs 1k and C1 1uF to BIAS; BIAS through R1 47k to +5V and R2 47k to GND; BIAS through R3 2.2k to OUT; OUT through C2 10nF to GND and RL 100k to GND.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "DC operating point with VIN 0 V: BIAS 2.0326 V, OUT 1.9889 V; OUT is not exactly 2.5 V, about 0.51 V low.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "c03988dd31b6e8f2"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Hand calculation BIAS=5*32.15k/(47k+32.15k)=2.031 V and OUT=BIAS*100k/102.2k=1.987 V agrees with simulation; unloaded 2.5 V is reduced by R3+RL loading and R3 drop.",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F3",
+      "kind": "calculated",
+      "sim_ids": [
+        "c03988dd31b6e8f2"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Plotted OUT/VIN magnitude 1 Hz to 1 MHz (1 V AC source, supply AC ground): 1 Hz 0.1165, 2 Hz 0.2266, 10 Hz 0.7252, 100 Hz 0.9188, 1 kHz 0.9055, 5 kHz 0.6677, 10 kHz 0.4280, 100 kHz 0.04826, 1 MHz 0.00483. Bandpass shape: HP rise to midband ~0.92 near 100 Hz-1 kHz, then -20 dB/dec LP rolloff above ~5 kHz. ASCII: low / rising --- flat ~0.9 --- falling \\ to 0.005 at 1 MHz.",
+      "evidence_ids": [
+        "E1",
+        "E3",
+        "E4"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "ccb229ea5f8df1a3",
+        "dc2d8662dd6fdd4b",
+        "25618a052fe29b23",
+        "995cf538be457e98",
+        "fbb0229960676a32",
+        "0e25ee850d8de67b",
+        "e627fa103a122034",
+        "c8e58fec4932c146"
+      ]
+    }
+  ],
+  "id": "r2",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_met",
+    "graph_version": 1,
+    "sim_ids": [
+      "c03988dd31b6e8f2",
+      "ccb229ea5f8df1a3",
+      "dc2d8662dd6fdd4b",
+      "25618a052fe29b23",
+      "995cf538be457e98",
+      "fbb0229960676a32",
+      "0e25ee850d8de67b",
+      "e627fa103a122034",
+      "c8e58fec4932c146"
+    ]
+  },
+  "summary": "BIAS ~2.03 V, OUT ~1.99 V so OUT is not exactly 2.5 V. Small-signal OUT/VIN is bandpass with midband ~0.92, reported as tabulated 1 Hz-1 MHz curve data because no image-plot tool is available.",
+  "unresolved": [
+    {
+      "checklist_id": "C5",
+      "text": "A graphical PNG/Bode image cannot be emitted with the available tools; the curve is instead fully covered as tabulated simulated magnitudes at 1, 2, 10, 100, 1k, 5k, 10k, 100k Hz and 1 MHz."
+    }
+  ]
+}

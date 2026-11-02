@@ -1,0 +1,122 @@
+{
+  "alternatives": [
+    {
+      "description": "Remove only R2 and D2, leave RB2 in place; compare D1 current (illustrative LED_RED_GENERIC).",
+      "goal_status": "not_applicable",
+      "graph_version": 2,
+      "id": "A1",
+      "sim_ids": [
+        "65dcc8fbbdffc82b"
+      ]
+    }
+  ],
+  "analysis_status": "complete",
+  "assumptions": [
+    "+9V terminal modeled as ideal 9V DC source V_SUP to GND; no source symbol drawn (A_SUP).",
+    "Red LEDs D1/D2 modeled as LED_RED_GENERIC (~1.9V at 20mA generic stand-in, not datasheet model); all LED currents/voltages are model-dependent illustrative estimates (A_LED).",
+    "DC operating point: Co 10uF carries 0A (open)."
+  ],
+  "created_at": "2026-11-02T07:27:53.796157+00:00",
+  "evidence_sha256": {
+    "E1": "b234bde2692d405bd0cecbc78dd8f20fdb87c74855bb17d8ec8f5f468492c158",
+    "E2": "a50444a16bc89223145bafbeec021003a862ae4b7d22e913e4986080f1563a8d"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "claim": "Drawn circuit: +9V via Rs 220 ohm to BUS; Co 10uF BUS-GND; R1 470 ohm BUS-L1 with D1 red L1-GND and RB1 47k L1-GND; R2 1k BUS-L2 with D2 red L2-GND and RB2 47k L2-GND; RMON1 10k BUS-SENSE with RMON2 10k SENSE-GND.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Model-dependent original (LED_RED_GENERIC): D1 current ~8.79 mA, L1 ~1.917 V, BUS ~6.067 V.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "d6bb92ae011155dc"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Model-dependent original (LED_RED_GENERIC): D2 current ~4.16 mA, L2 ~1.869 V.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "d6bb92ae011155dc"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Original SENSE ~3.033 V (BUS divider 10k/10k, divider current ~0.303 mA); total supply ~13.33 mA.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "d6bb92ae011155dc"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C6"
+      ],
+      "claim": "Alternative A1 (only R2 and D2 removed, RB2 47k left L2-GND): D1 current ~10.10 mA vs ~8.79 mA original, calculated increase ~1.31 mA (~15%); BUS rises to ~6.695 V; L2 0V with RB2 0A.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F5",
+      "kind": "calculated",
+      "sim_ids": [
+        "65dcc8fbbdffc82b",
+        "d6bb92ae011155dc"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C7"
+      ],
+      "claim": "All LED-current/voltage and SENSE-shift numbers labeled model-dependent illustrative estimates using LED_RED_GENERIC, not datasheet values.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F6",
+      "kind": "assumption",
+      "sim_ids": []
+    }
+  ],
+  "id": "r2",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "d6bb92ae011155dc"
+    ]
+  },
+  "summary": "Original modeled with LED_RED_GENERIC: D1 ~8.79mA, D2 ~4.16mA, SENSE ~3.03V. With only R2/D2 removed (RB2 left), D1 rises to ~10.10mA. All LED results model-dependent.",
+  "unresolved": []
+}

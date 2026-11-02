@@ -1,0 +1,123 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A_STEP",
+      "text": "Ideal 0-to-5 V step source added at VIN for transient task; 0V to 5V at t=0 with 1us rise. Capacitor C1 initially discharged (0 V)."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1",
+        "E3"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "n_vin",
+        "n_out"
+      ],
+      "notes": "R1 47 kΩ series from VIN to OUT",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 47000.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E3"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "n_out",
+        "n_gnd"
+      ],
+      "notes": "C1 10 uF OUT to ground",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-05
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E3"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "n_out",
+        "n_gnd"
+      ],
+      "notes": "R2 100 kΩ OUT to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 100000.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E3"
+      ],
+      "id": "R3",
+      "model": null,
+      "nodes": [
+        "n_out",
+        "n_gnd"
+      ],
+      "notes": "R3 1 MΩ OUT to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000000.0
+    },
+    {
+      "evidence_ids": [
+        "E4"
+      ],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "n_vin",
+        "n_gnd"
+      ],
+      "notes": "ideal step source for task",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 5.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "n_gnd",
+  "nodes": [
+    {
+      "id": "n_vin",
+      "labels": [
+        "VIN"
+      ]
+    },
+    {
+      "id": "n_out",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "n_gnd",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "v2 re-cited with crop reading E3; same topology, added ideal step source",
+  "parent_version": 1,
+  "uncertainties": [],
+  "version": 2
+}

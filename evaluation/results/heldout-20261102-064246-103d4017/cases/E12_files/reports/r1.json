@@ -1,0 +1,114 @@
+{
+  "alternatives": [
+    {
+      "description": "RL removed; all other components and 5V retained. Caps remain but open at DC.",
+      "goal_status": "not_applicable",
+      "graph_version": 2,
+      "id": "A1",
+      "sim_ids": [
+        "ae2c42f0478c6f4d"
+      ]
+    }
+  ],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Ideal 5V DC source added between +5V net and GND (assumption A1, graph v1/v2); drawing shows only +5V label and ground symbols.",
+    "C1/C2 100nF draw to ground; DC operating point reported is steady state where caps carry zero current and R6/R7/RL network is resistive.",
+    "No component values changed between connected and removed cases except deleting RL for A1."
+  ],
+  "created_at": "2026-11-02T07:13:25.428068+00:00",
+  "evidence_sha256": {
+    "E1": "69db6ec93b20c3cb64b2d04b9e1b15e1edb2a150ec18088d3a024aeefdb3747c",
+    "E2": "38bf2f5bc5b98723b903f6df2ee921fd0277cdf4361c9505e8449c0ec3d20261",
+    "E3": "5fb35ab41f28d331727ccd39010c9f1c4e65d49d83e9d20d34e819470ab8ee37",
+    "E4": "5337de7349f17e344c11beb9aea409638f319cbc1bfb10a699f95a937f353b5f",
+    "E5": "3d3708a32a3f02912dabe97d28bde338e636a7e49087772d0fb700408097f686",
+    "E6": "10e3186c098e869be11022cfe2da56d6f68991e67f7d8895476a1f013ef43a68"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2"
+      ],
+      "claim": "Drawn topology: R1 2.2k VSUP-A, R2 3.3k A-GND, R3 3.3k VSUP-B, R4 2.2k B-GND, R5 10k A-B; R6 1k A-OUT+, R7 1k B-OUTM, RL 22k OUT+ to OUT-, C1/C2 100nF OUT+/OUT- to GND; A-to-R6 wire arches over VSUP-R3 with no dot.",
+      "evidence_ids": [
+        "E1",
+        "E3",
+        "E4"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "Simulation uses assumed ideal 5V source V1 VSUP-GND and GND as ground reference; drawing provides only +5V label and ground symbols.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F2",
+      "kind": "assumption",
+      "sim_ids": [
+        "cc9097fe79b96056"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "With RL connected at DC steady state: OUT+ 2.8336V, OUT- 2.1664V, differential OUT+ minus OUT- 0.667V.",
+      "evidence_ids": [
+        "E5"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "cc9097fe79b96056"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "With RL connected: current through R5 about 72.8 uA flowing from A to B (A 2.8639V higher than B 2.1361V).",
+      "evidence_ids": [
+        "E5"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "cc9097fe79b96056"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C6"
+      ],
+      "claim": "With RL removed, all else retained: OUT+ 2.8956V (=A), OUT- 2.1044V (=B), differential 0.791V; removing RL increases differential by about 0.124V versus 0.667V with RL connected because 22k load plus 1k feeds no longer load divider.",
+      "evidence_ids": [
+        "E6",
+        "E5"
+      ],
+      "id": "F5",
+      "kind": "measured",
+      "sim_ids": [
+        "ae2c42f0478c6f4d",
+        "cc9097fe79b96056"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "cc9097fe79b96056"
+    ]
+  },
+  "summary": "DC simulation of drawn bridge-output circuit on ideal 5V: 0.667V differential with RL=22k and 72.8uA A-to-B in R5; RL removed gives 0.791V. Caps open at DC.",
+  "unresolved": []
+}

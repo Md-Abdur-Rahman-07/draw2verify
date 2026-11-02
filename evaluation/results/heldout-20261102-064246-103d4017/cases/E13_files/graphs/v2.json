@@ -1,0 +1,209 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A_supply",
+      "text": "Ideal 12V DC source added at input terminal as specified in task; not a drawn voltage-source symbol."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "Rs",
+      "model": null,
+      "nodes": [
+        "VIN",
+        "BUS"
+      ],
+      "notes": "series supply resistor",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 330
+    },
+    {
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "C0",
+      "model": null,
+      "nodes": [
+        "BUS",
+        "GND"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 4.7e-05
+    },
+    {
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "BUS",
+        "OUT_A"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 4700
+    },
+    {
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "OUT_A",
+        "GND"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 6800
+    },
+    {
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "RL1",
+      "model": null,
+      "nodes": [
+        "OUT_A",
+        "GND"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000
+    },
+    {
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "OUT_A",
+        "GND"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-06
+    },
+    {
+      "evidence_ids": [
+        "E4"
+      ],
+      "id": "R3",
+      "model": null,
+      "nodes": [
+        "BUS",
+        "OUT_B"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2200
+    },
+    {
+      "evidence_ids": [
+        "E4"
+      ],
+      "id": "R4",
+      "model": null,
+      "nodes": [
+        "OUT_B",
+        "GND"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 3300
+    },
+    {
+      "evidence_ids": [
+        "E4"
+      ],
+      "id": "C2",
+      "model": null,
+      "nodes": [
+        "OUT_B",
+        "GND"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 4.7e-07
+    },
+    {
+      "evidence_ids": [],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "VIN",
+        "GND"
+      ],
+      "notes": "ideal 12V supply per task",
+      "origin": "user_supplied",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 12
+    }
+  ],
+  "created_by": "alternative",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "VIN",
+      "labels": [
+        "+12 V"
+      ]
+    },
+    {
+      "id": "BUS",
+      "labels": [
+        "BUS"
+      ]
+    },
+    {
+      "id": "OUT_A",
+      "labels": [
+        "OUT_A"
+      ]
+    },
+    {
+      "id": "OUT_B",
+      "labels": [
+        "OUT_B"
+      ]
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "Alternative A1: RL2 removed (open), all else same as v1",
+  "parent_version": 1,
+  "uncertainties": [],
+  "version": 2
+}

@@ -1,0 +1,95 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "No voltage-source symbol is drawn; V1 10V ideal source between TOP and GND was added as assumption A1 for simulation per task 'With an ideal 10V supply'. Supply label alone is not a drawn source."
+  ],
+  "created_at": "2026-11-02T06:47:33.211110+00:00",
+  "evidence_sha256": {
+    "E1": "673470140ca2ea8e9da845cfaa4f437bced95bfc67021bc79a42708fdc3e3967",
+    "E2": "0d0d62688508705782b49fdb65e5a008a0fec602f5bf0a0223400184235f94e3"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C3"
+      ],
+      "claim": "Circuit is a bridge: top +10V rail feeds R1-to-A-to-R2-to-GND on left and R3-to-B-to-R4-to-GND on right, with R5 between A and B; bottom rail is ground.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "Resistor values: R1=2.2kohm, R2=4.4kohm, R3=1kohm, R4=2kohm, R5=10kohm.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F2",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Graph version 1 captures all drawn resistors with stated values and nodes TOP/A/B/GND, with GND as ground and assumed 10V source V1 for simulation.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F3",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Simulated VA=6.6667V and VB=6.6667V, so A minus B = ~0V (balanced bridge: R1/R2 = R3/R4 = 0.5).",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "267c17e4ab904f10"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Simulated current through R5 (A to B) is ~0A (~ -9e-20A in simulation, i.e. zero).",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F5",
+      "kind": "measured",
+      "sim_ids": [
+        "267c17e4ab904f10"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "267c17e4ab904f10"
+    ]
+  },
+  "summary": "With ideal 10V supply, bridge is balanced: VA=VB=6.67V, A-B=0V, IR5=0A (draft, not independently verified).",
+  "unresolved": []
+}

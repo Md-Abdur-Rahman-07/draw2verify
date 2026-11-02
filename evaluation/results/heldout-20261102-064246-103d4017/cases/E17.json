@@ -1,0 +1,41 @@
+{
+  "alternative_graph_versions": {},
+  "case_id": "E17",
+  "clarification": null,
+  "correction_rounds": 0,
+  "duration_s": 273.9433777999948,
+  "errors": [
+    {
+      "error": "ValueError: live run stopped: paused (api_error)",
+      "stage": "paused"
+    }
+  ],
+  "final_report_id": null,
+  "final_status": "paused",
+  "final_verification": null,
+  "finished": true,
+  "first_verification": null,
+  "graph_versions": [],
+  "initial_report_id": null,
+  "live_case_id": "5330c42452eb4d8ca14a8aca11e719e9",
+  "original_graph_version": null,
+  "outcome": "operational_failure",
+  "questions_asked": [],
+  "report_graphs": {
+    "copied_versions": [],
+    "final": {
+      "alternatives": {},
+      "original": null
+    },
+    "final_report_id": null,
+    "initial": {
+      "alternatives": {},
+      "original": null
+    },
+    "initial_report_id": null
+  },
+  "sim_ids": [],
+  "split": "heldout",
+  "usage_by_model": {},
+  "usage_total": {}
+}

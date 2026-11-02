@@ -1,0 +1,124 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V_SUP"
+      ],
+      "id": "A1",
+      "text": "Ideal 5V DC source added between input terminal and ground per task; no source symbol is drawn, only '+5 V' label."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RS",
+      "model": null,
+      "nodes": [
+        "N_VIN",
+        "N_A"
+      ],
+      "notes": "Rs=220 ohm",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 220.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "N_A",
+        "N_OUT"
+      ],
+      "notes": "R1=1k",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "N_OUT",
+        "N_GND"
+      ],
+      "notes": "R2=2.2k to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2200.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RL",
+      "model": null,
+      "nodes": [
+        "N_OUT",
+        "N_GND"
+      ],
+      "notes": "RL=4.7k to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 4700.0
+    },
+    {
+      "evidence_ids": [],
+      "id": "V_SUP",
+      "model": null,
+      "nodes": [
+        "N_VIN",
+        "N_GND"
+      ],
+      "notes": "5V ideal supply per task",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 5.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "N_GND",
+  "nodes": [
+    {
+      "id": "N_VIN",
+      "labels": [
+        "+5 V",
+        "input"
+      ]
+    },
+    {
+      "id": "N_A",
+      "labels": [
+        "A"
+      ]
+    },
+    {
+      "id": "N_OUT",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "N_GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "Original drawn divider with added 5V source",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

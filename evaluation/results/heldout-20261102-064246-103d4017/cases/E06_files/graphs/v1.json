@@ -1,0 +1,105 @@
+{
+  "assumptions": [],
+  "components": [
+    {
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "N_5V",
+        "N_MID"
+      ],
+      "notes": "3.3k vertical top",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 3300.0
+    },
+    {
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "N_MID",
+        "N_GND"
+      ],
+      "notes": "6.8k vertical bottom",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 6800.0
+    },
+    {
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "R3",
+      "model": null,
+      "nodes": [
+        "N_AUX",
+        "N_H"
+      ],
+      "notes": "1k horizontal left",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000.0
+    },
+    {
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "R4",
+      "model": null,
+      "nodes": [
+        "N_H",
+        "N_GND"
+      ],
+      "notes": "2.2k vertical right to GND",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2200.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "N_GND",
+  "nodes": [
+    {
+      "id": "N_5V",
+      "labels": [
+        "+5 V"
+      ]
+    },
+    {
+      "id": "N_MID",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "N_AUX",
+      "labels": [
+        "AUX"
+      ]
+    },
+    {
+      "id": "N_H",
+      "labels": []
+    },
+    {
+      "id": "N_GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "v1:two separate nets isolated at center hop; dual ground symbols as one GND net; no supply source added since only label drawn",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

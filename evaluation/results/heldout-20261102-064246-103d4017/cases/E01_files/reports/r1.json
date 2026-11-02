@@ -1,0 +1,81 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Ideal 12 V DC source added between +12 V terminal and GND (assumption A1); image shows label only, no drawn source symbol.",
+    "C1 220 nF treated as open circuit at DC for operating-point analysis."
+  ],
+  "created_at": "2026-11-02T06:43:56.372507+00:00",
+  "evidence_sha256": {
+    "E1": "e91ced7ed123a7da3dad0cbe80ba17bc58d3acaf46e7c0775b53faaf35ccff0f",
+    "E2": "105ed1cc8a0bc028da82dc3eb6b212c48242ac90e1f73c5fd1503b293e65e9ae",
+    "E3": "8e6cd9802c56682a4514dfee82cd38af8c00c23466b9898a53a406433742b0df"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "+12 V input connects through R1 4.7 k\u03a9 to OUT node",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "OUT connects to GND through R2 6.8 k\u03a9, RL 22 k\u03a9, and C1 220 nF in parallel",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F2",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "DC OUT is ~6.30 V with ideal 12 V supply (ngspice 6.2998 V)",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "5e1f4dda781af95d"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "DC OUT 6.30 V is above the 5.8-6.2 V target band, so 6 V +/-0.2 V target is not met (exceeds upper limit by ~0.10 V)",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F4",
+      "kind": "calculated",
+      "sim_ids": [
+        "5e1f4dda781af95d"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_met",
+    "graph_version": 1,
+    "sim_ids": [
+      "5e1f4dda781af95d"
+    ]
+  },
+  "summary": "Drawn divider with ideal 12 V gives DC OUT ~6.30 V, outside 6.0 +/-0.2 V (5.8-6.2 V).",
+  "unresolved": []
+}

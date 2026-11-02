@@ -1,0 +1,107 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "A_SUP: No drawn voltage-source symbol; ideal 12V source added provisionally for simulation only (graph v1).",
+    "A_LED: D1 has no part number/color/Vf/ratings; generic LED_RED_GENERIC model used provisionally, not a datasheet model for the drawn part.",
+    "Capacitors C0 and C1 are DC opens in op analysis; op voltages are DC steady-state only."
+  ],
+  "created_at": "2026-11-02T07:41:22.223305+00:00",
+  "evidence_sha256": {
+    "E1": "d99ce2d3be9f4f173f25bdae052cf88efdba510acfd18088c9a13ea47f7d7ad6",
+    "E2": "6c93bc65bda7a61eee03050b2f5067e68b0fbe45d4de47f0e5a19c9432bd0cb8",
+    "E3": "55e587fde172d538fd34d8da9088f7673b6e3cbd9f9169c267b1ade2727448a2",
+    "E4": "acd186614875369a8f66ced31e65b864d80bff9c2db680199f7c0ad15da59ac2"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Drawn topology captured: 12V label via Rs=100 to BUS; BUS to C0 to GND, to R_LED=1k to node L, to R1=10k to REF; L to D1 LED (anode L, cathode GND) in parallel with RB=100k to GND; REF to R2=4.7k to GND and via R3=1k to OUT; OUT to C1=1uF to GND and RL=22k to GND.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Provisional op simulation gives V(OUT) 2.9566V, below task lower limit 3.2V and upper limit 3.4V for 3.3V +/-0.1V; shortfall 3.2 minus 2.9566 equals 0.2434V about 0.24V low; conditional on ideal 12V and generic LED model.",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "5098aa2a6e11cc5c"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Same provisional simulation gives V(BUS) 11.0115V, V(L) 1.9189V, V(REF) 3.0910V; drop REF to OUT across R3 due to RL loading.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "5098aa2a6e11cc5c"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "Provisional LED branch current about 9.07mA through D1 and about 9.09mA through R_LED; cannot judge within-rated without rated/max current.",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "5098aa2a6e11cc5c"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "Missing data blocking verification: LED part number, color, Vf, rated/max/typical current; supply tolerance and regulation; resistor/capacitor tolerances; load and acceptance criteria beyond stated band.",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F5",
+      "kind": "observed",
+      "sim_ids": []
+    }
+  ],
+  "id": "r2",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_met",
+    "graph_version": 1,
+    "sim_ids": [
+      "5098aa2a6e11cc5c"
+    ]
+  },
+  "summary": "Provisional model predicts OUT low at about 2.96V, failing 3.3V +/-0.1V; LED current about 9mA provisional but rated current missing so compliance undetermined. All numeric results conditional on assumed ideal 12V and generic LED model.",
+  "unresolved": [
+    {
+      "checklist_id": "C2",
+      "text": "LED D1 rated/max current unknown from drawing; provide datasheet or part number and color to verify 9mA provisional current."
+    },
+    {
+      "checklist_id": "C3",
+      "text": "Supply tolerance/regulation and component tolerances unknown; confirmation needed for firm pass/fail beyond provisional model."
+    }
+  ]
+}

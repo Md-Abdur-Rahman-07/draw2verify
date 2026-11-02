@@ -1,0 +1,107 @@
+{
+  "alternatives": [],
+  "analysis_status": "unsupported",
+  "assumptions": [
+    "Ideal 5 V source from +5V terminal to ground and 0 V DC source at VIN added for simulation; drawn circles are terminals only.",
+    "AC analysis uses the ideal 5 V supply with zero AC voltage, i.e. AC ground, with VIN as the small-signal source; reported magnitudes are the simulated |V(out)| transfer magnitudes.",
+    "The available tool set contains inspect_image, record_evidence, update_graph, set_checklist, request_clarification, run_simulation, test_alternative and submit_report only; there is no plot/Bode/PNG emitter, so a graphical image file cannot be generated in this run."
+  ],
+  "created_at": "2026-11-02T07:10:59.364522+00:00",
+  "evidence_sha256": {
+    "E1": "2bf1a3a91660dfb4b8835d61450d33c0555dd21dffd4e5f9382da0b5846bb505",
+    "E2": "47f320ab4cfa539ac1bc7d89667b2dfa13fccce40dfec94a46f8dc863be3f2de",
+    "E3": "c5626b871c7420947a30f3f73c9962f07701aff29413464f65213d7e0c5bc5f8",
+    "E4": "f533949192d391190ae399ae88cbce00014fc5803991e08ec1cb675f84ed37b9"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "claim": "Drawn network: VIN through Rs 1k and C1 1uF to BIAS; BIAS through R1 47k to +5V and R2 47k to GND; BIAS through R3 2.2k to OUT; OUT through C2 10nF to GND and RL 100k to GND.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "DC operating point with VIN 0 V: BIAS 2.0326 V, OUT 1.9889 V; OUT is not exactly 2.5 V, about 0.51 V low.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "c03988dd31b6e8f2"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Hand calculation BIAS=5*32.15k/(47k+32.15k)=2.031 V and OUT=BIAS*100k/102.2k=1.987 V agrees with simulation; unloaded 2.5 V is reduced by R3+RL loading and R3 drop.",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F3",
+      "kind": "calculated",
+      "sim_ids": [
+        "c03988dd31b6e8f2"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Small-signal OUT/VIN magnitude data from 1 Hz to 1 MHz in place of the requested graphical plot, which cannot be emitted: 1 Hz 0.1165, 2 Hz 0.2266, 10 Hz 0.7252, 100 Hz 0.9188, 1 kHz 0.9055, 5 kHz 0.6677, 10 kHz 0.4280, 100 kHz 0.04826, 1 MHz 0.00483. Response rises to midband near 100 Hz to 1 kHz then falls above about 5 kHz.",
+      "evidence_ids": [
+        "E1",
+        "E3",
+        "E4"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "ccb229ea5f8df1a3",
+        "dc2d8662dd6fdd4b",
+        "25618a052fe29b23",
+        "995cf538be457e98",
+        "fbb0229960676a32",
+        "0e25ee850d8de67b",
+        "e627fa103a122034",
+        "c8e58fec4932c146"
+      ]
+    }
+  ],
+  "id": "r4",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "undetermined",
+    "graph_version": 1,
+    "sim_ids": [
+      "c03988dd31b6e8f2",
+      "ccb229ea5f8df1a3",
+      "dc2d8662dd6fdd4b",
+      "25618a052fe29b23",
+      "995cf538be457e98",
+      "fbb0229960676a32",
+      "0e25ee850d8de67b",
+      "e627fa103a122034",
+      "c8e58fec4932c146"
+    ]
+  },
+  "summary": "BIAS ~2.03 V and OUT ~1.99 V, so OUT is not exactly 2.5 V. Frequency-response magnitudes are tabulated from 1 Hz to 1 MHz; the graphical Bode/PNG deliverable cannot be produced with the available tools, so full plot coverage is unsupported.",
+  "unresolved": [
+    {
+      "checklist_id": "C5",
+      "text": "Graphical 1 Hz to 1 MHz OUT/VIN Bode/PNG image cannot be provided: the run tool set has no image/plot emitter, only inspect/record/graph/simulate/report tools. Coverage is limited to tabulated simulated magnitudes at 1, 2, 10, 100, 1k, 5k, 10k, 100k Hz and 1 MHz; budget/tool limit prevents graphical plot."
+    }
+  ]
+}

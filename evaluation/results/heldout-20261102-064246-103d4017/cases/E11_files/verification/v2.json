@@ -1,0 +1,206 @@
+{
+  "changes": {
+    "added_evidence": [
+      "E4"
+    ],
+    "added_sims": [
+      "0e25ee850d8de67b",
+      "25618a052fe29b23",
+      "995cf538be457e98",
+      "c8e58fec4932c146",
+      "dc2d8662dd6fdd4b",
+      "e627fa103a122034",
+      "fbb0229960676a32"
+    ],
+    "added_versions": [],
+    "removed_evidence": [],
+    "removed_sims": [],
+    "removed_versions": [],
+    "report_fields": [
+      "summary",
+      "original",
+      "findings",
+      "assumptions",
+      "unresolved"
+    ]
+  },
+  "checks": [
+    {
+      "check_id": "structure",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "simulation",
+      "issues": [
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-001",
+          "location": "F4",
+          "message": "unmatched_number: finding F4 states 1 V but no cited sim probe, drawn source value or task target matches",
+          "requested_action": "Correct the claim or cite the matching sim.",
+          "severity": "error"
+        }
+      ],
+      "notes": [],
+      "status": "fail"
+    },
+    {
+      "check_id": "checklist",
+      "issues": [],
+      "notes": [
+        "Task coverage is judged by verify_claims."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "image",
+      "issues": [],
+      "model_call": {
+        "duration_s": 11.055148800020106,
+        "model": "muse-wonder-1.0",
+        "request_id": "a35da07d-588f-493b-af08-e66d2ba784f7",
+        "reused": true,
+        "usage": {
+          "input_tokens": 2128,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 942,
+          "output_tokens_details": {
+            "reasoning_tokens": 539
+          },
+          "total_tokens": 3070
+        }
+      },
+      "notes": [
+        "Blind reading reused from verification/blind_reading.json.",
+        "Blind reading agrees with the reported original graph (agreement, not proof)."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "claims",
+      "issues": [
+        {
+          "check_id": "claims",
+          "evidence": [],
+          "issue_id": "claims-001",
+          "location": "task",
+          "message": "Task not addressed: A graphical 1 Hz to 1 MHz OUT/VIN plot/Bode image was not provided; only tabulated magnitudes and an ASCII shape description were given.",
+          "requested_action": "Cover the missing point or record why it cannot be covered.",
+          "severity": "error"
+        },
+        {
+          "check_id": "claims",
+          "evidence": [],
+          "issue_id": "claims-002",
+          "location": "report",
+          "message": "Overclaim: Describing the tabulated and ASCII response as 'Plotted' overstates the presentation because no graphical plot was emitted.",
+          "requested_action": "Remove or narrow the claim to what the evidence shows.",
+          "severity": "error"
+        }
+      ],
+      "model_call": {
+        "duration_s": 15.06890969997039,
+        "model": "muse-wonder-1.0",
+        "request_id": "e0dee9e0-ee5a-443f-8de3-e64275d26050",
+        "reused": false,
+        "usage": {
+          "input_tokens": 9572,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1352,
+          "output_tokens_details": {
+            "reasoning_tokens": 998
+          },
+          "total_tokens": 10924
+        }
+      },
+      "notes": [],
+      "status": "fail"
+    }
+  ],
+  "created_at": "2026-11-02T07:10:09.753960+00:00",
+  "goal_summary": {
+    "alternatives": [],
+    "analysis_status": "complete",
+    "original": {
+      "goal_status": "not_met",
+      "graph_version": 1
+    }
+  },
+  "id": "v2",
+  "model_calls": [
+    {
+      "check_id": "image",
+      "duration_s": 11.055148800020106,
+      "model": "muse-wonder-1.0",
+      "request_id": "a35da07d-588f-493b-af08-e66d2ba784f7",
+      "reused": true,
+      "usage": {
+        "input_tokens": 2128,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 942,
+        "output_tokens_details": {
+          "reasoning_tokens": 539
+        },
+        "total_tokens": 3070
+      }
+    },
+    {
+      "check_id": "claims",
+      "duration_s": 15.06890969997039,
+      "model": "muse-wonder-1.0",
+      "request_id": "e0dee9e0-ee5a-443f-8de3-e64275d26050",
+      "reused": false,
+      "usage": {
+        "input_tokens": 9572,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1352,
+        "output_tokens_details": {
+          "reasoning_tokens": 998
+        },
+        "total_tokens": 10924
+      }
+    }
+  ],
+  "overall": "failed",
+  "previous_verification_id": "v1",
+  "report_id": "r2",
+  "snapshot": {
+    "evidence": {
+      "E1": "2bf1a3a91660dfb4b8835d61450d33c0555dd21dffd4e5f9382da0b5846bb505",
+      "E2": "47f320ab4cfa539ac1bc7d89667b2dfa13fccce40dfec94a46f8dc863be3f2de",
+      "E3": "c5626b871c7420947a30f3f73c9962f07701aff29413464f65213d7e0c5bc5f8",
+      "E4": "f533949192d391190ae399ae88cbce00014fc5803991e08ec1cb675f84ed37b9"
+    },
+    "graphs": {
+      "1": "24fd00ab15a316eec9ac41bc4bccdd531ac141ab16623581b9b9336c57b05d4a"
+    },
+    "report": {
+      "id": "r2",
+      "sha256": "121f1b6967633636a2509c8b88801dd4316fdf4a994e5d8ac3dd3c3263f601be"
+    },
+    "sims": {
+      "0e25ee850d8de67b": "59e61ccd5c5a6765da06cd1652289ef1372f62cd8ed1932dd22665360c1bcc26",
+      "25618a052fe29b23": "82d7ae2ffcfbffab8ec12818c03126b7dee85df63424382d1b876b3e39f3032f",
+      "995cf538be457e98": "5648c33b8162621efee24ed4a30b89d4027d27548553704f39dbde9e636581f8",
+      "c03988dd31b6e8f2": "84cd42160a2f956b93c4a924fa68321f4a97d77ae13e13657cd35719afee0bbc",
+      "c8e58fec4932c146": "5a46190847d8d28bad3b5eb006095b19fa4ae037cc5c5e8a36d4ad86a74e1925",
+      "ccb229ea5f8df1a3": "861ddf83900099d5733a88f2c54b19e00b5c1b60e7a3d0dc74f4685ba10674b5",
+      "dc2d8662dd6fdd4b": "6ef284acd45ae2a5258ea6194908d8bf77701dc6e465446fb18197dea0a0bac2",
+      "e627fa103a122034": "af183c55e8521a7a43f5c7c20e2470b527f9275bd04f94be5ff804056cd8d629",
+      "fbb0229960676a32": "257c209698cc957102b9733b594920420acd5ed0ef84f1bed6d4cf5f6fca0b03"
+    }
+  },
+  "snapshot_changed": false,
+  "snapshot_changes": []
+}

@@ -1,0 +1,110 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "VIN terminal is drawn as open circle with no source symbol; added ideal 0 V DC voltage source VIN_SRC with AC magnitude 1 between vin and gnd as small-signal source (assumption A_SRC in graph v1)."
+  ],
+  "created_at": "2026-11-02T07:00:03.456970+00:00",
+  "evidence_sha256": {
+    "E1": "3249d90eaf28fbb5510dfa5f78453ac788e36a390dc843734f9a2886a9b21559",
+    "E2": "97cf9169239d165eca2cf0f9b860789cc6b951a3087128833b95c5ac618bbcd7",
+    "E3": "6c3bdecb3ce3b20f0be5a1bf06131bcec511eec7b76dea50a49f434481c558ae"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Drawn circuit is VIN via C1 100nF to node A, R1 10k from A to GND, R2 1k from A to OUT, C2 10nF from OUT to GND, RL 47k from OUT to GND.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "Ground net is gnd; ideal small-signal source VIN_SRC (0 V DC, AC 1) connects vin to gnd for the sweep.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F2",
+      "kind": "assumption",
+      "sim_ids": [
+        "41a5cb4271254584"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "AC sweep 1 Hz to 1 MHz with 1 V AC source: |OUT/VIN| is 0.00509 at 1 Hz, rises to midband peak ~0.884 near 1.78 kHz, falls to 0.0159 at 1 MHz, i.e. band-pass.",
+      "evidence_ids": [
+        "E1",
+        "E3"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "41a5cb4271254584",
+        "80146619021eed69"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "Peak gain is 0.884 magnitude (-1.07 dB) at ~1.77-1.78 kHz; response flat within 0.000002 over 1770-1785 Hz.",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "e2961ec7263725af",
+        "40e7fc8fedce641c",
+        "80146619021eed69"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "-3 dB threshold relative to peak is 0.884/sqrt(2)=0.625; lower crossing ~172 Hz and upper crossing ~18.2 kHz, giving ~172 Hz to ~18.2 kHz band (~106:1, ~6.7 octaves).",
+      "evidence_ids": [
+        "E2",
+        "E3"
+      ],
+      "id": "F5",
+      "kind": "measured",
+      "sim_ids": [
+        "fc6c4fb1713bfcd1",
+        "df20f8b49fd2b307",
+        "27e96742a00508e4",
+        "fd7f44e33b77bc72"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "41a5cb4271254584",
+      "80146619021eed69",
+      "fc6c4fb1713bfcd1",
+      "df20f8b49fd2b307"
+    ]
+  },
+  "summary": "Passive C1-R1 high-pass into R2-(C2||RL) low-pass: AC 1 Hz-1 MHz plot peaks at 0.884 near 1.78 kHz with -3 dB band ~172 Hz to ~18.2 kHz re peak. Draft, not independently verified.",
+  "unresolved": [
+    {
+      "checklist_id": null,
+      "text": "Peak maximum is very flat; frequency quoted as ~1.77-1.78 kHz band rather than single Hz."
+    }
+  ]
+}

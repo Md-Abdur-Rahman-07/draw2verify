@@ -1,0 +1,157 @@
+{
+  "changes": {
+    "added_evidence": [],
+    "added_sims": [],
+    "added_versions": [],
+    "removed_evidence": [],
+    "removed_sims": [],
+    "removed_versions": [],
+    "report_fields": [
+      "findings"
+    ]
+  },
+  "checks": [
+    {
+      "check_id": "structure",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "simulation",
+      "issues": [],
+      "notes": [
+        "sim 5098aa2a6e11cc5c: independent physics check not applicable (circuit has nonlinear devices (diode/led))"
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "checklist",
+      "issues": [],
+      "notes": [
+        "Task coverage is judged by verify_claims."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "image",
+      "issues": [],
+      "model_call": {
+        "duration_s": 15.82693380001001,
+        "model": "muse-wonder-1.0",
+        "request_id": "8250895c-8a2b-4b32-9133-a87b6308e30c",
+        "reused": true,
+        "usage": {
+          "input_tokens": 4254,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1497,
+          "output_tokens_details": {
+            "reasoning_tokens": 992
+          },
+          "total_tokens": 5751
+        }
+      },
+      "notes": [
+        "Blind reading reused from verification/blind_reading.json.",
+        "Blind reading agrees with the reported original graph (agreement, not proof)."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "claims",
+      "issues": [],
+      "model_call": {
+        "duration_s": 15.517197600041982,
+        "model": "muse-wonder-1.0",
+        "request_id": "a16bfcfd-df2e-47cb-ab65-14716f363935",
+        "reused": false,
+        "usage": {
+          "input_tokens": 8366,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1285,
+          "output_tokens_details": {
+            "reasoning_tokens": 886
+          },
+          "total_tokens": 9651
+        }
+      },
+      "notes": [],
+      "status": "pass"
+    }
+  ],
+  "created_at": "2026-11-02T07:42:13.248832+00:00",
+  "goal_summary": {
+    "alternatives": [],
+    "analysis_status": "complete",
+    "original": {
+      "goal_status": "not_met",
+      "graph_version": 1
+    }
+  },
+  "id": "v3",
+  "model_calls": [
+    {
+      "check_id": "image",
+      "duration_s": 15.82693380001001,
+      "model": "muse-wonder-1.0",
+      "request_id": "8250895c-8a2b-4b32-9133-a87b6308e30c",
+      "reused": true,
+      "usage": {
+        "input_tokens": 4254,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1497,
+        "output_tokens_details": {
+          "reasoning_tokens": 992
+        },
+        "total_tokens": 5751
+      }
+    },
+    {
+      "check_id": "claims",
+      "duration_s": 15.517197600041982,
+      "model": "muse-wonder-1.0",
+      "request_id": "a16bfcfd-df2e-47cb-ab65-14716f363935",
+      "reused": false,
+      "usage": {
+        "input_tokens": 8366,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1285,
+        "output_tokens_details": {
+          "reasoning_tokens": 886
+        },
+        "total_tokens": 9651
+      }
+    }
+  ],
+  "overall": "passed",
+  "previous_verification_id": "v2",
+  "report_id": "r3",
+  "snapshot": {
+    "evidence": {
+      "E1": "d99ce2d3be9f4f173f25bdae052cf88efdba510acfd18088c9a13ea47f7d7ad6",
+      "E2": "6c93bc65bda7a61eee03050b2f5067e68b0fbe45d4de47f0e5a19c9432bd0cb8",
+      "E3": "55e587fde172d538fd34d8da9088f7673b6e3cbd9f9169c267b1ade2727448a2",
+      "E4": "acd186614875369a8f66ced31e65b864d80bff9c2db680199f7c0ad15da59ac2"
+    },
+    "graphs": {
+      "1": "619d05625cbaec8e2844a0e960e2270b9d0867b2d450d5e11241bce635f8c35e"
+    },
+    "report": {
+      "id": "r3",
+      "sha256": "a65f214bfe0efb1e25132e25487058eff8ebfe110afffd2f36d5fef7ba8f110a"
+    },
+    "sims": {
+      "5098aa2a6e11cc5c": "255363d136791a8f1f856e32bdcec314bb8fc808ff83dae4812850715c7d0d66"
+    }
+  },
+  "snapshot_changed": false,
+  "snapshot_changes": []
+}

@@ -1,0 +1,57 @@
+{
+  "alternative_graph_versions": {},
+  "case_id": "E14",
+  "clarification": null,
+  "correction_rounds": 0,
+  "duration_s": 27.52746389998356,
+  "errors": [
+    {
+      "error": "ModelResponseError: Model response incomplete: max_output_tokens",
+      "stage": "analyze"
+    }
+  ],
+  "final_report_id": null,
+  "final_status": "execution_failed",
+  "final_verification": null,
+  "finished": true,
+  "first_verification": null,
+  "graph_versions": [],
+  "initial_report_id": null,
+  "live_case_id": "23ff88b276e44c82a8460261cd759fcc",
+  "original_graph_version": null,
+  "outcome": "operational_failure",
+  "questions_asked": [],
+  "report_graphs": {
+    "copied_versions": [],
+    "final": {
+      "alternatives": {},
+      "original": null
+    },
+    "final_report_id": null,
+    "initial": {
+      "alternatives": {},
+      "original": null
+    },
+    "initial_report_id": null
+  },
+  "sim_ids": [],
+  "split": "heldout",
+  "usage_by_model": {
+    "muse-spark-1.3": {
+      "cached_input_tokens": 5617,
+      "calls": 1,
+      "duration_s": 5.791639100003522,
+      "input_tokens": 7788,
+      "output_tokens": 442,
+      "total_tokens": 8230
+    }
+  },
+  "usage_total": {
+    "cached_input_tokens": 5617,
+    "duration_s": 5.791639100003522,
+    "input_tokens": 7788,
+    "output_tokens": 442,
+    "total_tokens": 8230,
+    "turns": 1
+  }
+}

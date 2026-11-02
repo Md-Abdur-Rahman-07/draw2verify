@@ -1,0 +1,91 @@
+{
+  "alternative_graph_versions": {
+    "A1": 2
+  },
+  "case_id": "E15",
+  "clarification": null,
+  "correction_rounds": 0,
+  "duration_s": 270.1956629999913,
+  "errors": [],
+  "final_report_id": "r1",
+  "final_status": "verified",
+  "final_verification": "passed",
+  "finished": true,
+  "first_verification": "passed",
+  "graph_versions": [
+    1,
+    2
+  ],
+  "initial_report_id": "r1",
+  "live_case_id": "514603f48065450ab0fab190ba6290ab",
+  "original_graph_version": 1,
+  "outcome": "completed",
+  "questions_asked": [],
+  "report_graphs": {
+    "copied_versions": [
+      1,
+      2
+    ],
+    "final": {
+      "alternatives": {
+        "A1": 2
+      },
+      "original": 1
+    },
+    "final_report_id": "r1",
+    "initial": {
+      "alternatives": {
+        "A1": 2
+      },
+      "original": 1
+    },
+    "initial_report_id": "r1"
+  },
+  "sim_ids": [
+    "025be5ad6431c82b",
+    "0a771431303ae66f",
+    "0b96dea20c51cf47",
+    "4718fa767947d06f",
+    "5168cef5b9947662",
+    "613db1429271b949",
+    "809f1728eb97865d",
+    "85793c86edb0edbb",
+    "8db49ce059091c5f",
+    "924156ddad1fa834",
+    "938cd6163d1edeb1",
+    "9f4485b958cedd9c",
+    "abc25095612bc0e5",
+    "b7fcce65d0b16285",
+    "c4be929d0b263460",
+    "e66ac4d38b178d75",
+    "f6aa8867cf24b315",
+    "f8728819bf057825"
+  ],
+  "split": "heldout",
+  "usage_by_model": {
+    "muse-spark-1.3": {
+      "cached_input_tokens": 280148,
+      "calls": 26,
+      "duration_s": 242.17830189992674,
+      "input_tokens": 379212,
+      "output_tokens": 20421,
+      "total_tokens": 399633
+    },
+    "muse-wonder-1.0": {
+      "cached_input_tokens": 2036,
+      "calls": 2,
+      "duration_s": 24.24815340002533,
+      "input_tokens": 11342,
+      "output_tokens": 2140,
+      "total_tokens": 13482
+    }
+  },
+  "usage_total": {
+    "cached_input_tokens": 282184,
+    "duration_s": 266.42645529995207,
+    "input_tokens": 390554,
+    "output_tokens": 22561,
+    "total_tokens": 413115,
+    "turns": 28
+  }
+}

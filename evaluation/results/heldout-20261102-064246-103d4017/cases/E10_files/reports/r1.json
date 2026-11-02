@@ -1,0 +1,97 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "A1: Ideal zero-impedance 1-V AC small-signal source added at VIN (1 V DC); VIN in image is a terminal only, not a drawn source symbol."
+  ],
+  "created_at": "2026-11-02T07:05:19.364535+00:00",
+  "evidence_sha256": {
+    "E1": "906f2869f803d9d47191b446b17d6c9a334375eafc90877b5b513d3b730bf698",
+    "E2": "d68d8f0ed809925b73bf13c4ae0d8e084c17bcec2d82d3a7aebaad6196026afc"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "claim": "Drawn circuit is a 3-section RC ladder: VIN-R1(1k)-A-C1(220nF)-GND, A-R2(2.2k)-B-C2(100nF)-GND, B-R3(4.7k)-OUT-C3(47nF)-GND, plus RB(100k) VIN-GND and RL(22k) OUT-GND, all grounds common.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "AC sweep 1 Hz to 1 MHz with ideal source: OUT/VIN magnitude starts at 0.73578 V/V (-2.67 dB) at 1 Hz and falls to 3.77e-10 V/V at 1 MHz; VIN stays 1 V, confirming ideal drive. Response is low-pass, monotonically falling with 3 poles.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "2ed6bea551b1596c"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4",
+        "C5"
+      ],
+      "claim": "Low-frequency gain is resistive divider 22/(1+2.2+4.7+22)=0.73579, matching 1-Hz sim 0.73578; RB=100k draws from ideal source only and does not change VIN or transfer with ideal drive.",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F3",
+      "kind": "calculated",
+      "sim_ids": [
+        "2ed6bea551b1596c"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Stage loading: each shunt C is loaded by downstream network, so poles interact and cannot be treated as isolated R1-C1, R2-C2, R3-C3. At DC node A sees R2+R3+RL=28.9k load and node B sees R3+RL=26.7k load, giving LF node gains VA=0.96655 and VB=0.89297. At high frequency C1 shunts signal for whole chain and C2 loads node A, pulling stage -3dB points to A=478.5 Hz, B=305.9 Hz, OUT=277.0 Hz.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "2ed6bea551b1596c"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Overall -3 dB frequency relative to low-frequency gain: 277 Hz (where OUT magnitude = 0.73578/sqrt(2) = 0.52028). This is well below any isolated RC cutoff (e.g. 1/(2pi*1k*220nF)=723 Hz, 1/(2pi*2.2k*100nF)=723 Hz, 1/(2pi*4.7k*47nF)=720 Hz or loaded equivalents), demonstrating loading-induced bandwidth shrinkage of the 3-pole cascade.",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F5",
+      "kind": "measured",
+      "sim_ids": [
+        "2ed6bea551b1596c"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "2ed6bea551b1596c"
+    ]
+  },
+  "summary": "3-stage loaded RC low-pass: LF OUT/VIN=0.736 (-2.67 dB), overall -3dB at ~277 Hz. Stages load each other so overall cutoff is far below ~720 Hz isolated values.",
+  "unresolved": []
+}

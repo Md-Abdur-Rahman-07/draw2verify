@@ -1,0 +1,94 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Ideal 12 V DC source from +12 V terminal to common ground was added for simulation; schematic shows only a +12 V label and terminal, not a source symbol (graph v1 assumption A1).",
+    "All three ground symbols treated as one common ground node.",
+    "Resistors modeled as ideal linear resistors at nominal drawn values."
+  ],
+  "created_at": "2026-11-02T06:49:09.492634+00:00",
+  "evidence_sha256": {
+    "E1": "035e3d7d4b9dad72e3774f2f2e91a246c5c0f39a25ca2400ba62d82d77f3481a",
+    "E2": "ac319c93fff4fa4dc1582c31944e688d0e751e396b24dc9b9ff453d923f9db28"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Drawn values are R1 1kohm, R2 2.2kohm, R3 3.3kohm, R4 10kohm, R5 4.7kohm.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2",
+        "C3"
+      ],
+      "claim": "R1 connects supply to node A; R4 shunts A to ground; R2 connects A to B/OUT; R5 and R3 both shunt B/OUT to ground; node B is labeled OUT.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F2",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Node A is about 8.94 V with 12 V supply.",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "9c2d7148d3c8f240"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Node B/OUT is about 4.19 V with 12 V supply.",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "9c2d7148d3c8f240"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C6"
+      ],
+      "claim": "Shunt loading lowers both taps: unloaded R1-R2-R3 divider would be about 10.15 V at A and 6.09 V at OUT; R3 in parallel with R5 gives about 1.94k at B, and that series combination in parallel with R4 gives about 2.93k at A, so extra shunt currents of about 0.89mA in R4 and 2.16mA total in R2-R5-R3 branch increase drop in R1 and R2. Total supply current is about 3.06mA.",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F5",
+      "kind": "calculated",
+      "sim_ids": [
+        "9c2d7148d3c8f240"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "9c2d7148d3c8f240"
+    ]
+  },
+  "summary": "Loaded divider gives about 8.94 V at A and 4.19 V at B/OUT; parallel shunts R4 and R5||R3 reduce equivalent resistances and pull both voltages below the unloaded divider.",
+  "unresolved": []
+}

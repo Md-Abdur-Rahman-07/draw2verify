@@ -1,0 +1,86 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Ideal 5 V voltage source from +5V terminal to ground and 0 V DC source at VIN added for simulation; drawn circles are terminals only.",
+    "AC analysis uses the ideal 5 V supply with zero AC voltage, i.e. AC ground, with VIN as the small-signal source.",
+    "Hand calculations use ideal passives at nominal drawn values and room temperature."
+  ],
+  "created_at": "2026-11-02T07:07:36.120613+00:00",
+  "evidence_sha256": {
+    "E1": "2bf1a3a91660dfb4b8835d61450d33c0555dd21dffd4e5f9382da0b5846bb505",
+    "E2": "47f320ab4cfa539ac1bc7d89667b2dfa13fccce40dfec94a46f8dc863be3f2de",
+    "E3": "c5626b871c7420947a30f3f73c9962f07701aff29413464f65213d7e0c5bc5f8"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "claim": "The drawn network connects VIN through 1k and 1uF to BIAS, BIAS through 47k to plus 5V and 47k to ground, and BIAS through 2.2k to OUT with 10nF and 100k from OUT to ground.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "With 0 V at VIN, operating point gives BIAS near 2.03 V and OUT near 1.99 V, so OUT is about half a volt below 2.5 V and not exactly 2.5 V.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "c03988dd31b6e8f2"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Divider loading calculation gives BIAS about 2.03 V and OUT about 1.99 V, agreeing with simulation; the load of 2.2k plus 100k on the 47k divider plus drop across 2.2k explains why the unloaded 2.5 V value is not obtained.",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F3",
+      "kind": "calculated",
+      "sim_ids": [
+        "c03988dd31b6e8f2"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Small-signal gain from VIN to OUT is bandpass: strongly attenuated near 1 Hz, rising to a midband near 0.93 magnitude, then falling with the output low-pass action to a very small magnitude by 1 MHz. Simulated magnitude is about 0.117 at 1 Hz and about 0.0048 at 1 MHz, with estimated high-pass corner near 8 Hz and low-pass corner near 5 kHz.",
+      "evidence_ids": [
+        "E1",
+        "E3"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "ccb229ea5f8df1a3"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_met",
+    "graph_version": 1,
+    "sim_ids": [
+      "c03988dd31b6e8f2",
+      "ccb229ea5f8df1a3"
+    ]
+  },
+  "summary": "DC operating point is BIAS about 2.03 V and OUT about 1.99 V, not 2.5 V. AC response is a bandpass formed by input high-pass and output low-pass, with midband gain near 0.93.",
+  "unresolved": []
+}

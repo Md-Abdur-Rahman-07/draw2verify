@@ -1,0 +1,162 @@
+{
+  "duration_s": 22.702536700002383,
+  "image_sha256": "76d0ec01de00b28109b3d7f2e736b8e85f19e7f26d6a467fbf2bde78184aaae2",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "R1",
+        "nodes": [
+          "P5V",
+          "A"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 2.2
+      },
+      {
+        "id": "R2",
+        "nodes": [
+          "A",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 3.3
+      },
+      {
+        "id": "R3",
+        "nodes": [
+          "P5V",
+          "B"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 3.3
+      },
+      {
+        "id": "R4",
+        "nodes": [
+          "B",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 2.2
+      },
+      {
+        "id": "R5",
+        "nodes": [
+          "A",
+          "B"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 10
+      },
+      {
+        "id": "R6",
+        "nodes": [
+          "A",
+          "OUT+"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 1
+      },
+      {
+        "id": "R7",
+        "nodes": [
+          "B",
+          "OUT-"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 1
+      },
+      {
+        "id": "RL",
+        "nodes": [
+          "OUT+",
+          "OUT-"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 22
+      },
+      {
+        "id": "C1",
+        "nodes": [
+          "OUT+",
+          "GND"
+        ],
+        "type": "capacitor",
+        "unit": "nF",
+        "value": 100
+      },
+      {
+        "id": "C2",
+        "nodes": [
+          "OUT-",
+          "GND"
+        ],
+        "type": "capacitor",
+        "unit": "nF",
+        "value": 100
+      }
+    ],
+    "ground_node": "GND",
+    "nodes": [
+      {
+        "id": "P5V",
+        "labels": [
+          "+5 V"
+        ]
+      },
+      {
+        "id": "A",
+        "labels": [
+          "A"
+        ]
+      },
+      {
+        "id": "B",
+        "labels": [
+          "B"
+        ]
+      },
+      {
+        "id": "OUT+",
+        "labels": [
+          "OUT+"
+        ]
+      },
+      {
+        "id": "OUT-",
+        "labels": [
+          "OUT-"
+        ]
+      },
+      {
+        "id": "GND",
+        "labels": [
+          "ground"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "request_id": "60098ae9-abde-4683-b83d-dc08a6a1d398",
+  "usage": {
+    "input_tokens": 2128,
+    "input_tokens_details": {
+      "cached_tokens": 2036
+    },
+    "output_tokens": 1773,
+    "output_tokens_details": {
+      "reasoning_tokens": 1270
+    },
+    "total_tokens": 3901
+  }
+}

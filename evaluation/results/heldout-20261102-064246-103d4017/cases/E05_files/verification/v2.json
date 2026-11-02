@@ -1,0 +1,156 @@
+{
+  "changes": {
+    "added_evidence": [
+      "E3"
+    ],
+    "added_sims": [],
+    "added_versions": [],
+    "removed_evidence": [],
+    "removed_sims": [],
+    "removed_versions": [],
+    "report_fields": [
+      "findings"
+    ]
+  },
+  "checks": [
+    {
+      "check_id": "structure",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "simulation",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "checklist",
+      "issues": [],
+      "notes": [
+        "Task coverage is judged by verify_claims."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "image",
+      "issues": [],
+      "model_call": {
+        "duration_s": 8.779498899995815,
+        "model": "muse-wonder-1.0",
+        "request_id": "4a1a57cf-b01d-44a0-b15c-7dc9d1599575",
+        "reused": true,
+        "usage": {
+          "input_tokens": 2128,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 856,
+          "output_tokens_details": {
+            "reasoning_tokens": 624
+          },
+          "total_tokens": 2984
+        }
+      },
+      "notes": [
+        "Blind reading reused from verification/blind_reading.json.",
+        "Blind reading agrees with the reported original graph (agreement, not proof)."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "claims",
+      "issues": [],
+      "model_call": {
+        "duration_s": 9.130944699980319,
+        "model": "muse-wonder-1.0",
+        "request_id": "638eac93-8775-405f-9073-948d2d0372ba",
+        "reused": false,
+        "usage": {
+          "input_tokens": 4556,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 710,
+          "output_tokens_details": {
+            "reasoning_tokens": 427
+          },
+          "total_tokens": 5266
+        }
+      },
+      "notes": [],
+      "status": "pass"
+    }
+  ],
+  "created_at": "2026-11-02T06:51:20.807712+00:00",
+  "goal_summary": {
+    "alternatives": [],
+    "analysis_status": "complete",
+    "original": {
+      "goal_status": "met",
+      "graph_version": 1
+    }
+  },
+  "id": "v2",
+  "model_calls": [
+    {
+      "check_id": "image",
+      "duration_s": 8.779498899995815,
+      "model": "muse-wonder-1.0",
+      "request_id": "4a1a57cf-b01d-44a0-b15c-7dc9d1599575",
+      "reused": true,
+      "usage": {
+        "input_tokens": 2128,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 856,
+        "output_tokens_details": {
+          "reasoning_tokens": 624
+        },
+        "total_tokens": 2984
+      }
+    },
+    {
+      "check_id": "claims",
+      "duration_s": 9.130944699980319,
+      "model": "muse-wonder-1.0",
+      "request_id": "638eac93-8775-405f-9073-948d2d0372ba",
+      "reused": false,
+      "usage": {
+        "input_tokens": 4556,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 710,
+        "output_tokens_details": {
+          "reasoning_tokens": 427
+        },
+        "total_tokens": 5266
+      }
+    }
+  ],
+  "overall": "passed",
+  "previous_verification_id": "v1",
+  "report_id": "r2",
+  "snapshot": {
+    "evidence": {
+      "E1": "cdd663dede4de4f6408b6ae78fcd04e1ac631f95dc89bcc2c56a9ae42e94094a",
+      "E2": "2f9fd40a376bad1221f305b797113c52dcc728faa74ebd5ad221930ac3300064",
+      "E3": "63d6fb7881cbe8e8118470745ded705fcadea15d527291d6c62a5df525a5fee9"
+    },
+    "graphs": {
+      "1": "05a171ada07b28d086614e4ce5e700750479820697af3472629655d0a1fda389"
+    },
+    "report": {
+      "id": "r2",
+      "sha256": "7892ce476075262d7193a24f675ae56d7382f757df98024c686990ed648f8e95"
+    },
+    "sims": {
+      "1da95917ffc73f43": "3f4caffe64f792fa23c8411157712371a129c6f40d46030b32d15c60f6ab8b33"
+    }
+  },
+  "snapshot_changed": false,
+  "snapshot_changes": []
+}

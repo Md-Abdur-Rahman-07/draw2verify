@@ -1,0 +1,86 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "A1: Ideal 1 V AC/DC voltage source V1 added from VIN to GND; not drawn, used as small-signal source for OP and AC sweep."
+  ],
+  "created_at": "2026-11-02T06:54:01.764494+00:00",
+  "evidence_sha256": {
+    "E1": "a66eda38b44ca2db757656dd77638ed6a559bc9ba9b722c5c1faecb33ad7296a",
+    "E2": "ef7b956efafa925495d713ad9b985f72501228c62ddc8e7ac3d7c611c691ceb7",
+    "E3": "71af28b373ab9e461a64aa1a3b6a38d06ef27860e696bf3090e709b4e8155878"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2"
+      ],
+      "claim": "Drawn circuit is R1 2.2k VIN-OUT, R2 100k VIN-GND, C1 47nF OUT-GND, RL 2.2k OUT-GND, OUT common to R1/C1/RL.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C3",
+        "C4"
+      ],
+      "claim": "OP with 1V source gives VOUT 0.5V, so DC gain OUT/VIN = 0.5 (-6.02 dB); AC at 10 Hz gives 0.50 V magnitude, confirming low-frequency gain is 0.5.",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "b876981ad8c3003c",
+        "c9b6b4738da5fa99"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C3",
+        "C4"
+      ],
+      "claim": "AC sweep 10 Hz to 100 kHz shows flat 0.5 to ~1 kHz then low-pass roll-off to 0.0154 at 100 kHz; -3 dB from low-frequency level at 3076.5 Hz.",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "c9b6b4738da5fa99"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "DC gain equals low-frequency gain because C1 is open at DC/low f, leaving divider RL/(R1+RL)=0.5; cutoff is set by Thevenin Rth=R1||RL=1.1k into C1, fc=1/(2pi*1.1k*47nF) ~3.08 kHz, i.e. frequency where gain is 0.5/sqrt2.",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F4",
+      "kind": "calculated",
+      "sim_ids": [
+        "c9b6b4738da5fa99"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "b876981ad8c3003c",
+      "c9b6b4738da5fa99"
+    ]
+  },
+  "summary": "RC low-pass with 0.5 low-frequency gain; DC gain = 0.5 and -3dB cutoff ~3.08 kHz relative to that flat level. AC magnitude plot data from 10 Hz-100 kHz obtained.",
+  "unresolved": []
+}

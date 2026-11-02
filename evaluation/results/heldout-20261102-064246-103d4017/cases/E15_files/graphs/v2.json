@@ -1,0 +1,207 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "VIN_SRC"
+      ],
+      "id": "A1",
+      "text": "Added ideal 1 V small-signal voltage source VIN_SRC between VIN and GND as AC stimulus; no source symbol drawn. Used 1 V AC magnitude so OUT/VIN equals OUT node voltage."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "Rs",
+      "model": null,
+      "nodes": [
+        "VIN",
+        "IN"
+      ],
+      "notes": "1k source series",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "IN",
+        "A"
+      ],
+      "notes": "10k upper T",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "A",
+        "OUT"
+      ],
+      "notes": "10k upper T",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R3",
+      "model": null,
+      "nodes": [
+        "B",
+        "GND"
+      ],
+      "notes": "5k lower T shunt",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 5600.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "RL",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "100k load",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 100000.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "IN",
+        "B"
+      ],
+      "notes": "10n lower T",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-08
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "C2",
+      "model": null,
+      "nodes": [
+        "B",
+        "OUT"
+      ],
+      "notes": "10n lower T",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-08
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "C3",
+      "model": null,
+      "nodes": [
+        "A",
+        "GND"
+      ],
+      "notes": "20n upper T shunt",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 2e-08
+    },
+    {
+      "evidence_ids": [],
+      "id": "VIN_SRC",
+      "model": null,
+      "nodes": [
+        "VIN",
+        "GND"
+      ],
+      "notes": "ideal AC stimulus 1V",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 1.0
+    }
+  ],
+  "created_by": "alternative",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "VIN",
+      "labels": [
+        "VIN"
+      ]
+    },
+    {
+      "id": "IN",
+      "labels": [
+        "IN"
+      ]
+    },
+    {
+      "id": "A",
+      "labels": [
+        "A"
+      ]
+    },
+    {
+      "id": "B",
+      "labels": [
+        "B"
+      ]
+    },
+    {
+      "id": "OUT",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "Change only R3 to 5.6 kohm for notch comparison",
+  "parent_version": 1,
+  "uncertainties": [],
+  "version": 2
+}

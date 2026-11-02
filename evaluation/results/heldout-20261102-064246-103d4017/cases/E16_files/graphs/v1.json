@@ -1,0 +1,241 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V_SUP"
+      ],
+      "id": "A_SUP",
+      "text": "Terminal labeled +9 V is modeled for simulation as ideal 9 V DC source V_SUP from N_SUP to GND; no source symbol is drawn."
+    },
+    {
+      "component_ids": [
+        "D1",
+        "D2"
+      ],
+      "id": "A_LED",
+      "text": "Drawn red LEDs D1/D2 have no electrical parameters on schematic; for illustrative estimation use LED_RED_GENERIC (about 1.9V at 20mA stand-in, not datasheet model). All LED-current results are model-dependent."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "V_SUP",
+      "model": null,
+      "nodes": [
+        "N_SUP",
+        "GND"
+      ],
+      "notes": "Added for simulation to represent +9V terminal; not drawn as symbol.",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 9
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "Rs",
+      "model": null,
+      "nodes": [
+        "N_SUP",
+        "N_BUS"
+      ],
+      "notes": "Rs 220 ohm",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 220
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "Co",
+      "model": null,
+      "nodes": [
+        "N_BUS",
+        "GND"
+      ],
+      "notes": "Co 10uF BUS to GND",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-05
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "N_BUS",
+        "N_L1"
+      ],
+      "notes": "R1 470 ohm",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 470
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "D1",
+      "model": "LED_RED_GENERIC",
+      "nodes": [
+        "N_L1",
+        "GND"
+      ],
+      "notes": "D1 red LED anode L1 cathode GND",
+      "origin": "drawn",
+      "type": "led",
+      "unit": "",
+      "value": null
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RB1",
+      "model": null,
+      "nodes": [
+        "N_L1",
+        "GND"
+      ],
+      "notes": "RB1 47k",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 47000
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "N_BUS",
+        "N_L2"
+      ],
+      "notes": "R2 1k",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "D2",
+      "model": "LED_RED_GENERIC",
+      "nodes": [
+        "N_L2",
+        "GND"
+      ],
+      "notes": "D2 red LED anode L2 cathode GND",
+      "origin": "drawn",
+      "type": "led",
+      "unit": "",
+      "value": null
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RB2",
+      "model": null,
+      "nodes": [
+        "N_L2",
+        "GND"
+      ],
+      "notes": "RB2 47k",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 47000
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RMON1",
+      "model": null,
+      "nodes": [
+        "N_BUS",
+        "N_SENSE"
+      ],
+      "notes": "RMON1 10k",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RMON2",
+      "model": null,
+      "nodes": [
+        "N_SENSE",
+        "GND"
+      ],
+      "notes": "RMON2 10k",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "N_SUP",
+      "labels": [
+        "+9V"
+      ]
+    },
+    {
+      "id": "N_BUS",
+      "labels": [
+        "BUS"
+      ]
+    },
+    {
+      "id": "N_L1",
+      "labels": [
+        "L1"
+      ]
+    },
+    {
+      "id": "N_L2",
+      "labels": [
+        "L2"
+      ]
+    },
+    {
+      "id": "N_SENSE",
+      "labels": [
+        "SENSE"
+      ]
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "v1 original drawn circuit with illustrative LED model and added 9V source",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

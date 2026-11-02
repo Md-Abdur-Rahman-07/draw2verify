@@ -1,0 +1,220 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A1",
+      "text": "Ideal 5V DC supply added between +5V label and GND; drawn schematic shows only +5V terminal label and ground symbols, no source symbol. Caps C1/C2 100nF included; DC operating-point simulation treats them as open for steady state."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "VSUP",
+        "GND"
+      ],
+      "notes": "Ideal 5V supply for simulation, + to VSUP",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 5
+    },
+    {
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "VSUP",
+        "A"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2200
+    },
+    {
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "A",
+        "GND"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 3300
+    },
+    {
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "R3",
+      "model": null,
+      "nodes": [
+        "VSUP",
+        "B"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 3300
+    },
+    {
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "R4",
+      "model": null,
+      "nodes": [
+        "B",
+        "GND"
+      ],
+      "notes": "Top common with R3 bottom, R5 right, R7 left",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2200
+    },
+    {
+      "evidence_ids": [
+        "E2",
+        "E3"
+      ],
+      "id": "R5",
+      "model": null,
+      "nodes": [
+        "A",
+        "B"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000
+    },
+    {
+      "evidence_ids": [
+        "E4",
+        "E1"
+      ],
+      "id": "R6",
+      "model": null,
+      "nodes": [
+        "A",
+        "OUTP"
+      ],
+      "notes": "Via arched crossover wire, no dot at +5V-R3 crossing",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000
+    },
+    {
+      "evidence_ids": [
+        "E3",
+        "E4"
+      ],
+      "id": "R7",
+      "model": null,
+      "nodes": [
+        "B",
+        "OUTM"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000
+    },
+    {
+      "evidence_ids": [
+        "E4"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "OUTP",
+        "GND"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-07
+    },
+    {
+      "evidence_ids": [
+        "E4"
+      ],
+      "id": "C2",
+      "model": null,
+      "nodes": [
+        "OUTM",
+        "GND"
+      ],
+      "notes": "",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-07
+    }
+  ],
+  "created_by": "alternative",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "VSUP",
+      "labels": [
+        "+5V"
+      ]
+    },
+    {
+      "id": "A",
+      "labels": [
+        "A"
+      ]
+    },
+    {
+      "id": "B",
+      "labels": [
+        "B"
+      ]
+    },
+    {
+      "id": "OUTP",
+      "labels": [
+        "OUT+"
+      ]
+    },
+    {
+      "id": "OUTM",
+      "labels": [
+        "OUT-"
+      ]
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "Alternative RL removed, everything else retained",
+  "parent_version": 1,
+  "uncertainties": [],
+  "version": 2
+}

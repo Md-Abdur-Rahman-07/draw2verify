@@ -1,0 +1,134 @@
+{
+  "duration_s": 13.149912799999584,
+  "image_sha256": "7b248dcfec46f3714187beb6820d4f3afdcfd4f5ba39f6e089089b385d0943c7",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "R_B",
+        "nodes": [
+          "VIN",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 100
+      },
+      {
+        "id": "R1",
+        "nodes": [
+          "VIN",
+          "A"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 1
+      },
+      {
+        "id": "C1",
+        "nodes": [
+          "A",
+          "GND"
+        ],
+        "type": "capacitor",
+        "unit": "nF",
+        "value": 220
+      },
+      {
+        "id": "R2",
+        "nodes": [
+          "A",
+          "B"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 2.2
+      },
+      {
+        "id": "C2",
+        "nodes": [
+          "B",
+          "GND"
+        ],
+        "type": "capacitor",
+        "unit": "nF",
+        "value": 100
+      },
+      {
+        "id": "R3",
+        "nodes": [
+          "B",
+          "OUT"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 4.7
+      },
+      {
+        "id": "C3",
+        "nodes": [
+          "OUT",
+          "GND"
+        ],
+        "type": "capacitor",
+        "unit": "nF",
+        "value": 47
+      },
+      {
+        "id": "R_L",
+        "nodes": [
+          "OUT",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 22
+      }
+    ],
+    "ground_node": "GND",
+    "nodes": [
+      {
+        "id": "VIN",
+        "labels": [
+          "VIN"
+        ]
+      },
+      {
+        "id": "A",
+        "labels": [
+          "A"
+        ]
+      },
+      {
+        "id": "B",
+        "labels": [
+          "B"
+        ]
+      },
+      {
+        "id": "OUT",
+        "labels": [
+          "OUT"
+        ]
+      },
+      {
+        "id": "GND",
+        "labels": []
+      }
+    ],
+    "uncertainties": []
+  },
+  "request_id": "a350b091-c48c-4b40-a461-91b687a243d9",
+  "usage": {
+    "input_tokens": 2232,
+    "input_tokens_details": {
+      "cached_tokens": 2164
+    },
+    "output_tokens": 1081,
+    "output_tokens_details": {
+      "reasoning_tokens": 682
+    },
+    "total_tokens": 3313
+  }
+}

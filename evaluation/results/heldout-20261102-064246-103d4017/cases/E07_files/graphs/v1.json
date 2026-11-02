@@ -1,0 +1,121 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A1",
+      "text": "Ideal small-signal AC source V1 1V added between VIN and GND for AC sweep; not drawn."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "n_vin",
+        "n_out"
+      ],
+      "notes": "2.2k VIN-OUT",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2200.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "n_vin",
+        "n_gnd"
+      ],
+      "notes": "100k VIN-GND",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 100000.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "n_out",
+        "n_gnd"
+      ],
+      "notes": "47nF OUT-GND",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 4.7e-08
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "RL",
+      "model": null,
+      "nodes": [
+        "n_out",
+        "n_gnd"
+      ],
+      "notes": "2.2k OUT-GND",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2200.0
+    },
+    {
+      "evidence_ids": [],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "n_vin",
+        "n_gnd"
+      ],
+      "notes": "ideal AC source",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 1.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "n_gnd",
+  "nodes": [
+    {
+      "id": "n_vin",
+      "labels": [
+        "VIN"
+      ]
+    },
+    {
+      "id": "n_out",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "n_gnd",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "v1: RC low-pass with load; ideal source added",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

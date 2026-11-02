@@ -1,0 +1,191 @@
+{
+  "changes": null,
+  "checks": [
+    {
+      "check_id": "structure",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "simulation",
+      "issues": [
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-001",
+          "location": "F3",
+          "message": "unmatched_number: finding F3 states 0.667V but no cited sim probe, drawn source value or task target matches",
+          "requested_action": "Correct the claim or cite the matching sim.",
+          "severity": "error"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-002",
+          "location": "F5",
+          "message": "unmatched_number: finding F5 states 0.791V but no cited sim probe, drawn source value or task target matches",
+          "requested_action": "Correct the claim or cite the matching sim.",
+          "severity": "error"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-003",
+          "location": "F5",
+          "message": "unmatched_number: finding F5 states 0.124V but no cited sim probe, drawn source value or task target matches",
+          "requested_action": "Correct the claim or cite the matching sim.",
+          "severity": "error"
+        },
+        {
+          "check_id": "simulation",
+          "evidence": [],
+          "issue_id": "simulation-004",
+          "location": "F5",
+          "message": "unmatched_number: finding F5 states 0.667V but no cited sim probe, drawn source value or task target matches",
+          "requested_action": "Correct the claim or cite the matching sim.",
+          "severity": "error"
+        }
+      ],
+      "notes": [],
+      "status": "fail"
+    },
+    {
+      "check_id": "checklist",
+      "issues": [],
+      "notes": [
+        "Task coverage is judged by verify_claims."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "image",
+      "issues": [],
+      "model_call": {
+        "duration_s": 22.702536700002383,
+        "model": "muse-wonder-1.0",
+        "request_id": "60098ae9-abde-4683-b83d-dc08a6a1d398",
+        "reused": false,
+        "usage": {
+          "input_tokens": 2128,
+          "input_tokens_details": {
+            "cached_tokens": 2036
+          },
+          "output_tokens": 1773,
+          "output_tokens_details": {
+            "reasoning_tokens": 1270
+          },
+          "total_tokens": 3901
+        }
+      },
+      "notes": [
+        "Blind reading agrees with the reported original graph (agreement, not proof)."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "claims",
+      "issues": [],
+      "model_call": {
+        "duration_s": 14.35133879998466,
+        "model": "muse-wonder-1.0",
+        "request_id": "c5aaf426-3ac7-4ca4-a21e-36d9ca6d5aae",
+        "reused": false,
+        "usage": {
+          "input_tokens": 9523,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1173,
+          "output_tokens_details": {
+            "reasoning_tokens": 736
+          },
+          "total_tokens": 10696
+        }
+      },
+      "notes": [],
+      "status": "pass"
+    }
+  ],
+  "created_at": "2026-11-02T07:14:02.594098+00:00",
+  "goal_summary": {
+    "alternatives": [
+      {
+        "goal_status": "not_applicable",
+        "graph_version": 2,
+        "id": "A1"
+      }
+    ],
+    "analysis_status": "complete",
+    "original": {
+      "goal_status": "not_applicable",
+      "graph_version": 1
+    }
+  },
+  "id": "v1",
+  "model_calls": [
+    {
+      "check_id": "image",
+      "duration_s": 22.702536700002383,
+      "model": "muse-wonder-1.0",
+      "request_id": "60098ae9-abde-4683-b83d-dc08a6a1d398",
+      "reused": false,
+      "usage": {
+        "input_tokens": 2128,
+        "input_tokens_details": {
+          "cached_tokens": 2036
+        },
+        "output_tokens": 1773,
+        "output_tokens_details": {
+          "reasoning_tokens": 1270
+        },
+        "total_tokens": 3901
+      }
+    },
+    {
+      "check_id": "claims",
+      "duration_s": 14.35133879998466,
+      "model": "muse-wonder-1.0",
+      "request_id": "c5aaf426-3ac7-4ca4-a21e-36d9ca6d5aae",
+      "reused": false,
+      "usage": {
+        "input_tokens": 9523,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1173,
+        "output_tokens_details": {
+          "reasoning_tokens": 736
+        },
+        "total_tokens": 10696
+      }
+    }
+  ],
+  "overall": "failed",
+  "previous_verification_id": null,
+  "report_id": "r1",
+  "snapshot": {
+    "evidence": {
+      "E1": "69db6ec93b20c3cb64b2d04b9e1b15e1edb2a150ec18088d3a024aeefdb3747c",
+      "E2": "38bf2f5bc5b98723b903f6df2ee921fd0277cdf4361c9505e8449c0ec3d20261",
+      "E3": "5fb35ab41f28d331727ccd39010c9f1c4e65d49d83e9d20d34e819470ab8ee37",
+      "E4": "5337de7349f17e344c11beb9aea409638f319cbc1bfb10a699f95a937f353b5f",
+      "E5": "3d3708a32a3f02912dabe97d28bde338e636a7e49087772d0fb700408097f686",
+      "E6": "10e3186c098e869be11022cfe2da56d6f68991e67f7d8895476a1f013ef43a68"
+    },
+    "graphs": {
+      "1": "8270c2dc31ef05717ba187bb75e7530f2203b8c65d8645aee1c5a96e8ac4c718",
+      "2": "69632b397d15af0ce83e37d1d40671dda4e0af5901ed498a4e7a2a68a3c07899"
+    },
+    "report": {
+      "id": "r1",
+      "sha256": "4c88555539602601d8578bf6f7c2a9c1385135dcb6d63ec1299b4ca81fa40b13"
+    },
+    "sims": {
+      "ae2c42f0478c6f4d": "3990876bceed59c0b4ff50d50f43bcb8c99c453ad84aa768d8f0c89957af6104",
+      "cc9097fe79b96056": "a84635a19ff9c76a40a556c878fde009be12bccf3ac2e4c5209ac4991345ca23"
+    }
+  },
+  "snapshot_changed": false,
+  "snapshot_changes": []
+}

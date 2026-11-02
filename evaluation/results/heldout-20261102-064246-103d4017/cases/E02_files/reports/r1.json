@@ -1,0 +1,91 @@
+{
+  "alternatives": [
+    {
+      "description": "RS replaced by ideal wire (1 nOhm approximation)",
+      "goal_status": "not_applicable",
+      "graph_version": 2,
+      "id": "A1",
+      "sim_ids": [
+        "f49300e2bbe9592b"
+      ]
+    }
+  ],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Ideal 5 V DC source added between input terminal and ground per task (assumption A1 in graph v1); only '+5 V' label is drawn.",
+    "Alternative A1 approximates ideal wire as 1 nOhm for simulation."
+  ],
+  "created_at": "2026-11-02T06:45:30.031701+00:00",
+  "evidence_sha256": {
+    "E1": "5f7dc8979c136b7a53cf19a3827afb9eb9328650dbcb5411ee8b29b5e1c1b398",
+    "E2": "cb55b725ae4246e341a61e73363a1e15741e3f74aa391d51e66dca19a324baaa"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C3"
+      ],
+      "claim": "Input +5 V terminal feeds Rs=220 ohm to node A.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "R1=1k from A to OUT; R2=2.2k OUT to GND; RL=4.7k OUT to GND in parallel.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F2",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Original DC OUT = 2.756 V (VA=4.595 V, supply current 1.839 mA).",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "2bdf501c3afb64c3"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "With RS as wire DC OUT = 2.999 V (VA=5.0 V), +0.243 V higher than original.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "f49300e2bbe9592b"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "2bdf501c3afb64c3"
+    ]
+  },
+  "summary": "DC OUT is 2.76 V with Rs=220 ohm and 3.00 V with Rs shorted; Rs drops ~0.405 V and lowers OUT by ~0.24 V. Draft, not independently verified.",
+  "unresolved": []
+}

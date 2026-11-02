@@ -1,0 +1,82 @@
+{
+  "duration_s": 11.035047199984547,
+  "image_sha256": "be4b5955ed192fbdd37b6e39deb45a6d2acd6a5769e8ea5da905ac85ea7ba2ee",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "R1",
+        "nodes": [
+          "VIN",
+          "OUT"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 47
+      },
+      {
+        "id": "C1",
+        "nodes": [
+          "OUT",
+          "GND"
+        ],
+        "type": "capacitor",
+        "unit": "\u00b5F",
+        "value": 10
+      },
+      {
+        "id": "R2",
+        "nodes": [
+          "OUT",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 100
+      },
+      {
+        "id": "R3",
+        "nodes": [
+          "OUT",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "M\u03a9",
+        "value": 1
+      }
+    ],
+    "ground_node": "GND",
+    "nodes": [
+      {
+        "id": "VIN",
+        "labels": [
+          "VIN"
+        ]
+      },
+      {
+        "id": "OUT",
+        "labels": [
+          "OUT"
+        ]
+      },
+      {
+        "id": "GND",
+        "labels": []
+      }
+    ],
+    "uncertainties": []
+  },
+  "request_id": "530c5497-fa43-4de2-96e6-93d82e559d35",
+  "usage": {
+    "input_tokens": 2128,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 965,
+    "output_tokens_details": {
+      "reasoning_tokens": 747
+    },
+    "total_tokens": 3093
+  }
+}
