@@ -42,6 +42,8 @@ A first-time user needs one click: upload the drawing, describe the task, and pr
 
 Model IDs live only in `.env` (see `.env.example`).
 
+Before the first agent turn, one small reader call checks that the upload is a circuit drawing at all; only a high-confidence "not a circuit" verdict stops the analysis, and anything unsure proceeds normally. This check was added after the evaluation, so it never ran during the held-out measurements.
+
 ## Built during the hackathon
 
 First commit 29 Oct 2026. At the start of the event the workflow design and a starter scaffold (folder layout, handbook and empty interfaces) were prepared with another AI assistant. All features were then built during the hackathon with Muse Code, 31 Oct - 2 Nov 2026:

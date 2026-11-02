@@ -10,6 +10,7 @@ import os
 import uuid
 from pathlib import Path
 
+from agent import circuit_check
 from agent_kit import client, progress, settings
 from agent_kit.errors import (
     FeatureNotImplemented,
@@ -325,6 +326,15 @@ def _pause(case, ctx, reason):
     ctx.save_case(case)
 
 
+def _consume_stop_request(ctx, case):
+    """True when the user asked to stop; clears the flag (never mid-call)."""
+    if case.get('stop_requested') is True:
+        case['stop_requested'] = False
+        ctx.save_case(case)
+        return True
+    return False
+
+
 def _agent_model():
     try:
         return settings.model('agent')
@@ -352,6 +362,9 @@ def _run_segments(case_id, limit):
         while True:
             _reconcile_pending(ctx, conversation)
             case = ctx.load_case()
+            if _consume_stop_request(ctx, case):
+                _pause(case, ctx, 'stopped_by_user')
+                break
             budget = case.get('budget') or {}
             if int(budget.get('used') or 0) >= int(budget.get('limit') or 0):
                 _pause(case, ctx, 'turn_budget')
@@ -437,6 +450,12 @@ def run_agent(case_id: str) -> dict:
     if case.get('status') != 'new':
         raise ValueError('run_agent starts fresh (new) cases only; '
                          'use resume_run to continue')
+    ctx = ToolContext(case_id)
+    if _consume_stop_request(ctx, case):
+        _pause(case, ctx, 'stopped_by_user')
+        return ctx.load_case()
+    if circuit_check.maybe_reject(case_id):
+        return progress.load(case_id)
     return _run_segments(case_id, settings.limit('MAX_AGENT_TURNS', 30))
 
 

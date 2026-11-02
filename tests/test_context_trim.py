@@ -257,7 +257,8 @@ class TrimLoopTests(unittest.TestCase):
         runs.start()
         self.addCleanup(runs.stop)
         env = patch.dict(os.environ, {'MAX_AGENT_TURNS': '30',
-                                      'MAX_RESUME_TURNS': '15'})
+                                      'MAX_RESUME_TURNS': '15',
+                                      'AGENT_CIRCUIT_CHECK': 'false'})
         env.start()
         self.addCleanup(env.stop)
         trim_env = patch.dict(os.environ)

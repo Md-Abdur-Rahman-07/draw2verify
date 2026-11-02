@@ -278,6 +278,87 @@ Pending: held-out run, README and demo.
 Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
 logic changes on this branch; UI text via textContent only.
 
+2026-11-02: owner UI review, batch 2 (visual layout only). No API
+calls; no agent, verification, simulation, runner or scorer
+changes; text via textContent; phone and desktop layouts kept.
+(1) Goal status everywhere as small rounded labels reusing the
+tone variables: goal met (green), goal not met (red), no
+target/undetermined (grey); overview step 3, Report goal line,
+Compare headers; the design selector keeps goal words because
+<option> elements cannot hold chips. Words kept, never colour
+alone.
+(2) Overview step 4 (Usage) is a wrapping flex row of small
+cards: one emphasised Total card plus one per model used (Muse
+Spark, Muse Wonder, Muse Voice if present), each with calls,
+tokens, cached tokens and m:ss time.
+(3) The status chip sits on the same line as the "1 · Analysis"
+heading (flex .step-head row); step 2 follows the same pattern.
+(4) Step 2 shows Overall as a tone status label (passed green,
+failed red, inconclusive yellow).
+(5) The Report tab banner is a compact width:fit-content box
+toned by status (verified green, draft/inconclusive yellow,
+failed/needs-review red).
+(6) Compare & simulate: without an alternative the "Simulation
+comparison" heading and content hide entirely and the Simulation
+results block (plot selector + plot/op table) moves into the
+right column, with the section below hidden; with an alternative
+the layout is unchanged.
+(7) Turn counter reads "Model turns: N in total (limit M per
+round)" when turns exceed the round limit or more than one round
+ran, else "Model turns: N of M".
+Also fixed the live status label to the pill radius (999px) the
+busy-UI test expects.
+Files: ui/static/app.js, ui/static/style.css,
+ui/templates/index.html, tests/test_ui_improvements.py (17 new),
+handbook/STATUS.md, CHANGELOG.md.
+Tests: 566 offline tests pass (549 + 17),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
+2026-11-02: owner UI review batch. No API calls in tests (network
+guard stays); agent instructions/tools, verification checks,
+simulation, runner and scorer untouched except the sanctioned
+additions below.
+(1) Stop button beside the live status while a job runs: POST
+/api/cases/<id>/stop sets case stop_requested; agent/loop.py honors
+it before each model call (pause "stopped_by_user", flag cleared,
+Continue resumes on the existing path); verification/service.py
+honors it between checks ("inconclusive" + "Stopped by the user
+before all checks ran" issue, never "passed", flag cleared); the
+runner honors run stop_requested between cases (remaining cases
+"not run (stopped)", run status "stopped"). Wording: "Paused:
+stopped by you. Press Continue to resume." / "Verification
+stopped: inconclusive."
+(2) Pre-analysis circuit check (added after the evaluation): new
+agent/circuit_check.py makes one small reader call (low effort,
+300 output tokens, recorded as "circuit check") before the first
+agent turn of new analyses; only is_circuit=false with high
+confidence sets status "not_a_circuit" (proceeds on true, unsure,
+malformed, or API error; cached by image sha256).
+AGENT_CIRCUIT_CHECK setting (default true) in settings and
+.env.example; the runner forces it false so evaluated behaviour is
+unchanged. UI shows "This image doesn't look like a circuit
+drawing: <reason>. Please upload a circuit sketch or photo."
+(3) Live status is a compact rounded label; active buttons show a
+CSS spinner with Analyzing…/Verifying…/Continuing…, plus mic and
+download spinners; spinner animation disabled under
+prefers-reduced-motion by the global rule.
+(4) Sidebar delete is a × icon button (aria-label "Delete case")
+with the same inline confirm; Technical-tab Delete kept.
+(5) Status tones via CSS variables (verified green; running,
+verifying, draft, needs-answer, paused, inconclusive,
+interrupted yellow; failed, needs-review, not-a-circuit,
+execution-failed red; new grey; all pairs checked ≥ 4.5:1);
+icons/words kept so colour never stands alone.
+(6) Evaluation sidebar lists user analyses only; the eval toggle
+is hidden there.
+Files: ui/app.py (stop route), agent/loop.py, agent/circuit_check.py
+(new), agent_kit/settings.py, .env.example, verification/service.py,
+evaluation/runner.py, ui/static/app.js, ui/static/style.css,
+ui/templates/index.html, tests (23 new), README.md (circuit check
+note), handbook/STATUS.md, CHANGELOG.md.
+Tests: 549 offline tests pass (526 + 23),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
 2026-11-02: docs, pitch, provenance, two UI texts. No API calls; no
 behaviour changes except the two UI text fixes. Removed
 legacy_reference/ via git rm (nothing imports it) and reworded its

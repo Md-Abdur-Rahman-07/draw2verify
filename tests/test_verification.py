@@ -1222,5 +1222,25 @@ class VerifyStep2FlowTests(ModelCase):
         self.assertAlmostEqual(total['duration_s'], 3.0)
 
 
+class VerifyStopTests(VerifyCase):
+    def test_stop_before_checks_marks_inconclusive(self):
+        self.setup_clean_draft()
+        case = progress.load(self.case['id'])
+        case['stop_requested'] = True
+        progress.save(case)
+        out = verification_service.verify_case(self.case['id'])
+        self.assertEqual(out['status'], 'verification_inconclusive')
+        self.assertEqual(out['verification']['overall'], 'inconclusive')
+        self.assertNotEqual(out['verification']['overall'], 'passed')
+        self.assertEqual(self.check_statuses(out), {
+            'structure': 'not_run', 'simulation': 'not_run',
+            'checklist': 'not_run', 'image': 'not_run',
+            'claims': 'not_run'})
+        blob = json.dumps(out['verification'])
+        self.assertIn('Stopped by the user before all checks ran', blob)
+        self.assertFalse(
+            progress.load(self.case['id']).get('stop_requested'))
+
+
 if __name__ == '__main__':
     unittest.main()

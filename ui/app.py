@@ -100,6 +100,13 @@ def remove_case(case_id):
             raise JobConflict('cannot delete a case while a job is running')
         delete_case(case_id)
         return '', 204
+@app.post('/api/cases/<case_id>/stop')
+def stop_case(case_id):
+    with LOCK:
+        c = load(case_id)
+        c['stop_requested'] = True
+        save(c)
+        return jsonify(public_case(load(case_id)))
 
 def _report_record(case_id, report):
     number = str(report.get('id') or '')

@@ -47,7 +47,8 @@ class JobsCase(unittest.TestCase):
         runs.start()
         self.addCleanup(runs.stop)
         env = patch.dict(os.environ, {'MAX_AGENT_TURNS': '30',
-                                      'MAX_RESUME_TURNS': '15'})
+                                      'MAX_RESUME_TURNS': '15',
+                                      'AGENT_CIRCUIT_CHECK': 'false'})
         env.start()
         self.addCleanup(env.stop)
         self.fake = FakeModel([])
@@ -406,6 +407,25 @@ class CaseViewTests(JobsCase):
         for path in ('/', '/evaluation', '/static/app.js', '/static/style.css'):
             with self.client.get(path) as page:
                 self.assertEqual(page.status_code, 200)
+
+
+class StopRouteTests(JobsCase):
+    def test_stop_sets_flag(self):
+        case = progress.create('Explain the divider circuit')
+        with self.client.post('/api/cases/%s/stop' % case['id'],
+                              headers=self.h, json={}) as response:
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json['id'], case['id'])
+        self.assertTrue(progress.load(case['id']).get('stop_requested'))
+
+    def test_stop_requires_header_and_case(self):
+        case = progress.create('Explain the divider circuit')
+        with self.client.post('/api/cases/%s/stop' % case['id'],
+                              json={}) as response:
+            self.assertEqual(response.status_code, 403)
+        with self.client.post('/api/cases/%s/stop' % ('0' * 32),
+                              headers=self.h, json={}) as response:
+            self.assertEqual(response.status_code, 404)
 
 
 if __name__ == '__main__':

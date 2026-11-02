@@ -461,13 +461,22 @@ def run_case(entry, base, run_dir, run_id, split, emit=None):
     record['live_case_id'] = live_id
     if emit is not None:
         emit('analyzing')
+    # Evaluated behaviour predates the circuit check: keep it off here.
+    previous_check = os.environ.get('AGENT_CIRCUIT_CHECK')
+    os.environ['AGENT_CIRCUIT_CHECK'] = 'false'
     try:
-        case = agent_loop.run_agent(live_id)
-    except Exception as exc:  # noqa: BLE001 - recorded, never a pass
-        fail('analyze', exc)
-        case = _reload(live_id, case)
-        record['outcome'] = 'operational_failure'
-        return _finish_record(record, run_dir, started, case)
+        try:
+            case = agent_loop.run_agent(live_id)
+        except Exception as exc:  # noqa: BLE001 - recorded, never a pass
+            fail('analyze', exc)
+            case = _reload(live_id, case)
+            record['outcome'] = 'operational_failure'
+            return _finish_record(record, run_dir, started, case)
+    finally:
+        if previous_check is None:
+            os.environ.pop('AGENT_CIRCUIT_CHECK', None)
+        else:
+            os.environ['AGENT_CIRCUIT_CHECK'] = previous_check
     record['initial_report_id'] = _report_id(case)
     outcome = _pipeline(live_id, case, record, fail, emit)
     case = _reload(live_id, case)
@@ -618,6 +627,13 @@ def _finished_record(run_dir, case_id):
     return None
 
 
+def _run_stop_requested(run_dir):
+    """True when run.json asks to stop before the next case (fresh read)."""
+    current = _read_json(run_dir / 'run.json')
+    return isinstance(current, dict) \
+        and current.get('stop_requested') is True
+
+
 def run_prepared(run_id, results_dir=None, manifest_path=None, emit=None):
     """Execute a prepared run (resume-aware); returns the run record.
 
@@ -660,6 +676,17 @@ def run_prepared(run_id, results_dir=None, manifest_path=None, emit=None):
     try:
         for cid in list(pending):
             index = ordered.index(cid) + 1 if cid in ordered else total
+            if _run_stop_requested(run_dir):
+                record = {'case_id': cid, 'split': run.get('split'),
+                          'live_case_id': None, 'outcome': 'not_run_stopped',
+                          'final_status': None, 'errors': [],
+                          'usage_total': {}, 'usage_by_model': {},
+                          'duration_s': 0.0, 'finished': True}
+                _atomic_write_json(run_dir / 'cases' / ('%s.json' % cid),
+                                   record)
+                say(index, cid, 'not run (stopped)')
+                run['stopped'] = True
+                continue
             if limit is not None and used >= limit:
                 record = {'case_id': cid, 'split': run.get('split'),
                           'live_case_id': None, 'outcome': 'not_run_budget',
@@ -697,7 +724,8 @@ def run_prepared(run_id, results_dir=None, manifest_path=None, emit=None):
         run['finished_at'] = _utcnow()
         _atomic_write_json(run_dir / 'run.json', run)
         raise
-    run['status'] = 'finished'
+    run['status'] = 'stopped' if run.pop('stopped', False) else 'finished'
+    run['stop_requested'] = False
     run['finished_at'] = _utcnow()
     run['progress'] = {}
     _atomic_write_json(run_dir / 'run.json', run)

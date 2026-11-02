@@ -103,7 +103,8 @@ class LoopCase(unittest.TestCase):
         runs.start()
         self.addCleanup(runs.stop)
         env = patch.dict(os.environ, {'MAX_AGENT_TURNS': '30',
-                                      'MAX_RESUME_TURNS': '15'})
+                                      'MAX_RESUME_TURNS': '15',
+                                      'AGENT_CIRCUIT_CHECK': 'false'})
         env.start()
         self.addCleanup(env.stop)
         self.fake = FakeModel([])
@@ -708,6 +709,60 @@ class SubmitReportTests(ReportCase):
         self.assertTrue((self.ctx.case_dir / 'reports' / 'r2.json').is_file())
         self.assertEqual((self.ctx.case_dir / 'reports' / 'r1.json').read_bytes(),
                          first)
+
+
+class LoopStopTests(LoopCase):
+    def test_stop_before_first_call_pauses_without_model_calls(self):
+        case = progress.load(self.case['id'])
+        case['stop_requested'] = True
+        progress.save(case)
+        self.fake.script = [make_response(
+            [('c1', 'request_clarification', {'question': 'Q?'})])]
+        paused = agent_loop.run_agent(self.case['id'])
+        self.assertEqual(paused['status'], 'paused')
+        self.assertEqual(paused['pause_reason'], 'stopped_by_user')
+        self.assertEqual(self.fake.calls, [])
+        self.assertFalse(paused.get('turns'))
+        self.assertFalse(
+            progress.load(self.case['id']).get('stop_requested'))
+
+    def test_stop_between_turns_pauses(self):
+        inner = self.fake
+
+        def respond(**kwargs):
+            out = inner(**kwargs)
+            if len(inner.calls) == 1:
+                hit = progress.load(self.case['id'])
+                hit['stop_requested'] = True
+                progress.save(hit)
+            return out
+
+        self.fake.script = [
+            make_response([('c1', 'record_evidence',
+                            {'evidence': evidence_obs()})]),
+            make_response([('c2', 'request_clarification',
+                            {'question': 'Q?'})]),
+        ]
+        with patch.object(client, 'respond', respond):
+            paused = agent_loop.run_agent(self.case['id'])
+        self.assertEqual(paused['status'], 'paused')
+        self.assertEqual(paused['pause_reason'], 'stopped_by_user')
+        self.assertEqual(len(paused['turns']), 1)
+        self.assertEqual(len(self.fake.calls), 1)
+        self.assertFalse(
+            progress.load(self.case['id']).get('stop_requested'))
+
+    def test_resume_after_stop_continues(self):
+        case = progress.load(self.case['id'])
+        case['stop_requested'] = True
+        progress.save(case)
+        paused = agent_loop.run_agent(self.case['id'])
+        self.assertEqual(paused['pause_reason'], 'stopped_by_user')
+        self.fake.script = [make_response(
+            [('c1', 'request_clarification', {'question': 'Q?'})])]
+        done = agent_loop.resume_run(self.case['id'])
+        self.assertEqual(done['status'], 'needs_input')
+        self.assertEqual(len(self.fake.calls), 1)
 
 
 if __name__ == '__main__':

@@ -77,6 +77,7 @@
 <button id="answer-send" class="primary" type="button">Answer and continue</button>
 </div>
 <p id="working-line" class="statusline" hidden></p>
+<button id="stop" type="button" hidden>Stop</button>
 <div class="actions">
 <button id="investigate" type="button" disabled>Analyze circuit</button>
 <button id="verify" type="button" disabled>Verify result</button>
@@ -87,16 +88,16 @@
 <p class="muted">The verifier is separate from the analyzing agent. A draft is not independently checked.</p>
 <h3>Case overview</h3>
 <div class="step">
-<h4>1 · Analysis</h4>
-<p id="step-analysis-status"></p>
+<div class="step-head"><h4>1 · Analysis</h4>
+<span id="step-analysis-status"></span></div>
 <p id="step-analysis-turns" class="muted"></p>
 <p id="step-analysis-checklist" class="muted"></p>
 <p id="step-analysis-report"></p>
 <p id="step-analysis-report-note" class="muted"></p>
 </div>
 <div class="step">
-<h4>2 · Verification</h4>
-<p id="step-verification-overall"></p>
+<div class="step-head"><h4>2 · Verification</h4>
+<span id="step-verification-overall"></span></div>
 <div id="step-checks"></div>
 <p id="step-verification-issues" class="muted"></p>
 <p id="step-verification-round" class="muted"></p>
@@ -110,8 +111,8 @@
 </div>
 <div class="step">
 <h4>4 · Usage</h4>
-<p id="step-usage-total"></p>
-<ul id="step-usage-models"></ul>
+<p id="step-usage-total" class="muted"></p>
+<div id="step-usage-models" class="usage-cards"></div>
 </div>
 <div class="step">
 <h4>5 · Downloads</h4>
@@ -222,9 +223,9 @@
 <p id="compare-alt-note" class="muted" hidden>No alternative was proposed.</p>
 <h3>Differences</h3>
 <ul id="compare-diff"><li>No comparison yet.</li></ul>
-<h3>Simulation comparison</h3>
+<div id="compare-sim-wrap"><h3>Simulation comparison</h3>
 <p id="compare-plot-note" class="muted"></p>
-<div id="compare-plot" class="plot"></div>
+<div id="compare-plot" class="plot"></div></div>
 </article>
 <article>
 <h2>Simulation results</h2>

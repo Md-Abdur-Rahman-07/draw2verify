@@ -150,3 +150,8 @@ def max_retries():
 def agent_max_output_tokens():
     """Per-turn output cap for agent model calls."""
     return limit('AGENT_MAX_OUTPUT_TOKENS', 16000)
+
+
+def circuit_check_enabled():
+    """Run the pre-analysis not-a-circuit image check (default on)."""
+    return _bool_env('AGENT_CIRCUIT_CHECK', True)

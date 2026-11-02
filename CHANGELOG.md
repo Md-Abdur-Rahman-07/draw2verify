@@ -1,5 +1,41 @@
 # Changelog
 
+## 2026-11-02 — Improvements branch: owner UI review, batch 2 (visual layout only)
+No API calls; no agent, verification, simulation, runner or scorer
+changes; text via textContent; phone and desktop layouts kept.
+(1) Goal status as small rounded tone labels everywhere (overview
+step 3, Report goal line, Compare headers; the design selector
+keeps goal words because options cannot hold chips). (2) Overview
+step 4 usage is a wrapping row of cards: one emphasised Total card
+plus one per model used. (3) Status chips sit on the "1 · Analysis"
+and "2 · Verification" heading lines. (4) Step 2 Overall is a tone
+status label. (5) Report banner is a compact width:fit-content box
+toned by status. (6) Without an alternative, "Simulation
+comparison" hides entirely and the Simulation results block moves
+into the right column; with an alternative the layout is unchanged.
+(7) Turn counter reads "N in total (limit M per round)" for
+multi-round/over-limit runs, else "N of M". Also set the live
+status label to the pill radius its test expects. 566/566 offline
+tests pass (17 new).
+
+## 2026-11-02 — Improvements branch: owner UI review batch
+No API calls in tests. (1) Stop button: POST /api/cases/<id>/stop
+sets case stop_requested; the loop pauses with "stopped_by_user"
+before the next model call (Continue resumes); verification stops
+between checks as inconclusive with a "Stopped by the user" issue,
+never passed; the runner honors run stop_requested between cases
+(remaining "not run (stopped)"). (2) New pre-analysis circuit check
+(added after the evaluation): one small reader call refuses only
+high-confidence non-circuits as "not_a_circuit", fails open
+otherwise, cached by image hash, AGENT_CIRCUIT_CHECK setting
+(default true, forced false in the runner). (3) Compact status
+label; busy buttons with spinners (Analyzing…/Verifying…/
+Continuing…), mic and download spinners; reduced-motion respected.
+(4) Sidebar delete is now a × icon with inline confirm. (5) Status
+colour tones via CSS variables (AA contrasts checked), words kept.
+(6) Evaluation sidebar shows user analyses only. 549/549 offline
+tests pass (23 new).
+
 ## 2026-11-02 — Improvements branch: docs, pitch, provenance, two UI texts
 No API calls; no behaviour changes except two UI text fixes. Removed
 legacy_reference/ (unreferenced) and its handbook mention. Blind

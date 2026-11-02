@@ -655,5 +655,62 @@ class EvalUiTests(RunnerBase):
         self.assertNotIn('innerHTML', script)
 
 
+class RunnerStopTests(RunnerBase):
+    def prepare(self, **kwargs):
+        kwargs.setdefault('split', 'dev')
+        kwargs.setdefault('manifest_path', self.manifest)
+        kwargs.setdefault('results_dir', self.results)
+        run, _selected, _base = runner.prepare_run(**kwargs)
+        return run
+
+    def test_stop_between_cases(self):
+        self.fake_agent({'analyze': ['draft'], 'verify': ['passed']})
+        run = self.prepare(case_ids=['T01', 'T02'])
+        run_id = run['run_id']
+        events = []
+
+        def emit(event):
+            events.append(event)
+            if event['phase'] == 'done (completed)':
+                path = self.results / run_id / 'run.json'
+                data = json.loads(path.read_text(encoding='utf-8'))
+                data['stop_requested'] = True
+                path.write_text(json.dumps(data), encoding='utf-8')
+
+        out = runner.run_prepared(run_id, self.results, self.manifest,
+                                  emit=emit)
+        self.assertEqual(out['status'], 'stopped')
+        self.assertFalse(out['stop_requested'])
+        first = self.case_record(run_id, 'T01')
+        self.assertEqual(first['outcome'], 'completed')
+        second = self.case_record(run_id, 'T02')
+        self.assertEqual(second['outcome'], 'not_run_stopped')
+        self.assertTrue(second['finished'])
+        phases = [event['phase'] for event in events]
+        self.assertIn('not run (stopped)', phases)
+        self.assertEqual([kind for kind, *_ in self.calls],
+                         ['analyze', 'verify'])
+
+    def test_runner_disables_circuit_check(self):
+        seen = {}
+        state = {'reports': 0, 'verifies': 0}
+
+        def analyze(live_id):
+            seen['check'] = os.environ.get('AGENT_CIRCUIT_CHECK')
+            return self._apply(live_id, 'draft', state)
+
+        run = self.prepare(case_ids=['T01'])
+        _version, entries, base = runner.load_manifest(self.manifest)
+        entry = [item for item in entries if item['id'] == 'T01'][0]
+        with patch('agent.loop.run_agent', side_effect=analyze):
+            with patch('verification.service.verify_case',
+                       side_effect=RuntimeError('no verify here')):
+                runner.run_case(entry, base,
+                                self.results / run['run_id'],
+                                run['run_id'], 'dev')
+        self.assertEqual(seen.get('check'), 'false')
+        self.assertNotIn('AGENT_CIRCUIT_CHECK', os.environ)
+
+
 if __name__ == '__main__':
     unittest.main()

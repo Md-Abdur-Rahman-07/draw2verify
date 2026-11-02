@@ -216,13 +216,49 @@ def _run_one(module, ctx, report, case):
     return _normalize(module.CHECK_ID, result)
 
 
+def _consume_stop_request(ctx):
+    """True when the user asked to stop; clears the flag (never mid-check)."""
+    try:
+        case = ctx.load_case()
+    except (ValueError, OSError):
+        return False
+    if case.get('stop_requested') is True:
+        case['stop_requested'] = False
+        ctx.save_case(case)
+        return True
+    return False
+
+
+def _not_run_result(module, stopped):
+    issues = []
+    if stopped:
+        issues.append({
+            'issue_id': f'{module.CHECK_ID}-001',
+            'check_id': module.CHECK_ID, 'severity': 'warning',
+            'location': module.CHECK_ID,
+            'message': 'Stopped by the user before all checks ran',
+            'evidence': [],
+            'requested_action': 'Re-run verification to run every check.'})
+    return {'check_id': module.CHECK_ID, 'status': 'not_run',
+            'issues': issues, 'notes': []}
+
+
 def _run_phases(ctx, report, case):
     results = []
     model = _verifier_model()
+    stopped = False
+    announced = False
     for step, uses_model, modules in PHASES:
         _set_activity(ctx, step, model if uses_model else None)
         for module in modules:
+            if not stopped:
+                stopped = _consume_stop_request(ctx)
+            if stopped:
+                results.append(_not_run_result(module, not announced))
+                announced = True
+                continue
             results.append(_run_one(module, ctx, report, case))
+    _consume_stop_request(ctx)
     return results
 
 

@@ -721,3 +721,289 @@ class EvalScoredTextTests(ImprovementsCase):
         self.assertNotIn('scoring comes next', page)
         script = self.asset('app.js')
         self.assertIn("r.scores?' - scored':' - Not scored yet'", script)
+
+
+class StopButtonTests(ImprovementsCase):
+    def test_stop_button_and_wording(self):
+        page = self.page()
+        self.assertIn('id="stop"', page)
+        self.assertIn('>Stop</button>', page)
+        script = self.asset('app.js')
+        for marker in ("api('/api/cases/'+current.id+'/stop',{})",
+                       "$('stop').hidden=!busy",
+                       'Paused: stopped by you. Press Continue to resume.',
+                       'Verification stopped: inconclusive.',
+                       'stoppedVerification'):
+            self.assertIn(marker, script)
+
+
+class NotACircuitUiTests(ImprovementsCase):
+    def test_not_a_circuit_words(self):
+        script = self.asset('app.js')
+        for marker in ("'✕ Not a circuit'",
+                       "This image doesn't look like a circuit drawing: ",
+                       'Please upload a circuit sketch or photo.',
+                       "||s==='not_a_circuit'"):
+            self.assertIn(marker, script)
+
+
+class BusyUiTests(ImprovementsCase):
+    def test_busy_buttons_and_label(self):
+        script = self.asset('app.js')
+        for marker in ('BUSY_LABELS', 'paintBusyButtons', 'lastAction',
+                       'Analyzing…', 'Verifying…', 'Continuing…',
+                       'setMicBusy', "s.className='spinner'"):
+            self.assertIn(marker, script)
+        css = self.asset('style.css')
+        for marker in ('.spinner', '@keyframes spin', 'button.busy',
+                       'border-radius: 999px'):
+            self.assertIn(marker, css)
+
+
+class DeleteButtonTests(ImprovementsCase):
+    def test_delete_cross_and_inline_confirm(self):
+        script = self.asset('app.js')
+        for marker in ("del.className='history-x'", "del.textContent='×'",
+                       "del.setAttribute('aria-label','Delete case')",
+                       "Delete this case and all its files? This cannot be "
+                       "undone."):
+            self.assertIn(marker, script)
+        self.assertIn('.history-x', self.asset('style.css'))
+
+
+class ToneTests(ImprovementsCase):
+    def test_tone_css_variables(self):
+        css = self.asset('style.css')
+        for marker in ('--tone-ok-bg', '--tone-ok-text', '--tone-warn-bg',
+                       '--tone-warn-text', '--tone-bad-bg', '--tone-bad-text',
+                       '--tone-idle-bg', '--tone-idle-text', '.chip.tone-ok',
+                       '.chip.tone-warn', '.chip.tone-bad',
+                       '.chip.tone-idle'):
+            self.assertIn(marker, css)
+
+    @unittest.skipUnless(HAS_NODE, 'node is required')
+    def test_tone_mapping_with_node(self):
+        script = self.asset('app.js')
+        match = re.search(r'^function statusTone\(s\)\{.*$', script, re.M)
+        self.assertIsNotNone(match)
+        probe = (match.group(0) +
+                 '\nconsole.log(JSON.stringify({'
+                 "verified: statusTone('verified'),"
+                 "running: statusTone('running'),"
+                 "verifying: statusTone('verifying'),"
+                 "draft: statusTone('draft_ready'),"
+                 "answer: statusTone('needs_input'),"
+                 "paused: statusTone('paused'),"
+                 "failed: statusTone('verification_failed'),"
+                 "review: statusTone('needs_human_review'),"
+                 "circuit: statusTone('not_a_circuit'),"
+                 "fresh: statusTone('new')}));")
+        proc = subprocess.run(['node', '-e', probe], capture_output=True,
+                              text=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(
+            json.loads(proc.stdout),
+            {'verified': 'tone-ok', 'running': 'tone-warn',
+             'verifying': 'tone-warn', 'draft': 'tone-warn',
+             'answer': 'tone-warn', 'paused': 'tone-warn',
+             'failed': 'tone-bad', 'review': 'tone-bad',
+             'circuit': 'tone-bad', 'fresh': 'tone-idle'})
+
+
+class EvalSidebarPageTests(ImprovementsCase):
+    def test_evaluation_sidebar_hides_eval_cases(self):
+        script = self.asset('app.js')
+        for marker in ("location.pathname==='/evaluation'",
+                       "closest('label').hidden=onEval",
+                       'onEval?false'):
+            self.assertIn(marker, script)
+
+
+class Batch2GoalLabelTests(ImprovementsCase):
+    def test_goal_css_classes(self):
+        css = self.asset('style.css')
+        for marker in ('.chip.goal-met', '.chip.goal-unmet',
+                       '.chip.goal-idle', 'var(--tone-ok-bg)',
+                       'var(--tone-bad-bg)', 'var(--tone-idle-bg)'):
+            self.assertIn(marker, css)
+
+    def test_goal_chips_used_at_every_site(self):
+        script = self.asset('app.js')
+        for marker in ("$('compare-goal-a').replaceChildren("
+                       'goalChip(r.original.goal_status))',
+                       "$('compare-goal-b').replaceChildren("
+                       'goalChip(chosen.goal_status))',
+                       "renderGoalLine($('report-outcome'),r)",
+                       'dso.append(', 'goalChip('):
+            self.assertIn(marker, script)
+
+    @unittest.skipUnless(HAS_NODE, 'node is required')
+    def test_goal_tone_mapping_with_node(self):
+        script = self.asset('app.js')
+        match = re.search(r'^function goalTone\(s\)\{.*$', script, re.M)
+        self.assertIsNotNone(match)
+        probe = (match.group(0) +
+                 '\nconsole.log(JSON.stringify(['
+                 "goalTone('met'),goalTone('not_met'),"
+                 "goalTone('not_applicable'),goalTone('undetermined'),"
+                 "goalTone('bogus')]));")
+        proc = subprocess.run(['node', '-e', probe], capture_output=True,
+                              text=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout),
+                         ['goal-met', 'goal-unmet', 'goal-idle', 'goal-idle',
+                          'goal-idle'])
+
+
+class Batch2UsageCardTests(ImprovementsCase):
+    def test_usage_cards_markup_and_css(self):
+        page = self.page()
+        self.assertIn('id="step-usage-models" class="usage-cards"', page)
+        css = self.asset('style.css')
+        for marker in ('.usage-cards', '.usage-card',
+                       '.usage-card.usage-total', 'flex-wrap: wrap'):
+            self.assertIn(marker, css)
+
+    def test_usage_cards_rendered_with_total_first(self):
+        script = self.asset('app.js')
+        for marker in ('renderUsageCards(', "usageCard('Total'",
+                       "' usage-total'", 'usageByModel(c)'):
+            self.assertIn(marker, script)
+
+    @unittest.skipUnless(HAS_NODE, 'node is required')
+    def test_usage_card_shape_with_node(self):
+        script = self.asset('app.js')
+        lines = []
+        for name in ('fmtNum', 'fmtDur', 'usageCard'):
+            match = re.search(r'^function %s\(.*$' % name, script, re.M)
+            self.assertIsNotNone(match, name)
+            lines.append(match.group(0))
+        probe = ('\n'.join(lines) +
+                 '\nglobal.document = {createElement: t => '
+                 '({tag: t, className: "", textContent: "", kids: [], '
+                 'append(...k) { this.kids.push(...k); }})};'
+                 '\nconst card = usageCard("Total", {calls: 3, '
+                 'total_tokens: 100, cached_input_tokens: 5, '
+                 'duration_s: 65}, true);'
+                 '\nconsole.log(JSON.stringify([card.className, '
+                 'card.kids[0].tag, card.kids[0].textContent, '
+                 'card.kids[1].textContent]));')
+        proc = subprocess.run(['node', '-e', probe], capture_output=True,
+                              text=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout),
+                         ['usage-card usage-total', 'strong', 'Total',
+                          '3 calls · 100 tokens · 5 cached · 1:05'])
+
+
+class Batch2StepHeadTests(ImprovementsCase):
+    def test_step_head_markup(self):
+        page = self.page()
+        for marker in ('<div class="step-head">'
+                       '<h4>1 · Analysis</h4>',
+                       '<span id="step-analysis-status"></span></div>',
+                       '<div class="step-head">'
+                       '<h4>2 · Verification</h4>',
+                       '<span id="step-verification-overall"></span></div>',
+                       '.step-head'):
+            self.assertIn(marker, page + self.asset('style.css'))
+
+    def test_overall_rendered_as_status_label(self):
+        script = self.asset('app.js')
+        self.assertIn("overallLabel($('step-verification-overall')",
+                      script)
+        self.assertIn("'chip '+overallTone(val)", script)
+
+    @unittest.skipUnless(HAS_NODE, 'node is required')
+    def test_overall_tone_mapping_with_node(self):
+        script = self.asset('app.js')
+        match = re.search(r'^function overallTone\(s\)\{.*$', script, re.M)
+        self.assertIsNotNone(match)
+        probe = (match.group(0) +
+                 '\nconsole.log(JSON.stringify(['
+                 "overallTone('passed'),overallTone('failed'),"
+                 "overallTone('inconclusive'),overallTone('other')]));")
+        proc = subprocess.run(['node', '-e', probe], capture_output=True,
+                              text=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout),
+                         ['tone-ok', 'tone-bad', 'tone-warn', 'tone-warn'])
+
+
+class Batch2BannerTests(ImprovementsCase):
+    def test_banner_compact_css(self):
+        css = self.asset('style.css')
+        for marker in ('width: fit-content', '.banner.tone-ok',
+                       '.banner.tone-warn', '.banner.tone-bad'):
+            self.assertIn(marker, css)
+
+    def test_banner_class_set_per_status(self):
+        script = self.asset('app.js')
+        self.assertIn("$('report-banner').className='banner '+bannerTone(c)",
+                      script)
+
+    @unittest.skipUnless(HAS_NODE, 'node is required')
+    def test_banner_tone_mapping_with_node(self):
+        script = self.asset('app.js')
+        match = re.search(r'^function bannerTone\(c\)\{.*$', script, re.M)
+        self.assertIsNotNone(match)
+        probe = (match.group(0) +
+                 '\nconsole.log(JSON.stringify(['
+                 "bannerTone({status:'verified'}),"
+                 "bannerTone({status:'draft_ready'}),"
+                 "bannerTone({status:'verification_inconclusive'}),"
+                 "bannerTone({status:'verification_failed'}),"
+                 "bannerTone({status:'needs_human_review'})]));")
+        proc = subprocess.run(['node', '-e', probe], capture_output=True,
+                              text=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout),
+                         ['tone-ok', 'tone-warn', 'tone-warn', 'tone-bad',
+                          'tone-bad'])
+
+
+class Batch2CompareLayoutTests(ImprovementsCase):
+    def test_sim_wrap_markup(self):
+        page = self.page()
+        self.assertIn('<div id="compare-sim-wrap">'
+                      '<h3>Simulation comparison</h3>', page)
+
+    def test_sim_wrap_hidden_without_alternative(self):
+        script = self.asset('app.js')
+        self.assertIn("$('compare-sim-wrap').hidden=true;"
+                      'placeSimResults(true)', script)
+        self.assertIn("$('compare-sim-wrap').hidden=false;"
+                      'placeSimResults(false)', script)
+
+    def test_sim_results_move_to_side_column(self):
+        script = self.asset('app.js')
+        for marker in ('function placeSimResults(side)',
+                       "getElementById('compare-col-results')",
+                       "col.append($('plot-sim').parentElement,$('plot'))",
+                       "art.append($('plot-sim').parentElement,$('plot'))"):
+            self.assertIn(marker, script)
+
+
+class Batch2TurnTextTests(ImprovementsCase):
+    def test_step_turns_uses_turn_text(self):
+        script = self.asset('app.js')
+        self.assertIn('turnText(used,limit,c.correction_count||0)', script)
+
+    @unittest.skipUnless(HAS_NODE, 'node is required')
+    def test_turn_text_wording_with_node(self):
+        script = self.asset('app.js')
+        match = re.search(r'^function turnText\(.*$', script, re.M)
+        self.assertIsNotNone(match)
+        probe = (match.group(0) +
+                 '\nconsole.log(JSON.stringify(['
+                 'turnText(17,15,1),turnText(17,15,0),turnText(10,30,0),'
+                 "turnText(5,'?',0)]));")
+        proc = subprocess.run(['node', '-e', probe], capture_output=True,
+                              text=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(
+            json.loads(proc.stdout),
+            ['Model turns: 17 in total (limit 15 per round)',
+             'Model turns: 17 in total (limit 15 per round)',
+             'Model turns: 10 of 30',
+             'Model turns: 5 of ?'])
