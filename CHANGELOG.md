@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-02 — Improvements branch: docs, pitch, provenance, two UI texts
+No API calls; no behaviour changes except two UI text fixes. Removed
+legacy_reference/ (unreferenced) and its handbook mention. Blind
+schematic caption and unknown values now read "Drawn from Muse
+Wonder's blind reading..." and "?" without a unit. README: new pitch
+title and intro, screenshots section, "Built during the hackathon"
+provenance, Design choices, Roadmap, hand-drawn test-image sentence
+(also in seeds/README.md and seed_docs/SEED_SETUP.md). Demo script
+rewritten for a ~3 minute video. 525/525 offline tests pass.
+
 ## 2026-11-02 — Improvements branch: blind reading visible in the UI
 No API calls; no agent/verifier/comparison/simulation/runner/scorer
 changes. New read-only GET /api/cases/<id>/blind-reading (reading,

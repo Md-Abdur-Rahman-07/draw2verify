@@ -81,7 +81,7 @@ function labelFor(comp) {
   if (sub === null) {
     if (comp && typeof comp.model === 'string' && comp.model) sub = comp.model;
     else if (comp && comp.value === null && BASE_UNIT[comp.type]) {
-      sub = '? ' + BASE_UNIT[comp.type];
+      sub = '?';
     } else sub = PRETTY_TYPE[(comp && comp.type)] || '?';
   }
   return { id: id, sub: sub };
@@ -570,8 +570,9 @@ function draw(container, graph, opts) {
   var vtext = (plan.version === undefined || plan.version === null)
     ? '?' : plan.version;
   svg.append(el('text', { x: 30, y: plan.captionY, 'class': 'sch-text sch-muted' },
-    'Drawn automatically from graph v' + vtext + '. ' +
-    'Layout is schematic, not a copy of your drawing.'));
+    options.caption ||
+    ('Drawn automatically from graph v' + vtext + '. ' +
+    'Layout is schematic, not a copy of your drawing.')));
   plan.unplaced.forEach(function (u, i) {
     var cid = (u.comp && u.comp.id) || '?';
     svg.append(el('text', { x: 30, y: plan.captionY + 24 + i * 18,

@@ -671,9 +671,12 @@ class BlindPanelTests(ImprovementsCase):
 
     def test_schematic_emphasis_markers(self):
         script = self.asset('schematic.js')
-        for marker in ('options.emphasize', 'options.tags', 'sch-emph'):
+        for marker in ('options.emphasize', 'options.tags', 'sch-emph',
+                       'options.caption'):
             self.assertIn(marker, script)
         self.assertIn('.sch-emph', self.asset('style.css'))
+        self.assertIn("Drawn from Muse Wonder's blind reading.",
+                      self.asset('app.js'))
 
     @unittest.skipUnless(HAS_NODE, 'node is required')
     def test_blind_graph_conversion_with_node(self):
@@ -701,7 +704,7 @@ class BlindPanelTests(ImprovementsCase):
         self.assertEqual(out['r1']['value'], 10000)
         self.assertEqual(out['r1']['nodes'], ['n1', 'n0'])
         self.assertEqual(out['ground'], 'n0')
-        self.assertEqual(out['c1sub'], '? F')
+        self.assertEqual(out['c1sub'], '?')
 
 
 class EvalScoredTextTests(ImprovementsCase):

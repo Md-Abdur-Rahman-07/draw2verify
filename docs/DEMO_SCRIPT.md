@@ -1,91 +1,57 @@
-# Draw2Verify demo script (3 minutes)
+# Draw2Verify demo video script (~3 minutes)
 
-Setup before the demo: the server is running (`python app.py`), the browser
-is open at http://127.0.0.1:5000, and the demo images are at hand in
-`seeds/images/dev/`. Keep this pace: about 30 seconds per beat.
+Pitch line (open with this, on camera or as a title card): "Draw2Verify: an AI agent that won't give you an unverified circuit answer."
 
-## (a) 0:00 — Upload, speak, analyze
+Setup before recording: the server is running (`python app.py`), the browser is open at http://127.0.0.1:5000, and you have a real phone photo of a hand-drawn sketch (a loaded divider works best; avoid LED cases for this video). The phone photo is the honest input: a fresh sketch the app has never seen.
 
-Clicks:
+## 0:00 — Upload a real photo, ask by voice
 
-1. Drag `seeds/images/dev/dev_01_loaded_divider.png` into the upload zone
-   (check the preview appears).
-2. Click the mic icon inside the task box and say the task (watch your words
-   appear live in grey inside the box; they commit to normal text when you
-   stop): "With an ideal 12 V supply, explain why OUT is not 6 V at DC.
-   Propose an R1-only change to obtain 6 V, retaining both loads and the
-   capacitor."
-3. Click **Analyze circuit**. Watch the live status line above the buttons:
-   "Muse Spark analyzing · turn N of 30 · last turn … tokens".
+1. Drag the phone photo into the upload zone (show the preview).
+2. Click the mic icon in the task box and speak the task; show the words appearing live in grey and committing to normal text when you stop. Example: "With an ideal 12 V supply, explain why OUT is not 6 V at DC. Propose an R1-only change to obtain 6 V."
+3. Click **Analyze circuit**.
 
-Say: "I photograph a hand-drawn circuit, ask a question by voice, and one
-click starts the investigation. Muse Spark reads the drawing, asks when it
-is unsure, and builds an evidence-linked circuit graph with simulations."
+Say: "I photograph a hand-drawn sketch, ask by voice, and press one button. Muse Spark reads the drawing, asks when unsure, and grounds every claim in evidence and simulation."
 
-## (b) 0:50 — Overview, checklist, schematic, plot
+## 0:30 — The investigation (speed up)
 
-Clicks:
+Speed up the agent's turns in the edit (show the live "Muse Spark analyzing" status line briefly at normal speed first, then 4x until the draft lands). Show the overview, the checklist, the schematic, and the simulation plot settling into place.
 
-1. Point at the five-step overview card (Analysis, Verification, Design,
-   Usage, Downloads).
-2. Open the checklist: each item is supported by evidence.
-3. Show the auto-drawn schematic of the graph (a new layout, never a copy
-   of the photo).
-4. Show the Simulation results plot from the real ngspice run.
+Say (voiceover): "Spark builds an evidence-linked circuit graph and runs real ngspice simulations, cross-checked by an independent solver."
 
-Say: "Everything the agent claims is linked to evidence and simulation.
-The schematic is drawn from the reconstructed graph, and the plot comes
-from a real ngspice simulation, cross-checked by an independent solver."
+## 1:00 — Blind reading: Spark versus Wonder
 
-## (c) 1:30 — Verify result
+Open the Verification tab and show the blind-reading panel: Muse Spark's circuit next to Muse Wonder's blind reading, the per-component table, and the reader uncertainties.
 
-Clicks:
+Say: "Before anything is called verified, a second model re-reads the photo on its own. It never saw the task, the agent's graph, or its report. Agreement here is evidence, not proof."
 
-1. Click **Verify result**. Watch the status line change to
-   "Muse Wonder verifying".
-2. Open the Verification tab: all five checks pass — structure,
-   simulation, checklist, image, claims.
+## 1:25 — Verification catches an issue, correction fixes it
 
-Say: "A second model, Muse Wonder, now verifies independently: a blind
-second reading of the drawing, evidence and number checks, and a claims
-review. Verified here means supported by evidence and simulation."
+Click **Verify result**. Show "Muse Wonder verifying", then a failed check with its issue. Click **Continue with feedback**, let the agent fix the specific issue, and verify again to a pass.
 
-## (d) 2:00 — Compare, choose, download
+If no live catch happens during recording, cut to the saved D10 case instead: the claims judge flagged a finding there, the agent fixed it in a correction round, and the re-verification passed. Show the failed check, the fix, and the pass.
 
-Clicks:
+Say: "Verification is allowed to fail. Each issue goes back with feedback until the report earns a pass — at most three rounds, then it honestly says it needs human review."
 
-1. Open the **Compare & simulate** tab: the original gives OUT = 4 V
-   (the load parallels R2), while proposal A1 with R1 = 5 kOhm gives 6 V.
-2. Choose the proposal as the selected design.
-3. Download the three files: schematic PDF, parts CSV, simulation ZIP.
+## 2:00 — Compare, choose, download
 
-Say: "The original misses the goal, so the agent tested a proposal as a
-separate design. I keep the original honest, pick the tested proposal,
-and download its schematic, parts list, and full simulation archive."
+Open the **Compare & simulate** tab: the comparison table shows the original at 4 V against the proposal at 6 V. Choose the proposal and download the three files: schematic PDF, parts CSV, simulation ZIP.
 
-## (e) 2:30 — Asking user + evaluation page
+Say: "The original misses the goal, so the agent tested a separate proposal. I keep the original honest, pick the tested design, and download its schematic, parts list, and full simulation archive."
 
-Clicks:
+## 2:30 — Held-out results (10 seconds)
 
-1. Open a saved D10 case from the sidebar (`dev_10_unclear_value.png`):
-   the C1 value is smudged, so the agent asked the user instead of
-   guessing. Show the question and the answer box.
-2. Open the evaluation page: show the frozen held-out runs, per-case rows,
-   and scores (components 18/18 and connectivity 18/18 across the main
-   run plus the operational re-run; full numbers in
-   docs/EVALUATION_RESULTS.md).
+Show the evaluation page for 10 seconds: frozen held-out runs, per-case rows, and scores. Full numbers are in docs/EVALUATION_RESULTS.md.
 
-Say: "When the drawing is genuinely unreadable, the agent asks instead of
-guessing. And the evaluation page shows the frozen held-out runs with
-their scores — the agent never sees the answer keys."
+Say: "On twenty held-out circuits it never tuned on: components and connectivity 18 of 18, numbers 15 of 17. Answer keys reviewed and approved by the author; the agent never sees them."
+
+## 2:40 — Close
+
+Say: "Draw2Verify: sketch it, ask it, and don't ship the answer until a second mind has checked it." End card: repository link.
 
 ## Backup plan (if the network fails)
 
 Live analysis and verification need the model API. If the network drops:
 
 1. Say: "The live models need a connection, so I will show saved work."
-2. Open finished cases from the left sidebar: the D01 verified case
-   (overview, schematic, plot, five passing checks, Compare & simulate
-   with original 4 V vs proposal 6 V) and the D10 asked-user case.
-3. Show the evaluation page with the stored held-out results, and offer
-   the downloaded schematic PDF, parts CSV, and simulation ZIP from disk.
+2. Open finished cases from the left sidebar: a verified divider case (overview, blind-reading panel, five passing checks, Compare & simulate with the 4 V to 6 V table) and the saved D10 correction-round case.
+3. Show the evaluation page with the stored held-out results, and offer the downloaded schematic PDF, parts CSV, and simulation ZIP from disk.

@@ -1,6 +1,20 @@
-# Draw2Verify
+# Draw2Verify: an AI agent that won't give you an unverified circuit answer.
 
-Photograph a hand-drawn circuit and ask a question by text or voice. Muse Spark investigates: it reads the drawing, asks when unsure, builds an evidence-linked circuit graph, runs ngspice simulations, and tests proposals. Muse Wonder then verifies independently with a blind second reading of the image, evidence and number checks, and a claims review. Feedback rounds fix specific issues, and the user chooses the original or a tested proposal and downloads a schematic PDF, parts CSV, and simulation ZIP.
+You sketch or photograph a circuit and ask a question by text or voice. Muse Spark investigates and grounds every claim in evidence and ngspice simulations checked by an independent solver. Muse Wonder independently re-reads the drawing without seeing the agent's answer and reviews every claim. If anything is unsupported it goes back for correction, and it asks you instead of guessing.
+
+## Screenshots
+
+![Overview](docs/images/overview.png)
+*The overview card: analysis, verification, design, usage, and downloads at a glance.*
+
+![Blind reading](docs/images/blind-reading.png)
+*Muse Spark's circuit next to Muse Wonder's independent blind reading.*
+
+![Compare](docs/images/compare.png)
+*Original versus tested proposal, simulated side by side.*
+
+![Evaluation](docs/images/evaluation.png)
+*Frozen held-out runs with per-case scores.*
 
 ## How it works
 
@@ -28,11 +42,28 @@ A first-time user needs one click: upload the drawing, describe the task, and pr
 
 Model IDs live only in `.env` (see `.env.example`).
 
+## Built during the hackathon
+
+First commit 29 Oct 2026. At the start of the event the workflow design and a starter scaffold (folder layout, handbook and empty interfaces) were prepared with another AI assistant. All features were then built during the hackathon with Muse Code, 31 Oct - 2 Nov 2026:
+
+- 31 Oct: Meta API adapter and tools
+- 31 Oct: agentic loop
+- 31 Oct: independent verification
+- 31 Oct: feedback and tested alternatives
+- 1 Nov: UI and real-time voice
+- 1-2 Nov: exports and evaluation
+
+See [handbook/STATUS.md](handbook/STATUS.md) and [CHANGELOG.md](CHANGELOG.md) for the full build log.
+
+The Meta API request formats (text, image, tool calls and voice) were taken from Meta's API dashboard examples and documentation, and confirmed with small live probe calls.
+
+The Git author display name was corrected to the author's real name on 2 Nov 2026 (same email, dates and content).
+
 ## Evaluation summary
 
 Full results: [docs/EVALUATION_RESULTS.md](docs/EVALUATION_RESULTS.md).
 
-We tested Draw2Verify on 20 held-out circuit test images it had never been tuned on, plus 10 development images used for practice. The agent and the verifier never see the answer keys; a separate scorer compares the saved outputs afterwards. The answer keys were prepared with assistant help and were reviewed and approved by the project author (Abdur Rahman Eshan) on 2026-10-31.
+We tested Draw2Verify on 20 held-out circuit test images it had never been tuned on, plus 10 development images used for practice. The test images were hand-drawn by the author (Abdur Rahman Eshan). The agent and the verifier never see the answer keys; a separate scorer compares the saved outputs afterwards. The answer keys were prepared with assistant help and were reviewed and approved by the project author (Abdur Rahman Eshan) on 2026-10-31.
 
 Headline numbers, copied from the results document:
 
@@ -150,12 +181,24 @@ Draw2Verify/
 - Hardware testing: "verified" means supported by evidence and simulation, not measured on hardware.
 - Multi-user hosting: the local server is single-user with no accounts or access control.
 
+## Design choices
+
+1. AI for reading and reasoning, deterministic code for numbers. Simulations run in ngspice and are cross-checked by an independent pure-Python solver; the second calculator is deterministic code, not another AI call, so a wrong number cannot simply be agreed with by a second guess.
+2. The blind second reading is done by a different Meta model (Muse Wonder), which never sees the task, the agent's graph, or its report.
+3. SAM 3.1 was evaluated in the Meta playground; it did not reliably segment thin hand-drawn lines and resistor symbols, so the design uses Muse Spark crop inspection plus a blind Muse Wonder reading instead.
+
 ## Known limitations
 
 - Supported scope only: loaded resistor networks, RC timing/filter circuits, and LED current limiting with explicit models. Other circuits are identified as unsupported.
 - Single local user, one analysis job at a time.
 - Schematic auto-layout suits small circuits; wide drawings shrink to fit.
 - Measurement limits of the held-out runs (sample size, clean drawings, author-reviewed keys) are listed under Evaluation summary above.
+
+## Roadmap
+
+- Op-amps and transistors.
+- A second physics check for LED/diode circuits.
+- A real-photo test set.
 
 ## License
 

@@ -278,6 +278,32 @@ Pending: held-out run, README and demo.
 Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
 logic changes on this branch; UI text via textContent only.
 
+2026-11-02: docs, pitch, provenance, two UI texts. No API calls; no
+behaviour changes except the two UI text fixes. Removed
+legacy_reference/ via git rm (nothing imports it) and reworded its
+mention in handbook/MUSE_CODE_PROMPTS.md. UI: blind-reading
+schematic caption ("Drawn from Muse Wonder's blind reading. Layout
+is schematic, not a copy of the drawing.") via a schematic caption
+option, and unknown values shown as "?" without a unit.
+README: pitch title/intro, screenshots section
+(docs/images/*.png still to be captured), "Built during the
+hackathon" provenance (first commit 29 Oct 2026, scaffold note,
+31 Oct - 2 Nov 2026 milestone list, API-format and author-name
+notes), Design choices (deterministic numbers, blind reading,
+SAM 3.1 playground note), Roadmap, hand-drawn test-image sentence
+(also seeds/README.md, seed_docs/SEED_SETUP.md).
+docs/DEMO_SCRIPT.md rewritten for a ~3 minute video (pitch open,
+phone photo, voice, sped-up turns, blind panel, catch-and-fix with
+D10 fallback, compare table, downloads, 10 s of held-out results,
+no LED cases, network backup kept).
+Files: legacy_reference/ deleted, ui/static/schematic.js,
+ui/static/app.js, tests/test_ui_improvements.py (markers + "?"
+expectation), README.md, docs/DEMO_SCRIPT.md,
+docs/images/.gitkeep, seeds/README.md, seed_docs/SEED_SETUP.md,
+handbook/MUSE_CODE_PROMPTS.md, handbook/STATUS.md, CHANGELOG.md.
+Tests: 525 offline tests pass,
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
 2026-11-02: blind second reading visible in the UI. No API calls.
 New read-only GET /api/cases/<id>/blind-reading returns the stored
 reading (components, nodes, ground_node, uncertainties), model,

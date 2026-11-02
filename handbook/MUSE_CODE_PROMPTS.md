@@ -9,7 +9,7 @@ against the existing interfaces, with fake-model tests. Do not implement a fixed
 Use tool stubs to test boundaries, never dummy successful tool results in live mode. Update handbook.
 ## Session 3: tools
 Read handbook/03_TOOLS_AND_SIMULATION.md. Implement tools in small tested milestones, beginning with
-evidence and versioned graphs. Port useful logic from legacy_reference after reviewing limitations.
+evidence and versioned graphs, guided by the handbook contracts and limitations.
 Then add supported ngspice analyses and real sampled plots. Keep unclear circuits explicit.
 ## Session 4: independent verifier
 Read handbook/04_VERIFICATION.md and verification/system_instruction.md. Implement checklist,

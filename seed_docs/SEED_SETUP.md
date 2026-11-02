@@ -1,6 +1,6 @@
 # Draw2Verify seed pack — 2026-10-31 v1
 
-This pack contains the 30 supplied circuit images, 30 user tasks, and 30 reference JSON files: 10 development cases and 20 held-out evaluation cases. Original image bytes and filenames are preserved. No Meta API calls were used to prepare this pack.
+This pack contains the 30 supplied circuit images, 30 user tasks, and 30 reference JSON files: 10 development cases and 20 held-out evaluation cases. Original image bytes and filenames are preserved. No Meta API calls were used to prepare this pack. The test images were hand-drawn by the author (Abdur Rahman Eshan).
 
 ## Install into the starter
 
