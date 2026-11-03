@@ -62,14 +62,13 @@
 </section>
 <section id="case-view" aria-label="Open case" hidden>
 <article class="case-header">
-<div class="row"><h2 id="case-title">Circuit analysis</h2></div>
+<div class="row"><h2 id="case-title">Circuit analysis</h2><span id="status" class="chip status-big">– Not started</span></div>
 <div class="case-head">
 <button id="original" class="photo" type="button" aria-label="Circuit photograph: activate to view larger">No photograph yet</button>
 <div>
 <p id="image-name" class="muted"></p>
 <h3>Task</h3>
 <p id="task-text">Start a new analysis, or open a saved one.</p>
-<p><span id="status" class="chip">– Not started</span></p>
 <p id="working-line" class="statusline" hidden></p>
 <button id="stop" type="button" hidden>Stop</button>
 <div class="actions">
@@ -79,7 +78,7 @@
 </div>
 <p id="action-error" class="error" role="alert"></p>
 <p id="correction-round" class="muted"></p>
-<p class="muted">The verifier is separate from the analyzing agent. A draft is not independently checked.</p>
+<p class="muted header-note">The verifier is separate from the analyzing agent. A draft is not independently checked.</p>
 </div>
 </div>
 <div id="clarification" hidden>

@@ -131,13 +131,12 @@ class StepOrderTests(Batch6Page):
 class HeaderColumnTests(Batch6Page):
     def test_actions_status_note_in_right_column(self):
         page = self.page()
-        head = page.index('class="case-head"')
         clarify = page.index('id="clarification"')
-        order = ['id="task-text"', 'id="status"', 'id="working-line"',
+        order = ['id="case-title"', 'id="status"', 'class="case-head"',
+                 'id="task-text"', 'id="working-line"',
                  'id="investigate"', 'id="verify"', 'id="continue"',
                  'The verifier is separate', 'id="clarification"']
         positions = [page.index(m) for m in order]
-        self.assertLess(head, positions[0])
         for first, second in zip(positions, positions[1:]):
             self.assertLess(first, second)
         self.assertLess(positions[-2], clarify)
@@ -170,6 +169,39 @@ class EvalCssTests(Batch6Page):
         head = runs[:runs.index('}')]
         self.assertIn('list-style: none', head)
         self.assertIn('padding: 0', head)
+
+
+class Step74HeaderTests(Batch6Page):
+    def test_status_chip_in_title_row_and_enlarged(self):
+        page = self.page()
+        row = page[page.index('<div class="row">'):
+                   page.index('class="case-head"')]
+        self.assertIn('id="case-title"', row)
+        self.assertIn('id="status" class="chip status-big"', row)
+        self.assertNotIn('id="status"',
+                         page[page.index('id="task-text"'):
+                              page.index('id="working-line"')])
+        script = self.asset('app.js')
+        self.assertIn("'chip status-big '+statusTone(chipStatus)", script)
+        css = self.asset('style.css')
+        big = css[css.index('.status-big'):]
+        head = big[:big.index('}')]
+        for marker in ('font-size: 15px', 'padding: 6px 14px',
+                       'font-weight: 600', 'border-radius: 999px'):
+            self.assertIn(marker, head)
+
+    def test_empty_lines_collapse_note_close(self):
+        page = self.page()
+        self.assertIn('class="muted header-note">The verifier is separate',
+                      page)
+        css = self.asset('style.css')
+        self.assertIn('#action-error:empty', css)
+        self.assertIn('#correction-round:empty', css)
+        collapse = css[css.index('#action-error:empty'):]
+        head = collapse[:collapse.index('}')]
+        self.assertIn('display: none', head)
+        note = css[css.index('.header-note'):]
+        self.assertIn('margin-top: 8px', note[:note.index('}')])
 
 
 class OverallWordingTests(Batch6Page):

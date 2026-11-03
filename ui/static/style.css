@@ -306,6 +306,23 @@ font-weight: 500;
   color: var(--tone-idle-text);
 }
 
+.status-big {
+  font-size: 15px;
+  padding: 6px 14px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+#action-error:empty,
+#correction-round:empty {
+  display: none;
+  margin: 0;
+}
+
+.header-note {
+  margin-top: 8px;
+}
+
 .report-head {
   display: flex;
   align-items: center;
@@ -688,19 +705,19 @@ dialog::backdrop {
 .how-step p {
   margin: 2px 0 0;
 }
-
 .how-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--primary-bg);
-  color: var(--primary-text);
-  font-size: 13px;
-  font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--primary-bg);
+    color: var(--primary-text);
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 5px;
 }
 
 .model-tag {
@@ -1364,8 +1381,13 @@ button.proof-chip {
   font-size: 14px;
   white-space: nowrap;
   cursor: pointer;
+      max-width: 250px;
 }
+input[type="radio"]{
 
+    width: 25px;
+
+}
 .design-opt.selected {
   background: var(--surface-raised);
 }
