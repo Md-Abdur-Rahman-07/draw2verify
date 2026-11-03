@@ -451,6 +451,8 @@ def graph(case_id):
     if not path.is_file(): return jsonify(error='No graph version yet'), 404
     return jsonify(json.loads(path.read_text(encoding='utf-8')))
 _SIM_ID = re.compile(r'\A[0-9a-f]{16}\Z')
+_EVIDENCE_ID = re.compile(r'\AE[0-9]+\Z')
+_SHA256 = re.compile(r'\A[0-9a-f]{64}\Z')
 _PLOT_POINTS = 2000
 
 
@@ -742,6 +744,70 @@ def simulation(case_id, sim_id):
         vectors=vectors)
 
 
+@app.get('/api/cases/<case_id>/evidence/<eid>')
+def evidence_detail(case_id, eid):
+    if not _EVIDENCE_ID.match(eid or ''):
+        raise ValueError('Invalid evidence ID')
+    load(case_id)
+    ctx = ToolContext(case_id)
+    path = ctx.resolve('evidence', eid + '.json')
+    if not path.is_file():
+        return jsonify(error='Unknown evidence'), 404
+    try:
+        record = json.loads(path.read_text(encoding='utf-8'))
+    except ValueError:
+        return jsonify(error='Unknown evidence'), 404
+    if not isinstance(record, dict):
+        return jsonify(error='Unknown evidence'), 404
+    question = record.get('question')
+    if not isinstance(question, str):
+        question = None
+    uncertainty = record.get('uncertainty')
+    if uncertainty is not None and not isinstance(uncertainty, str):
+        uncertainty = None
+    has_crop = False
+    sha = record.get('crop_sha256')
+    if isinstance(sha, str) and _SHA256.match(sha):
+        try:
+            crop_path = ctx.resolve('evidence', 'crops', sha + '.png')
+        except ToolError:
+            crop_path = None
+        if crop_path is not None and crop_path.is_file():
+            has_crop = True
+    return jsonify(id=record.get('id', eid), kind=record.get('kind'),
+                   observation=record.get('observation'),
+                   confidence=record.get('confidence'),
+                   uncertainty=uncertainty, question=question,
+                   has_crop=has_crop)
+
+
+@app.get('/api/cases/<case_id>/evidence/<eid>/crop')
+def evidence_crop(case_id, eid):
+    if not _EVIDENCE_ID.match(eid or ''):
+        raise ValueError('Invalid evidence ID')
+    load(case_id)
+    ctx = ToolContext(case_id)
+    path = ctx.resolve('evidence', eid + '.json')
+    if not path.is_file():
+        return jsonify(error='Unknown evidence'), 404
+    try:
+        record = json.loads(path.read_text(encoding='utf-8'))
+    except ValueError:
+        return jsonify(error='Unknown evidence'), 404
+    if not isinstance(record, dict):
+        return jsonify(error='Unknown evidence'), 404
+    sha = record.get('crop_sha256')
+    if not isinstance(sha, str) or not _SHA256.match(sha):
+        return jsonify(error='No crop image for this evidence'), 404
+    try:
+        crop_path = ctx.resolve('evidence', 'crops', sha + '.png')
+    except ToolError:
+        return jsonify(error='No crop image for this evidence'), 404
+    if not crop_path.is_file():
+        return jsonify(error='No crop image for this evidence'), 404
+    return send_file(crop_path, mimetype='image/png')
+
+
 @app.post('/api/cases/<case_id>/answer')
 def answer(case_id):
     with LOCK:
@@ -786,7 +852,7 @@ def export_file(case_id, name):
 def task(case_id):
     with LOCK:
         c=load(case_id)
-        if c['status'] not in ('new','needs_input'): raise ValueError('Create a new case to change a started task')
+        if c['status'] not in ('new','needs_input','needs_question'): raise ValueError('Create a new case to change a started task')
         c['task']=(request.get_json() or {}).get('task','').strip()[:10000]
         c['status']='new' if c['task'] else 'needs_input'
         return jsonify(save(c))
@@ -987,6 +1053,25 @@ def run_evaluation():
             max_tokens=data.get('max_tokens'))
         get_executor().submit(eval_runner.execute_run, run['run_id'])
         return jsonify(run), 202
+
+
+@app.post('/api/evaluation/stop')
+def stop_evaluation():
+    with LOCK:
+        active = eval_runner.active_run()
+        if active is None:
+            raise ValueError('No evaluation run is active')
+        target = _score_path(active)
+        run_path = target / 'run.json'
+        try:
+            run = json.loads(run_path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            raise ValueError('Unknown run')
+        if not isinstance(run, dict):
+            raise ValueError('Unknown run')
+        run['stop_requested'] = True
+        eval_runner._atomic_write_json(run_path, run)
+        return jsonify(run)
 
 
 @app.get('/api/evaluation/runs/<run_id>/scores')

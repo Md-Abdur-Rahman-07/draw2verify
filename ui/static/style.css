@@ -30,6 +30,8 @@
   --banner-text: #1a1a1a;
   --error-text: #1a1a1a;
   --error-border: #1a1a1a;
+  --verify-bg: #fff8e1;
+  --verify-border: #c9a227;
   --radius: 12px;
 }
 
@@ -1051,6 +1053,107 @@ svg.plot-bars {
   margin: 4px 0;
   font-size: 14px;
   font-weight: normal;
+}
+
+/* New analysis card: two columns on wide screens, one on narrow. */
+.new-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.new-left #dropzone {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 220px;
+}
+
+.new-right label {
+  margin-top: 0;
+}
+
+@media (max-width: 800px) {
+  .new-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Verification step card highlight. */
+.step.verify-highlight {
+  background: var(--verify-bg);
+  border-color: var(--verify-border);
+}
+
+.verify-details-wrap {
+  text-align: right;
+  margin-top: 8px;
+}
+
+.verify-details-wrap button {
+  margin: 0;
+  padding: 6px 12px;
+  min-height: 36px;
+  font-size: 13px;
+}
+
+/* Findings: separate blocks with labels and proof chips. */
+.finding {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  background: var(--bg);
+}
+
+.finding .finding-kind,
+.finding .solver-chip {
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.proof-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+button.proof-chip {
+  border-radius: 999px;
+  font-size: 12px;
+  padding: 4px 12px;
+  min-height: 28px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.proof-panel {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: 8px;
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.proof-panel p {
+  margin: 6px 0;
+}
+
+.proof-panel img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+#step-design-alts div {
+  margin: 6px 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

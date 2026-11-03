@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-11-03 — Improvements branch: owner review batch 3
+No API calls in tests; verification, simulation, runner scoring
+and agent tools untouched; textContent only, no confirm/alert/
+prompt; desktop and phone kept. (1) Evaluation Stop button with
+POST /api/evaluation/stop setting run stop_requested and a
+"Stopping after the current case…" state. (2) Held-out inline
+confirmation, Development default. (3) Same single reader call
+adds task_kind/task_reason; unrelated-high pauses as
+needs_question with suggestions, general/unsure proceed.
+(4) Finding kind labels as rounded chips with solver-checked/
+not-applicable. (5) Clickable evidence/sim proof chips with new
+read-only evidence + crop routes (ids validated, no paths).
+(A) Two-column new-analysis card. (B) Numbered verification
+checks with explanations. (C) Overview chips name the runner.
+(D) Design lines with goal chip first, no list. (E) Findings as
+blocks, no list. (F) Pale-gold verification card with Details
+→ to the Verification tab. 606/606 offline tests pass (40 new).
+
 ## 2026-11-02 — Improvements branch: owner UI review, batch 2 (visual layout only)
 No API calls; no agent, verification, simulation, runner or scorer
 changes; text via textContent; phone and desktop layouts kept.

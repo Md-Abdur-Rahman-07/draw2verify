@@ -278,6 +278,51 @@ Pending: held-out run, README and demo.
 Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
 logic changes on this branch; UI text via textContent only.
 
+2026-11-03: owner review batch 3. No API calls in tests (network
+guard stays); verification checks, simulation, runner scoring and
+agent tools untouched; text via textContent, no confirm/alert/
+prompt; desktop and phone layouts kept.
+(1) Evaluation Stop button: "Stop evaluation" while a run is
+active; POST /api/evaluation/stop (X-Draw2Verify) sets
+stop_requested in the active run.json (runner already stops
+between cases, remainder "not run (stopped)"); UI shows
+"Stopping after the current case…" until it ends.
+(2) Held-out confirmation: Suite defaults to Development;
+starting Held-out shows the inline frozen-evaluation warning
+with [Start held-out run] [Cancel]; Development starts at once.
+(3) Meaningless-question check: the same single pre-analysis
+reader call also returns task_kind/task_reason; only unrelated
+with high confidence pauses as "needs_question" (light yellow)
+with suggestion buttons filling the task box; general_request
+and unsure/malformed/API-error proceed; AGENT_CIRCUIT_CHECK
+respected, runner keeps it off; task route allows editing in
+needs_question.
+(4) Finding labels as small rounded chips: Seen in drawing ·
+Muse Spark; Simulated · ngspice plus solver-checked/not
+applicable; Worked out · Muse Spark; Assumed · Muse Spark.
+(5) Clickable proof chips (evidence IDs, sims shortened to 8):
+evidence opens observation/kind/confidence/question plus the
+crop image via new read-only GET /api/cases/<id>/evidence/<E>
+and .../crop (ids validated, never file paths); sims show
+analysis/graph/status/measurements/solver verdict; empty proof
+omitted.
+(A) New analysis card is two columns on wide screens (drop
+zone left, question/task/button/help/voice right), one column
+on narrow. (B) Verification checks numbered 1-5 with plain
+bracket explanations; notes/issues under each. (C) Overview
+step-2 chips name the runner (deterministic / Muse Wonder).
+(D) Overview step-3 designs are div lines with the goal chip
+first, no list. (E) Report findings are separate blocks (bold
+ID, claim, label, chips), no list. (F) Step-2 card has a pale
+gold tint (CSS variables, AA contrast) and a bottom-right
+"Details →" button opening the Verification tab.
+Files: ui/app.py (stop + evidence routes, task status),
+agent/circuit_check.py, ui/static/app.js, ui/static/style.css,
+ui/templates/index.html, tests/test_review_batch3.py (40 new),
+README.md, handbook/STATUS.md, CHANGELOG.md.
+Tests: 606 offline tests pass (566 + 40),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
 2026-11-02: owner UI review, batch 2 (visual layout only). No API
 calls; no agent, verification, simulation, runner or scorer
 changes; text via textContent; phone and desktop layouts kept.

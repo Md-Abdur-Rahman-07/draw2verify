@@ -42,7 +42,7 @@ A first-time user needs one click: upload the drawing, describe the task, and pr
 
 Model IDs live only in `.env` (see `.env.example`).
 
-Before the first agent turn, one small reader call checks that the upload is a circuit drawing at all; only a high-confidence "not a circuit" verdict stops the analysis, and anything unsure proceeds normally. This check was added after the evaluation, so it never ran during the held-out measurements.
+Before the first agent turn, one small reader call checks that the upload is a circuit drawing at all; only a high-confidence "not a circuit" verdict stops the analysis, and anything unsure proceeds normally. The same single call also classifies the request: only a high-confidence unrelated question pauses with suggestions ("Explain this circuit", "Find the voltage at each node", "Check whether it meets a target"), vague requests proceed as explanation, and anything unsure proceeds normally. This check was added after the evaluation, so it never ran during the held-out measurements.
 
 ## Built during the hackathon
 

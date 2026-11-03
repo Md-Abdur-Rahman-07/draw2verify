@@ -34,23 +34,29 @@
 <article>
 <h2>New analysis</h2>
 <form id="upload">
+<div class="new-grid">
+<div class="new-left">
 <div id="dropzone" tabindex="0" role="button" aria-label="Circuit photograph: drag and drop an image here, or activate to browse">
 <input type="file" id="image-input" name="image" accept="image/png,image/jpeg,image/webp" hidden>
 <img id="preview" hidden alt="Selected circuit photograph preview">
 <p id="drop-hint">Drag and drop a circuit photo here, or click to browse.</p>
 <p id="file-name" class="muted"></p>
 </div>
-<p class="muted">PNG, JPG or WebP · up to 10 MB · up to 25 megapixels</p>
+<p class="muted">PNG, JPG or WebP · up to 10 MB</p>
+</div>
+<div class="new-right">
 <label for="task-input">Your question or goal</label>
 <div class="task-wrap">
 <textarea id="task-input" name="task" rows="4" placeholder="Why does OUT drop when I connect the load?"></textarea>
 <div id="task-mirror" aria-hidden="true" hidden></div>
 <button type="button" id="mic-btn" aria-label="Record voice instruction" title="Record voice instruction"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="1" width="6" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 9 a6 6 0 0 0 12 0 M10 15 v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </div>
-<p id="voice-status" class="muted" role="status"></p>
-<p id="voice-note" class="muted"></p>
 <div class="actions"><button class="primary" type="submit" id="investigate-new">Analyze circuit</button></div>
 <p class="muted">One click creates the case and starts the analysis.</p>
+<p id="voice-status" class="muted" role="status"></p>
+<p id="voice-note" class="muted"></p>
+</div>
+</div>
 </form>
 </article>
 </section>
@@ -67,6 +73,7 @@
 </div>
 <div id="clarification" hidden>
 <label>What should we analyze?<textarea id="clarify-text" rows="2"></textarea></label>
+<div id="question-suggestions" class="actions" hidden></div>
 <button id="save-task" type="button">Save task</button>
 </div>
 <div id="question-box" hidden>
@@ -95,18 +102,19 @@
 <p id="step-analysis-report"></p>
 <p id="step-analysis-report-note" class="muted"></p>
 </div>
-<div class="step">
+<div class="step verify-highlight">
 <div class="step-head"><h4>2 · Verification</h4>
 <span id="step-verification-overall"></span></div>
 <div id="step-checks"></div>
 <p id="step-verification-issues" class="muted"></p>
 <p id="step-verification-round" class="muted"></p>
 <p id="step-blind" class="muted"></p>
+<div class="verify-details-wrap"><button id="verify-details" type="button" aria-label="Open verification details">Details →</button></div>
 </div>
 <div class="step">
 <h4>3 · Design</h4>
 <p id="step-design-original"></p>
-<ul id="step-design-alts"></ul>
+<div id="step-design-alts"></div>
 <p id="step-design-selected" class="muted"></p>
 </div>
 <div class="step">
@@ -142,7 +150,7 @@
 <p id="report-summary-note" class="muted" hidden></p>
 <p id="report-outcome" class="muted"></p>
 <h3>Findings</h3>
-<ul id="report-findings"></ul>
+<div id="report-findings"></div>
 <h3>Assumptions</h3>
 <ul id="report-assumptions"></ul>
 <h3>Unresolved</h3>
@@ -279,10 +287,15 @@
 <article>
 <h2>Evaluate the same agent on reviewed cases</h2>
 <p>Prepared images and tasks go to the agent. Answer keys go only to the scorer after each run.</p>
-<label>Suite<select id="split"><option value="dev">Development</option><option value="heldout">Held-out</option></select></label>
+<label>Suite<select id="split"><option value="dev" selected>Development</option><option value="heldout">Held-out</option></select></label>
 <label>Case ids (optional, comma-separated)<input id="eval-cases" type="text" placeholder="D01, D04"></label>
 <label>Max tokens (optional)<input id="eval-max-tokens" type="number" min="1" step="1"></label>
 <button id="run-evaluation" type="button">Run evaluation</button>
+<button id="stop-evaluation" type="button" hidden>Stop evaluation</button>
+<div id="heldout-confirm" hidden>
+<p>This runs all 20 held-out cases and uses many tokens. Held-out results are the frozen evaluation; run only when the code is frozen. Continue?</p>
+<div class="actions"><button id="heldout-yes" type="button">Start held-out run</button><button id="heldout-no" type="button">Cancel</button></div>
+</div>
 <p id="eval-progress" role="status"></p>
 <p id="eval-totals" class="muted"></p>
 </article>
