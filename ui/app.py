@@ -1007,8 +1007,74 @@ def evaluation():
     runs = eval_runner.list_runs()
     for run in runs:
         run['scores'] = _scores_flag(run.get('run_id'))
+        for row in run.get('case_rows') or []:
+            if isinstance(row, dict):
+                row['live_case_exists'] = _live_case_exists(
+                    row.get('live_case_id'))
     return jsonify(scores=None, note='Not scored yet',
                    active=eval_runner.active_run(), runs=runs)
+
+
+def _live_case_exists(live_id):
+    if not isinstance(live_id, str):
+        return False
+    try:
+        return (directory(live_id) / 'case.json').is_file()
+    except (ValueError, OSError):
+        return False
+
+
+_SEED_CASE_ID = re.compile(r'\A[DE]\d{2}\Z')
+_SEED_IMAGE_TYPES = {'.png': 'image/png', '.jpg': 'image/jpeg',
+                     '.jpeg': 'image/jpeg', '.webp': 'image/webp'}
+
+
+def _sniff_image_type(path):
+    try:
+        with open(path, 'rb') as handle:
+            magic = handle.read(12)
+    except OSError:
+        return None
+    if magic.startswith(b'\x89PNG'):
+        return 'image/png'
+    if magic.startswith(b'\xff\xd8\xff'):
+        return 'image/jpeg'
+    if magic.startswith(b'RIFF') and magic[8:12] == b'WEBP':
+        return 'image/webp'
+    return None
+
+
+def _seed_manifest():
+    try:
+        data = json.loads(eval_runner.MANIFEST.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+@app.get('/api/evaluation/seed-image/<case_id>')
+def seed_image(case_id):
+    if not isinstance(case_id, str) or not _SEED_CASE_ID.match(case_id):
+        return jsonify(error='Unknown seed case'), 404
+    image = None
+    for entry in (_seed_manifest().get('cases') or []):
+        if isinstance(entry, dict) and entry.get('id') == case_id:
+            image = entry.get('image')
+            break
+    if not isinstance(image, str) or not image:
+        return jsonify(error='Unknown seed case'), 404
+    base = eval_runner.MANIFEST.parent.resolve()
+    try:
+        target = (base / image).resolve()
+        target.relative_to((base / 'images').resolve())
+    except (ValueError, OSError):
+        return jsonify(error='Unknown seed case'), 404
+    if target.suffix.lower() not in _SEED_IMAGE_TYPES \
+            or not target.is_file():
+        return jsonify(error='Unknown seed case'), 404
+    mimetype = _sniff_image_type(target) \
+        or _SEED_IMAGE_TYPES[target.suffix.lower()]
+    return send_file(target, mimetype=mimetype)
 
 
 _RUN_ID = re.compile(r'\A[A-Za-z0-9][A-Za-z0-9_.-]*\Z')

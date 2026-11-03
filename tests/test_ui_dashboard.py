@@ -135,7 +135,8 @@ class DashboardPageTests(unittest.TestCase):
                        'id="tab-verification"',
                        'id="tab-compare"', 'id="tab-usage"',
                        'id="tab-technical"', 'id="how-btn"',
-                       'id="how-analysis"', 'id="how-evaluation"',
+                       'id="how-analysis"',
+                       'What happens here',
                        'id="image-dialog"', 'id="image-full"',
                        '1 · Analysis', '2 · Verification',
                        '3 · Design', '4 · Downloads', '5 · Usage',
@@ -152,7 +153,7 @@ class DashboardPageTests(unittest.TestCase):
 
     def test_how_it_works_text(self):
         page = self.page()
-        for marker in ('How analysis works', 'How evaluation works',
+        for marker in ('How analysis works',
                        'Upload a photo and type or speak your question',
                        'reads the drawing, asks if unsure',
                        'simulations checked by an independent solver',
@@ -162,9 +163,12 @@ class DashboardPageTests(unittest.TestCase):
                        'Pick the original or a tested proposal in Downloads',
                        'Verified means supported by evidence and simulation, '
                        'not a hardware test.',
-                       'The agent and verifier never see the answer keys',
-                       'Scores appear here only after a real run'):
+                       'What happens here',
+                       'How to read the score',
+                       'Try it yourself',
+                       '30 test circuits hand-drawn by the author'):
             self.assertIn(marker, page)
+        self.assertNotIn('id="how-evaluation"', page)
 
     def test_demo_reachable_only_from_dialog(self):
         page = self.page()

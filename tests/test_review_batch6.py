@@ -45,13 +45,11 @@ class DialogCardTests(Batch6Page):
         self.assertIn('id="demo"', body)
         self.assertIn('id="how-analysis-close" class="primary"', body)
 
-    def test_evaluation_dialog_same_styling(self):
+    def test_evaluation_side_panel_replaces_dialog(self):
         page = self.page()
-        body = self.dialog(page, 'how-evaluation')
-        self.assertIn('class="how-steps"', body)
-        self.assertEqual(body.count('class="how-step"'), 4)
-        self.assertNotIn('<li>', body)
-        self.assertIn('id="how-evaluation-close" class="primary"', body)
+        self.assertNotIn('id="how-evaluation"', page)
+        self.assertIn('class="eval-side"', page)
+        self.assertIn('What happens here', page)
         css = self.asset('style.css')
         for marker in ('.how-steps', '.how-step', '.how-num',
                        '.model-tag', '.how-note'):

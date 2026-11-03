@@ -726,7 +726,7 @@ class EvalScoredTextTests(ImprovementsCase):
         self.assertIn('Select a scored run to see its score summary.', page)
         self.assertNotIn('scoring comes next', page)
         script = self.asset('app.js')
-        self.assertIn("r.scores?' - scored':' - Not scored yet'", script)
+        self.assertIn("sc.textContent=r.scores?'scored':'not scored'", script)
 
 
 class StopButtonTests(ImprovementsCase):

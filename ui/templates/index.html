@@ -270,21 +270,31 @@
 </section>
 </section>
 <section id="evaluation" hidden>
-<article>
-<h2>Evaluate the same agent on reviewed cases</h2>
-<p>Prepared images and tasks go to the agent. Answer keys go only to the scorer after each run.</p>
-<label>Suite<select id="split"><option value="dev" selected>Development</option><option value="heldout">Held-out</option></select></label>
-<label>Case ids (optional, comma-separated)<input id="eval-cases" type="text" placeholder="D01, D04"></label>
-<label>Max tokens (optional)<input id="eval-max-tokens" type="number" min="1" step="1"></label>
-<button id="run-evaluation" type="button">Run evaluation</button>
-<button id="stop-evaluation" type="button" hidden>Stop evaluation</button>
-<div id="heldout-confirm" hidden>
-<p>This runs all 20 held-out cases and uses many tokens. Held-out results are the frozen evaluation; run only when the code is frozen. Continue?</p>
-<div class="actions"><button id="heldout-yes" type="button">Start held-out run</button><button id="heldout-no" type="button">Cancel</button></div>
-</div>
-<p id="eval-progress" role="status"></p>
-<p id="eval-totals" class="muted"></p>
-</article>
+<div class="eval-layout">
+<aside class="eval-side" aria-label="About this page">
+<h2>What happens here</h2>
+<ul>
+<li>This page tests the same agent on circuits where the correct answer is known.</li>
+<li>30 test circuits hand-drawn by the author: 10 practice (Development) and 20 final test (Held-out).</li>
+<li>The agent and the verifier never see the correct answers.</li>
+<li>Before the final test the code is locked (frozen), so it cannot be adjusted to fit the answers.</li>
+<li>After a run, a separate scorer (plain rules, no AI) compares the results with the correct answers.</li>
+<li>Network or API problems are listed separately; they are not counted as wrong answers.</li>
+<li>Results are saved in the project (evaluation/results), so everyone sees the same numbers.</li>
+</ul>
+<h3>How to read the score</h3>
+<ul>
+<li>Parts found: did it find every component?</li>
+<li>Connections: did it connect them correctly?</li>
+<li>Numbers: do its voltages/currents match the answer?</li>
+<li>Wrong answers let through: wrong answers the verifier still approved (lower is better).</li>
+</ul>
+<h3>Try it yourself</h3>
+<ul>
+<li>Choose Development, type D01, click Run evaluation. It takes a few minutes and uses your Meta Model API key.</li>
+</ul>
+</aside>
+<div class="eval-main">
 <article>
 <h2>Measured results</h2>
 <p>Runs below show live workflow outcomes. Select a scored run to see its score summary.</p>
@@ -301,14 +311,17 @@
 <article id="eval-score" hidden>
 <h2>Score summary</h2>
 <p id="eval-score-note" class="muted"></p>
+<div id="eval-cards" class="score-cards"></div>
+<p id="eval-rerun" class="muted"></p>
+<p id="eval-tokens-words"></p>
 <div class="table-scroll">
 <table>
-<thead><tr><th>Dimension</th><th>All</th><th>Numerical</th><th>Clarification</th><th>Connectivity</th><th>Model-dependent</th></tr></thead>
+<thead><tr><th>Dimension</th><th>All</th><th>Number tasks</th><th>Asked a question</th><th>Connection tasks</th><th>Depends on model choice</th></tr></thead>
 <tbody id="eval-dim-rows"></tbody>
 </table>
 </div>
 <p id="eval-wrong"></p>
-<p id="eval-counts" class="muted"></p>
+<div id="eval-counts" class="muted"></div>
 <h3>Per-case scores</h3>
 <div class="table-scroll">
 <table>
@@ -317,6 +330,26 @@
 </table>
 </div>
 </article>
+<article>
+<h2>Run a new evaluation</h2>
+<p>Prepared images and tasks go to the agent. Answer keys go only to the scorer after each run.</p>
+<div class="suite-cards" role="radiogroup" aria-label="Suite">
+<label class="suite-card"><input type="radio" name="split" value="dev" checked><span><strong>Development</strong> — 10 practice cases</span></label>
+<label class="suite-card"><input type="radio" name="split" value="heldout"><span><strong>Held-out</strong> — 20 final-test cases</span></label>
+</div>
+<label>Only these cases (optional)<input id="eval-cases" type="text" placeholder="D01, D04"></label>
+<label>Token limit (optional) — the run stops if it uses more<input id="eval-max-tokens" type="number" min="1" step="1"></label>
+<button id="run-evaluation" type="button">Run evaluation</button>
+<button id="stop-evaluation" type="button" hidden>Stop evaluation</button>
+<div id="heldout-confirm" hidden>
+<p>This runs all 20 held-out cases and uses many tokens. Held-out results are the frozen evaluation; run only when the code is frozen. Continue?</p>
+<div class="actions"><button id="heldout-yes" type="button">Start held-out run</button><button id="heldout-no" type="button">Cancel</button></div>
+</div>
+<p id="eval-progress" role="status"></p>
+<p id="eval-totals" class="muted"></p>
+</article>
+</div>
+</div>
 </section>
 </div>
 </div>
@@ -339,16 +372,6 @@
 <p><button type="button" id="demo" class="linklike">See a sample walkthrough (no AI used)</button></p>
 <p class="muted">The demo is a synthetic walkthrough labelled DEMO. It runs no models and reads no photo.</p>
 <p><button type="button" id="how-analysis-close" class="primary">Close</button></p>
-</dialog>
-<dialog id="how-evaluation" aria-labelledby="how-evaluation-title">
-<h2 id="how-evaluation-title">How evaluation works</h2>
-<div class="how-steps">
-<div class="how-step"><span class="how-num" aria-hidden="true">1</span><div><strong>Same pipeline</strong><p>Evaluation runs the same agent and verifier on prepared test images and tasks.</p></div></div>
-<div class="how-step"><span class="how-num" aria-hidden="true">2</span><div><strong>Two suites</strong><p>Development cases help tune the system; held-out cases are the final test.</p></div></div>
-<div class="how-step"><span class="how-num" aria-hidden="true">3</span><div><strong>Blind scoring</strong><p>The agent and verifier never see the answer keys; the scorer compares each run to the key afterwards.</p></div></div>
-<div class="how-step"><span class="how-num" aria-hidden="true">4</span><div><strong>Honest scores</strong><p>Scores appear here only after a real run. Nothing is filled in by hand.</p></div></div>
-</div>
-<p><button type="button" id="how-evaluation-close" class="primary">Close</button></p>
 </dialog>
 <footer>Draw2Verify · saved locally · simulation assumptions and evidence must accompany conclusions</footer>
 <script src="/static/schematic.js"></script>

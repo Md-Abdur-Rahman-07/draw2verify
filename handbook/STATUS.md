@@ -278,6 +278,40 @@ Pending: held-out run, README and demo.
 Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
 logic changes on this branch; UI text via textContent only.
 
+2026-11-03: step 75, evaluation redesign (UI + one read-only
+image route). No API calls in tests; agent, verifier,
+simulation, runner, scorer and exports untouched;
+textContent only; no money wording; desktop and phone kept.
+(1) GET /api/evaluation/seed-image/<case_id> serves seed
+pictures from the manifest (id ^[DE]\d{2}$, resolved path
+must stay under seeds/images, magic-sniffed mimetype —
+four held-out files are JPEGs mislabelled .png; never
+touches ground_truth or seeds/tasks); rows carry
+live_case_exists; Cases table always shows the seed thumb
+(dialog enlarge) with Open-case links only for live cases.
+(2) Eval side panel "What happens here" (+ score guide +
+try-it) replaces the How-it-works dialog there; sticky
+desktop, stacked phone; How button hidden on /evaluation
+only. (3) Results first: default is the frozen scored
+held-out run with most cases (else newest); headline cards
+(Parts 16/16, Connections 16/16, Numbers 13/15, wrong-let-
+through with warn/green, muted not-scored); re-run line
+computed from later same-suite runs; tokens in words.
+(4) Plain texts for wrong/counts, dimension words with
+muted hints, plain column headers. (5) Clickable run cards
+with date words, case counts, frozen/scored chips, dark
+selected border. (6) Coloured final-status and per-case
+verdict chips. (7) "Run a new evaluation" form with suite
+radio cards and clearer labels; run/stop unchanged.
+(8) Phone: design thumbs stack full-width, svg unclamped.
+Files: ui/app.py (route + flag), ui/templates/index.html,
+ui/static/app.js, ui/static/style.css,
+tests/test_review_step75.py (23 new), eval-layout
+expectation updates in five older test files,
+handbook/STATUS.md, CHANGELOG.md.
+Tests: 676 offline tests pass (653 + 23),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
 2026-11-03: owner review batch 6 (UI only). No API calls;
 agent, verification logic, simulation, runner and scorer
 untouched; text via textContent; desktop and phone kept.

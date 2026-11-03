@@ -110,9 +110,10 @@ class HeldoutConfirmTests(Batch3Page):
 
     def test_dev_is_default(self):
         page = self.page()
-        self.assertIn('<option value="dev" selected>Development</option>',
+        self.assertIn('<input type="radio" name="split" value="dev" checked>',
                       page)
-        self.assertIn('<option value="heldout">Held-out</option>', page)
+        self.assertIn('<input type="radio" name="split" value="heldout">',
+                      page)
 
     def test_inline_confirmation_markup(self):
         page = self.page()
@@ -125,7 +126,7 @@ class HeldoutConfirmTests(Batch3Page):
 
     def test_heldout_requires_confirm_dev_starts_directly(self):
         script = self.asset('app.js')
-        for marker in ("$('split').value==='heldout'",
+        for marker in ("splitEval()==='heldout'",
                        "$('heldout-confirm').hidden=false",
                        "$('heldout-confirm').hidden=true",
                        "$('heldout-yes').onclick",

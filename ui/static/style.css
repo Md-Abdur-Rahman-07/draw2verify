@@ -473,6 +473,194 @@ button.busy {
   padding: 0;
 }
 
+/* Evaluation page: side panel plus main column. */
+.eval-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.eval-side {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  font-size: 14px;
+}
+
+.eval-side h2 {
+  margin-top: 0;
+}
+
+.eval-side ul {
+  padding-left: 20px;
+}
+
+.eval-side li {
+  margin: 6px 0;
+}
+
+@media (max-width: 999px) {
+  .eval-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .eval-side {
+    position: static;
+  }
+}
+
+/* Run cards. */
+.run-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.run-card.selected {
+  border: 2px solid var(--text);
+}
+
+.run-label {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.run-date,
+.run-cases {
+  display: block;
+  margin-top: 2px;
+}
+
+.run-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.run-id {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Headline score cards. */
+.score-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.score-card {
+  flex: 1 1 8em;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+  background: var(--bg);
+}
+
+.score-big {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.score-label {
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.score-sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.score-card.warn .score-big {
+  color: var(--tone-warn-text);
+}
+
+.score-card.ok .score-big {
+  color: var(--tone-ok-text);
+}
+
+.score-card.muted {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.score-card.muted .score-big {
+  font-size: 1.3rem;
+  color: var(--muted);
+}
+
+/* Suite radio cards. */
+.suite-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0 12px;
+}
+
+.suite-card {
+  flex: 1 1 12em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.suite-card input[type="radio"] {
+  margin: 0;
+}
+
+/* Seed thumbnails in the cases table. */
+.eval-thumb {
+  display: block;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: zoom-in;
+}
+
+.eval-thumb img {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  max-width: 64px;
+  height: auto;
+}
+
+#eval-case-rows td a {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.dim-hint {
+  font-size: 12px;
+}
+
+#eval-counts p {
+  margin: 4px 0;
+}
+
 #sidebar {
   background: var(--bg);
   border-right: 1px solid var(--border);
@@ -1295,6 +1483,15 @@ svg.plot-bars {
   #step-design-thumbs {
     flex-direction: column;
   }
+
+  .design-thumb {
+    flex: none;
+    width: 100%;
+  }
+
+  .thumb-sch svg {
+    max-height: none;
+  }
 }
 
 /* Findings: separate blocks with labels and proof chips. */
@@ -1370,6 +1567,7 @@ button.proof-chip {
 }
 
 .design-opt {
+  border: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -1383,16 +1581,14 @@ button.proof-chip {
   cursor: pointer;
       max-width: 250px;
 }
-input[type="radio"]{
 
-    width: 25px;
-
-}
 .design-opt.selected {
   background: var(--surface-raised);
+   
 }
 
 .design-opt input[type="radio"] {
+    width: 25px;
   margin: 0;
 }
 

@@ -641,7 +641,7 @@ class EvalUiTests(RunnerBase):
     def test_eval_page_has_run_form_and_tables(self):
         with self.client.get('/evaluation') as response:
             page = response.text
-        for marker in ('id="split"', 'id="eval-cases"',
+        for marker in ('name="split"', 'id="eval-cases"',
                        'id="eval-max-tokens"', 'id="run-evaluation"',
                        'id="eval-progress"', 'id="eval-runs"',
                        'id="eval-case-rows"',

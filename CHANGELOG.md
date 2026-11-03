@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-03 — Improvements branch: step 75, evaluation redesign
+UI plus one read-only image route; agent, verifier,
+simulation, runner, scorer and exports untouched; no API
+calls in tests; textContent only; no money wording; desktop
+and phone kept. Seed-image route (manifest-only, contained
+under seeds/images) fixes broken case pictures on fresh
+clones; live_case_exists gates Open-case links. Side panel
+"What happens here" replaces the eval How-it-works dialog.
+Results first: frozen held-out default, headline cards,
+computed re-run line, tokens in words. Plain-language
+score texts and dimension words; run cards; coloured
+status/verdict chips; suite radio cards with clearer
+labels; phone thumbnail stacking fix. 676/676 offline tests
+pass (23 new).
+
 ## 2026-11-03 — Improvements branch: owner review batch 6 (UI only)
 No API calls; agent, verification, simulation, runner and
 scorer untouched; textContent only; desktop and phone kept.
