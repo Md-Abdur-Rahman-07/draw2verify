@@ -17,7 +17,7 @@ from unittest.mock import patch
 from PIL import Image
 
 from agent_kit import client, progress
-from agent_kit.errors import ModelServiceError
+from agent_kit.errors import ModelResponseError, ModelServiceError
 from agent_kit.tools import registry
 from agent_kit.tools.context import ToolContext, ToolError
 from tests.test_loop import (
@@ -849,6 +849,31 @@ class BlindImageTests(ModelCase):
         self.assertEqual(result['status'], 'inconclusive')
         self.assertIsNone(result['model_call'])
 
+    def test_cutoff_retry_then_passes(self):
+        record, case = self.draft_record()
+        self.fake.script = [
+            ModelResponseError(
+                'Model response incomplete: max_output_tokens'),
+            self.reading_response(divider_reading()),
+        ]
+        result = verify_image.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'pass')
+        self.assertEqual([call['max_output_tokens']
+                          for call in self.fake.calls], [4096, 8192])
+
+    def test_cutoff_twice_is_inconclusive(self):
+        record, case = self.draft_record()
+        self.fake.script = [
+            ModelResponseError(
+                'Model response incomplete: max_output_tokens'),
+            ModelResponseError(
+                'Model response incomplete: max_output_tokens'),
+        ]
+        result = verify_image.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'inconclusive')
+        self.assertNotEqual(result['status'], 'pass')
+        self.assertEqual(len(self.fake.calls), 2)
+
     def test_blind_cache_reused_only_on_full_match(self):
         record, case = self.draft_record()
         self.fake.script = [self.reading_response(divider_reading())]
@@ -1104,6 +1129,31 @@ class ClaimsJudgeTests(ModelCase):
         self.fake.script = [self.judge_response(judgment)]
         result = verify_claims.run(self.ctx, record, case)
         self.assertEqual(result['status'], 'inconclusive')
+
+    def test_cutoff_retry_then_passes(self):
+        record, case = self.draft_record()
+        self.fake.script = [
+            ModelResponseError(
+                'Model response incomplete: max_output_tokens'),
+            self.judge_response(judge_all_supported()),
+        ]
+        result = verify_claims.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'pass')
+        self.assertEqual([call['max_output_tokens']
+                          for call in self.fake.calls], [4096, 8192])
+
+    def test_cutoff_twice_is_inconclusive(self):
+        record, case = self.draft_record()
+        self.fake.script = [
+            ModelResponseError(
+                'Model response incomplete: max_output_tokens'),
+            ModelResponseError(
+                'Model response incomplete: max_output_tokens'),
+        ]
+        result = verify_claims.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'inconclusive')
+        self.assertNotEqual(result['status'], 'pass')
+        self.assertEqual(len(self.fake.calls), 2)
 
     def test_goal_disagree_fails(self):
         record, case = self.draft_record()

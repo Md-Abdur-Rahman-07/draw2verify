@@ -3,6 +3,7 @@ headline cards, plain words, run cards, coloured chips, run form,
 phone thumbnails. Offline only."""
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -211,7 +212,7 @@ class RunCardTests(Step75Page):
                        "'Development · practice'",
                        'runDateWords', 'defaultEvalRun',
                        'selectedEvalRun', "' selected'",
-                       'Score this run'):
+                       'Score now (compare with answer keys)'):
             self.assertIn(marker, script)
         css = self.asset('style.css')
         for marker in ('.run-card', '.run-card.selected',
@@ -221,18 +222,26 @@ class RunCardTests(Step75Page):
     @unittest.skipUnless(HAS_NODE, 'node is required')
     def test_date_words_with_node(self):
         script = self.asset('app.js')
-        match = re.search(r'^function runDateWords\(.*$', script, re.M)
-        self.assertIsNotNone(match)
-        probe = (match.group(0) +
+        words = re.search(r'^function runDateWords\(.*$', script, re.M)
+        self.assertIsNotNone(words)
+        helper = re.search(r'^function runDate\(.*$', script, re.M)
+        self.assertIsNotNone(helper)
+        probe = (helper.group(0) + '\n' + words.group(0) +
                  '\nconsole.log(JSON.stringify(['
-                 "runDateWords({started_at:'2026-11-02T06:42:46',"
+                 "runDateWords({started_at:'2026-11-02T06:42:46+00:00',"
                  "run_id:'heldout-20261102-064246-103d4017'}),"
-                 "runDateWords({run_id:'dev-20261101-173150-423cde74'})]));")
+                 "runDateWords({started_at:'2026-11-03T22:51:05+00:00',"
+                 "run_id:'dev-20261101-173150-423cde74'}),"
+                 "runDateWords({run_id:'dev-20261101-173150-423cde74'}),"
+                 "runDateWords({})]));")
         proc = subprocess.run(['node', '-e', probe], capture_output=True,
-                              text=True, timeout=60)
+                              text=True, timeout=60,
+                              env={**os.environ, 'TZ': 'UTC'})
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(json.loads(proc.stdout),
-                         ['2 Nov 2026, 06:42', '1 Nov 2026, 17:31'])
+        self.assertEqual(
+            json.loads(proc.stdout),
+            ['2 Nov 2026, 06:42', '3 Nov 2026, 22:51',
+             '1 Nov 2026, 17:31', '?'])
 
     @unittest.skipUnless(HAS_NODE, 'node is required')
     def test_default_run_prefers_frozen_scored_heldout(self):
@@ -286,7 +295,7 @@ class HeadlineCardTests(Step75Page):
         script = self.asset('app.js')
         parts = []
         for name in ('scorePair', 'joinIds', 'rerunLine',
-                     'runDateWords'):
+                     'runDateWords', 'runDate'):
             match = re.search(r'^function %s\(.*$' % name, script, re.M)
             self.assertIsNotNone(match, name)
             parts.append(match.group(0))
@@ -302,7 +311,8 @@ class HeadlineCardTests(Step75Page):
                  "rerunLine({run_id:'r1',split:'heldout',"
                  "started_at:'2026-11-02T00:00:00'},['E14','E17'])]));")
         proc = subprocess.run(['node', '-e', probe], capture_output=True,
-                              text=True, timeout=60)
+                              text=True, timeout=60,
+                              env={**os.environ, 'TZ': 'UTC'})
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(
             json.loads(proc.stdout),

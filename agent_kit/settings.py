@@ -152,6 +152,11 @@ def agent_max_output_tokens():
     return limit('AGENT_MAX_OUTPUT_TOKENS', 16000)
 
 
+def reader_max_output_tokens():
+    """Output cap for reader-model calls (inspect_image)."""
+    return limit('READER_MAX_OUTPUT_TOKENS', 8000)
+
+
 def circuit_check_enabled():
     """Run the pre-analysis not-a-circuit image check (default on)."""
     return _bool_env('AGENT_CIRCUIT_CHECK', True)

@@ -271,3 +271,18 @@ and .env.example) and retries an incomplete-for-max_output_tokens reply
 once with double the limit before pausing; the retry is recorded in the
 turn record. Prompts, tools, and verification are unchanged. This fix came
 after the frozen runs and is not reflected in any score above.
+
+Added after the evaluation: a reader reply cut off at its output
+limit inside inspect_image crashed the case (D09 in run
+dev-20261103-165105-455f0c86 ended execution_failed after one
+turn). After the evaluation, the reader limit is configurable
+(READER_MAX_OUTPUT_TOKENS, default 8000, in settings and
+.env.example) and a cut-off reply is retried once with double the
+cap (recorded as output_retry in the evidence); a still-cut-off
+tool reports model_reply_incomplete and the loop continues; a
+tool network/API error pauses the case as resumable api_error
+instead of execution_failed; the blind-image and claims judges
+retry a cut-off reply once (4096 to 8192) before failing closed
+to inconclusive, never passing. Prompts, tools, and scoring
+rules are unchanged. This fix came after the frozen runs and is
+not reflected in any score above.

@@ -1676,7 +1676,7 @@ class ScoreUiTests(ScorerBase):
             self.assertIn(marker, page)
         with self.client.get('/static/app.js') as response:
             script = response.text
-        for marker in ('renderEvalScore', 'Score this run',
+        for marker in ('renderEvalScore', 'Score now (compare with answer keys)',
                        '/score', '/scores',
                        'Not frozen: development numbers only',
                        'needs review'):

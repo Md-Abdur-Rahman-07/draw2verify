@@ -162,11 +162,22 @@ def run(ctx, report, case):
         notes = ['Blind reading reused from verification/blind_reading.json.']
     else:
         try:
-            response = client.respond(
-                role='verifier', instructions=BLIND_READER_INSTRUCTIONS,
-                messages=[{'role': 'user', 'content': [
-                    client.image_part(image_path)]}],
-                reasoning_effort='medium', max_output_tokens=4096)
+            try:
+                response = client.respond(
+                    role='verifier',
+                    instructions=BLIND_READER_INSTRUCTIONS,
+                    messages=[{'role': 'user', 'content': [
+                        client.image_part(image_path)]}],
+                    reasoning_effort='medium', max_output_tokens=4096)
+            except ModelResponseError as exc:
+                if 'max_output_tokens' not in str(exc):
+                    raise
+                response = client.respond(
+                    role='verifier',
+                    instructions=BLIND_READER_INSTRUCTIONS,
+                    messages=[{'role': 'user', 'content': [
+                        client.image_part(image_path)]}],
+                    reasoning_effort='medium', max_output_tokens=8192)
         except (ConfigError, ModelServiceError, ModelResponseError,
                 ValueError) as exc:
             return _inconclusive(

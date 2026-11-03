@@ -1005,14 +1005,46 @@ def snapshot(case_id):
 @app.get('/api/evaluation')
 def evaluation():
     runs = eval_runner.list_runs()
+    active = eval_runner.active_run()
     for run in runs:
         run['scores'] = _scores_flag(run.get('run_id'))
         for row in run.get('case_rows') or []:
             if isinstance(row, dict):
                 row['live_case_exists'] = _live_case_exists(
                     row.get('live_case_id'))
+        if run.get('run_id') == active and isinstance(
+                run.get('progress'), dict):
+            live_id = _current_live_case_id(run)
+            if live_id:
+                run['progress']['live_case_id'] = live_id
     return jsonify(scores=None, note='Not scored yet',
-                   active=eval_runner.active_run(), runs=runs)
+                   active=active, runs=runs)
+
+
+def _current_live_case_id(run):
+    """Live case id of the run's current case, or None (fail open)."""
+    progress_data = run.get('progress')
+    if not isinstance(progress_data, dict):
+        return None
+    cid = progress_data.get('case_id')
+    if not cid:
+        return None
+    try:
+        cases = list_cases()
+    except (ValueError, OSError):
+        return None
+    if not isinstance(cases, list):
+        return None
+    for case in cases:
+        if not isinstance(case, dict):
+            continue
+        tag = case.get('evaluation')
+        if (isinstance(tag, dict)
+                and tag.get('run_id') == run.get('run_id')
+                and tag.get('case_id') == cid):
+            live_id = case.get('id')
+            return live_id if isinstance(live_id, str) else None
+    return None
 
 
 def _live_case_exists(live_id):

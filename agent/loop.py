@@ -91,6 +91,11 @@ def _execute_call(ctx, name, arguments, call_id):
             result = registry.dispatch(name, ctx, arguments, call_id)
         except ToolError as exc:
             output = {'ok': False, 'error': exc.code, 'message': exc.message}
+        except ModelResponseError:
+            output = {'ok': False, 'error': 'model_reply_incomplete',
+                      'message': 'The image reader could not finish its '
+                                 'answer. Try a smaller region, a simpler '
+                                 'question, or ask the user.'}
         except FeatureNotImplemented as exc:
             output = {'ok': False, 'error': 'unavailable_tool',
                       'message': str(exc)}
@@ -360,7 +365,12 @@ def _run_segments(case_id, limit):
     strikes = 0
     try:
         while True:
-            _reconcile_pending(ctx, conversation)
+            try:
+                _reconcile_pending(ctx, conversation)
+            except ModelServiceError:
+                case = ctx.load_case()
+                _pause(case, ctx, 'api_error')
+                break
             case = ctx.load_case()
             if _consume_stop_request(ctx, case):
                 _pause(case, ctx, 'stopped_by_user')
@@ -405,8 +415,13 @@ def _run_segments(case_id, limit):
                 continue
             strikes = 0
             first = calls[0]
-            output = _execute_call(ctx, first.name, first.arguments,
-                                   first.call_id)
+            try:
+                output = _execute_call(ctx, first.name, first.arguments,
+                                       first.call_id)
+            except ModelServiceError:
+                case = ctx.load_case()
+                _pause(case, ctx, 'api_error')
+                break
             for skipped in calls[1:]:
                 skipped_output = {
                     'ok': False, 'error': 'skipped',

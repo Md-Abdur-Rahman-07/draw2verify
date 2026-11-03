@@ -278,6 +278,46 @@ Pending: held-out run, README and demo.
 Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
 logic changes on this branch; UI text via textContent only.
 
+2026-11-03: step 78, tool cut-off fix + eval live status.
+No API calls in tests (mocked); prompts, tools and
+scoring rules unchanged; runner, scorer, exports and
+saved results untouched. Part A (added after the
+evaluation, also noted in docs/EVALUATION_RESULTS.md):
+D09 in dev-20261103-165105-455f0c86 died
+execution_failed when a reader reply was cut off
+inside inspect_image. The reader limit is now
+READER_MAX_OUTPUT_TOKENS (default 8000, settings +
+.env.example) with one double-cap retry on cut-off
+(output_retry in the evidence extra); a still-cut-off
+tool returns model_reply_incomplete and the loop
+continues; tool ModelServiceError pauses as resumable
+api_error (execute + reconcile paths); other errors
+still fail as before; verify_image/verify_claims retry
+a cut-off reply once (4096 to 8192), else inconclusive,
+never pass. Part B: /api/evaluation progress carries
+the current live_case_id (live-case scan, runner
+untouched); eval page shows the Analysis working line
+("Case i of n · id · " + workingText) with a spinner in
+the Run button, polling every 2 s; reduced-motion safe
+via the global rule. Part C: run dates render in
+viewer-local time from started_at, run-id UTC fallback
+(no dates in the golden note; ids kept). Part D:
+finished unscored runs auto-score once with a
+Scoring… badge, then refresh; manual button renamed
+"Score now (compare with answer keys)" as fallback.
+Files: agent_kit/settings.py, .env.example,
+agent_kit/tools/inspect_image.py, agent/loop.py,
+verification/verify_image.py, verification/verify_claims.py,
+ui/app.py, ui/templates/index.html, ui/static/app.js,
+ui/static/style.css, tests/test_review_step78.py (8 new),
+cut-off tests in test_inspect_image.py (4),
+test_loop.py (2), test_verification.py (4),
+expectation updates in test_review_step75.py and
+test_scorer.py, handbook/STATUS.md, CHANGELOG.md,
+docs/EVALUATION_RESULTS.md. Tests: 714 offline tests
+pass (696 + 18),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
 2026-11-03: step 77, evaluation phone overflow + header
 wrap (UI only). No API calls in tests; agent, verifier,
 simulation, runner, scorer, exports and the seed-image

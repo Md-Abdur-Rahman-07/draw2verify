@@ -47,6 +47,9 @@ class InspectImageTests(unittest.TestCase):
         self.respond_mock = responder.start()
         self.addCleanup(responder.stop)
         self.respond_mock.return_value = make_response(json.dumps(READING))
+        env = patch.dict('os.environ', {'READER_MAX_OUTPUT_TOKENS': '8000'})
+        env.start()
+        self.addCleanup(env.stop)
 
     def dispatch(self, arguments):
         return registry.dispatch('inspect_image', self.ctx, arguments)
@@ -67,11 +70,47 @@ class InspectImageTests(unittest.TestCase):
         self.assertEqual(kwargs['role'], 'reader')
         self.assertEqual(kwargs['instructions'], inspect_image.READER_INSTRUCTIONS)
         self.assertEqual(kwargs['reasoning_effort'], 'medium')
-        self.assertEqual(kwargs['max_output_tokens'], 2048)
+        self.assertEqual(kwargs['max_output_tokens'], 8000)
         content = kwargs['messages'][0]['content']
         self.assertEqual(content[0], {'type': 'input_text', 'text': QUESTION})
         self.assertEqual(content[1]['type'], 'input_image')
         self.assertTrue(content[1]['image_url'].startswith('data:image/png;base64,'))
+
+    def test_cutoff_retry_then_success(self):
+        self.respond_mock.side_effect = [
+            ModelResponseError('Model response incomplete: max_output_tokens'),
+            make_response(json.dumps(READING)),
+        ]
+        result = self.dispatch({'question': QUESTION})
+        self.assertEqual(result['reused'], False)
+        self.assertEqual(self.respond_mock.call_count, 2)
+        limits = [call[1]['max_output_tokens']
+                  for call in self.respond_mock.call_args_list]
+        self.assertEqual(limits, [8000, 16000])
+        stored = json.loads(self.evidence_files()[0].read_text())
+        self.assertEqual(stored['output_retry'], True)
+
+    def test_cutoff_twice_raises(self):
+        self.respond_mock.side_effect = [
+            ModelResponseError('Model response incomplete: max_output_tokens'),
+            ModelResponseError('Model response incomplete: max_output_tokens'),
+        ]
+        with self.assertRaises(ModelResponseError):
+            self.dispatch({'question': QUESTION})
+        self.assertEqual(self.respond_mock.call_count, 2)
+        self.assertEqual(self.evidence_files(), [])
+
+    def test_other_response_error_not_retried(self):
+        self.respond_mock.side_effect = ModelResponseError('bad shape')
+        with self.assertRaises(ModelResponseError):
+            self.dispatch({'question': QUESTION})
+        self.assertEqual(self.respond_mock.call_count, 1)
+
+    def test_reader_limit_env_override(self):
+        with patch.dict('os.environ', {'READER_MAX_OUTPUT_TOKENS': '4000'}):
+            self.dispatch({'question': QUESTION})
+        _, kwargs = self.respond_mock.call_args
+        self.assertEqual(kwargs['max_output_tokens'], 4000)
 
     def test_region_crop_pixel_box(self):
         self.dispatch({'question': QUESTION, 'region': [0, 0, 1.0, 0.5]})

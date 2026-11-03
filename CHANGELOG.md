@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-11-03 — Improvements branch: step 78, tool cut-off fix + eval live status
+Part A (added after the evaluation; prompts, tools and
+scoring rules unchanged; runner, scorer, exports and
+saved results untouched): inspect_image uses
+READER_MAX_OUTPUT_TOKENS (default 8000, in settings and
+.env.example) and retries a cut-off reply once with
+double the cap (output_retry in the evidence); a
+still-cut-off tool returns model_reply_incomplete and
+the loop continues; tool network/API errors pause as
+resumable api_error; the image and claims verifiers
+retry a cut-off reply once (4096 to 8192) before
+failing closed to inconclusive. Parts B-D (UI only,
+textContent): live eval status line reusing the
+Analysis working line (progress carries the current
+live_case_id; 2 s poll; spinner in the Run button;
+reduced-motion safe); run dates in viewer-local time
+from started_at with a UTC run-id fallback; finished
+runs auto-score once with a Scoring… badge, the manual
+button kept as fallback ("Score now (compare with
+answer keys)"). 714/714 offline tests pass (18 new).
+
 ## 2026-11-03 — Improvements branch: step 77, phone overflow + header wrap
 UI only; agent, verifier, simulation, runner, scorer,
 exports and the seed-image route untouched; no API calls

@@ -556,6 +556,50 @@ class LoopTests(LoopCase):
         self.assertEqual(json.loads(filled[0]['output']), saved)
 
 
+class ToolModelErrorTests(LoopCase):
+    def test_tool_cutoff_returns_error_and_continues(self):
+        cutoff = ModelResponseError(
+            'Model response incomplete: max_output_tokens')
+        self.fake.script = [
+            make_response([('call_1', 'inspect_image',
+                            {'question': 'What is R1?'})]),
+            cutoff, cutoff,
+            make_response(), make_response(), make_response(),
+        ]
+        case = agent_loop.run_agent(self.case['id'])
+        self.assertEqual(case['status'], 'paused')
+        self.assertEqual(case['pause_reason'], 'no_tool_call')
+        output = json.loads((self.ctx.case_dir / 'calls' / 'call_1.json')
+                            .read_text(encoding='utf-8'))
+        self.assertEqual(output, {
+            'ok': False, 'error': 'model_reply_incomplete',
+            'message': 'The image reader could not finish its answer. Try '
+                       'a smaller region, a simpler question, or ask the '
+                       'user.'})
+
+    def test_tool_service_error_pauses_and_resumes(self):
+        self.fake.script = [
+            make_response([('call_1', 'inspect_image',
+                            {'question': 'What is R1?'})]),
+            ModelServiceError('down', status_code=503, retryable=True),
+        ]
+        paused = agent_loop.run_agent(self.case['id'])
+        self.assertEqual(paused['status'], 'paused')
+        self.assertEqual(paused['pause_reason'], 'api_error')
+        self.assertFalse((self.ctx.case_dir / 'calls' / 'call_1.json')
+                         .is_file())
+        reading = {'observation': 'R1 reads 1k.', 'confidence': 'high',
+                   'uncertainty': None}
+        self.fake.script = [make_response(text=json.dumps(reading)),
+                            make_response(), make_response(),
+                            make_response()]
+        resumed = agent_loop.resume_run(self.case['id'])
+        self.assertEqual(resumed['status'], 'paused')
+        self.assertEqual(resumed['pause_reason'], 'no_tool_call')
+        self.assertTrue((self.ctx.case_dir / 'evidence' / 'E1.json')
+                        .is_file())
+
+
 class ReportCase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

@@ -270,10 +270,18 @@ def run(ctx, report, case):
         content[0]['text'] = 'Judge this draft:\n' + json.dumps(
             bundle, indent=2, sort_keys=True, default=str)
     try:
-        response = client.respond(
-            role='verifier', instructions=CLAIMS_JUDGE_INSTRUCTIONS,
-            messages=[{'role': 'user', 'content': content}],
-            reasoning_effort='medium', max_output_tokens=4096)
+        try:
+            response = client.respond(
+                role='verifier', instructions=CLAIMS_JUDGE_INSTRUCTIONS,
+                messages=[{'role': 'user', 'content': content}],
+                reasoning_effort='medium', max_output_tokens=4096)
+        except ModelResponseError as exc:
+            if 'max_output_tokens' not in str(exc):
+                raise
+            response = client.respond(
+                role='verifier', instructions=CLAIMS_JUDGE_INSTRUCTIONS,
+                messages=[{'role': 'user', 'content': content}],
+                reasoning_effort='medium', max_output_tokens=8192)
     except (ConfigError, ModelServiceError, ModelResponseError) as exc:
         return _inconclusive(
             issues, f'Claims judge failed ({type(exc).__name__}); treated '

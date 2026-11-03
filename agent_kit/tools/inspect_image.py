@@ -11,7 +11,8 @@ import json
 
 from PIL import Image, UnidentifiedImageError
 
-from agent_kit import client, progress
+from agent_kit import client, progress, settings
+from agent_kit.errors import ModelResponseError
 from agent_kit.tools import context
 from agent_kit.tools.context import ToolError
 
@@ -148,6 +149,29 @@ def _record_reading(ctx, response):
     ctx.save_case(case)
 
 
+def _reader_respond(messages):
+    """One reader call; retry once with a doubled cap when cut off.
+
+    Returns (response, output_retried). Only a reply cut off at the
+    output-token limit is retried; anything else raises as before.
+    """
+    output_budget = settings.reader_max_output_tokens()
+    try:
+        response = client.respond(
+            role='reader', instructions=READER_INSTRUCTIONS,
+            messages=messages, reasoning_effort='medium',
+            max_output_tokens=output_budget)
+    except ModelResponseError as exc:
+        if 'max_output_tokens' not in str(exc):
+            raise
+        response = client.respond(
+            role='reader', instructions=READER_INSTRUCTIONS,
+            messages=messages, reasoning_effort='medium',
+            max_output_tokens=output_budget * 2)
+        return response, True
+    return response, False
+
+
 def run(ctx, question, region=None):
     _validate_question(question)
     _validate_region(region)
@@ -183,9 +207,7 @@ def run(ctx, question, region=None):
         {'type': 'input_text', 'text': question},
         client.image_part(crop_path),
     ]}]
-    response = client.respond(
-        role='reader', instructions=READER_INSTRUCTIONS, messages=messages,
-        reasoning_effort='medium', max_output_tokens=2048)
+    response, output_retried = _reader_respond(messages)
     _record_reading(ctx, response)
     observation, confidence, uncertainty = _parse_reading(response.text)
     evidence_id, _ = context.write_evidence(
@@ -194,7 +216,8 @@ def run(ctx, question, region=None):
         uncertainty=uncertainty,
         extra={'question': question, 'crop_sha256': crop_sha256,
                'crop_size': crop_size, 'reader_model': response.model,
-               'request_id': response.request_id})
+               'request_id': response.request_id,
+               'output_retry': output_retried})
     return {
         'evidence_id': evidence_id,
         'observation': observation,

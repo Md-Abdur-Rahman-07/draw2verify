@@ -585,6 +585,10 @@ button.busy {
   color: var(--muted);
 }
 
+.run-scoring {
+  margin-top: 6px;
+}
+
 #eval-final {
   background: var(--verify-bg);
   border-color: var(--verify-border);
