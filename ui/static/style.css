@@ -445,6 +445,17 @@ button.busy {
   grid-template-columns: minmax(0, 1fr);
 }
 
+.layout.eval-full .content>section {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#eval-runs {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+}
+
 #sidebar {
   background: var(--bg);
   border-right: 1px solid var(--border);
@@ -655,6 +666,60 @@ dialog {
 
 dialog::backdrop {
   background: rgba(0, 0, 0, 0.4);
+}
+
+.how-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.how-step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: var(--surface);
+}
+
+.how-step p {
+  margin: 2px 0 0;
+}
+
+.how-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.model-tag {
+  display: inline-block;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--input-bg);
+  white-space: nowrap;
+}
+
+.how-note {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: var(--muted);
 }
 
 #image-dialog {
@@ -1142,11 +1207,77 @@ svg.plot-bars {
   margin-top: 8px;
 }
 
-.verify-details-wrap button {
+.step-link {
   margin: 0;
-  padding: 6px 12px;
-  min-height: 36px;
+  padding: 6px 14px;
+  min-height: 32px;
   font-size: 13px;
+  font-weight: 600;
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.step-link:hover:not(:disabled) {
+  border-color: var(--text);
+  background: var(--surface);
+}
+
+.step-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+#step-analysis-report {
+  font-size: 1.08rem;
+  color: var(--text);
+}
+
+#step-design-thumbs {
+  display: flex;
+  gap: 10px;
+  margin: 4px 0;
+}
+
+.design-thumb {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.design-thumb:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+.thumb-sch svg {
+  width: 100%;
+  height: auto;
+  max-height: 150px;
+  display: block;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.thumb-cap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+@media (max-width: 800px) {
+  #step-design-thumbs {
+    flex-direction: column;
+  }
 }
 
 /* Findings: separate blocks with labels and proof chips. */
@@ -1224,6 +1355,8 @@ button.proof-chip {
 .design-opt {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  text-align: left;
   gap: 8px;
   margin: 0;
   padding: 4px 8px;

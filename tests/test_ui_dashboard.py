@@ -138,9 +138,9 @@ class DashboardPageTests(unittest.TestCase):
                        'id="how-analysis"', 'id="how-evaluation"',
                        'id="image-dialog"', 'id="image-full"',
                        '1 · Analysis', '2 · Verification',
-                       '3 · Design', '4 · Usage', '5 · Downloads',
+                       '3 · Design', '4 · Downloads', '5 · Usage',
                        'id="step-analysis-status"',
-                       'id="step-checks"', 'id="step-design-alts"',
+                       'id="step-checks"', 'id="step-design-thumbs"',
                        'id="step-usage-models"',
                        'Download selected design', 'id="dl-all"',
                        'id="verify-history"', 'id="delete-case"',
@@ -153,11 +153,15 @@ class DashboardPageTests(unittest.TestCase):
     def test_how_it_works_text(self):
         page = self.page()
         for marker in ('How analysis works', 'How evaluation works',
-                       'Analyze: Muse Spark reads the drawing',
-                       'Verify: Muse Wonder checks the work independently',
-                       'Continue with feedback lets the agent fix',
-                       'Verified means the analysis is supported by '
-                       'evidence and simulation; it is not a hardware test.',
+                       'Upload a photo and type or speak your question',
+                       'reads the drawing, asks if unsure',
+                       'simulations checked by an independent solver',
+                       'checks independently (blind second reading',
+                       'Continue with feedback fixes the specific issues '
+                       '(up to 3 rounds)',
+                       'Pick the original or a tested proposal in Downloads',
+                       'Verified means supported by evidence and simulation, '
+                       'not a hardware test.',
                        'The agent and verifier never see the answer keys',
                        'Scores appear here only after a real run'):
             self.assertIn(marker, page)
@@ -416,8 +420,8 @@ class CombinedOverviewTests(unittest.TestCase):
     def test_five_step_summaries_present(self):
         page = self.page()
         for marker in ('Case overview', '1 · Analysis',
-                       '2 · Verification', '3 · Design', '4 · Usage',
-                       '5 · Downloads', 'id="step-analysis-status"',
+                       '2 · Verification', '3 · Design', '4 · Downloads',
+                       '5 · Usage', 'id="step-analysis-status"',
                        'id="step-analysis-turns"',
                        'id="step-analysis-checklist"',
                        'id="step-analysis-report"',
@@ -425,8 +429,7 @@ class CombinedOverviewTests(unittest.TestCase):
                        'id="step-checks"',
                        'id="step-verification-issues"',
                        'id="step-verification-round"',
-                       'id="step-design-original"',
-                       'id="step-design-alts"',
+                       'id="step-design-thumbs"',
                        'id="step-design-selected"',
                        'id="step-usage-total"',
                        'id="step-usage-models"', '<th>Result</th>'):

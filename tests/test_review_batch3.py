@@ -531,14 +531,14 @@ class OverviewRunnerTests(Batch3Page):
 class NoListMarkupTests(Batch3Page):
     def test_design_and_findings_use_divs(self):
         page = self.page()
-        self.assertIn('<div id="step-design-alts">', page)
-        self.assertNotIn('<ul id="step-design-alts"', page)
+        self.assertIn('<div id="step-design-thumbs">', page)
+        self.assertNotIn('step-design-alts', page)
         self.assertIn('<div id="report-findings">', page)
         self.assertNotIn('<ul id="report-findings"', page)
         script = self.asset('app.js')
         self.assertIn("createElement('div')", script)
-        self.assertIn('dso.append(goalChip', script)
-        self.assertIn('gli.append(goalChip', script)
+        self.assertIn('renderDesignThumbs', script)
+        self.assertIn('cap.append(goalChip(d.goal))', script)
         self.assertNotIn("list('step-design-alts'", script)
         self.assertNotIn("list('report-findings'", script)
 

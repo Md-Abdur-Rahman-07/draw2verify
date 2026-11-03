@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-03 — Improvements branch: owner review batch 6 (UI only)
+No API calls; agent, verification, simulation, runner and
+scorer untouched; textContent only; desktop and phone kept.
+Dialog step cards with model labels; compare goal-first
+order; clickable design thumbnails; prominent step-1 report
+with Report → link; shared step-link style; Downloads
+before Usage; header actions in the right column; Downloads
+wording; left-aligned choice rows; centred bullet-free
+evaluation runs; new Overall parenthetical. 651/651 offline
+tests pass (12 new).
+
 ## 2026-11-03 — Improvements branch: owner review batch 5 (UI only)
 No API calls; agent, verification, simulation, runner and
 scorer untouched; textContent only; desktop and phone kept.

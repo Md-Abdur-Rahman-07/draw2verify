@@ -278,6 +278,39 @@ Pending: held-out run, README and demo.
 Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
 logic changes on this branch; UI text via textContent only.
 
+2026-11-03: owner review batch 6 (UI only). No API calls;
+agent, verification logic, simulation, runner and scorer
+untouched; text via textContent; desktop and phone kept.
+(1) How-it-works dialogs use compact numbered step cards
+with model labels, the five up-to-date analysis steps, a
+muted Verified note, the demo link and a primary Close;
+same card styling for the evaluation dialog.
+(2) Compare columns order: goal label, schematic, title
+underneath, both columns alike.
+(3) Overview Design step shows clickable schematic
+thumbnails with goal label and name (Compare tab on click),
+"Selected:" kept below, stacking on phones.
+(4) Step 1 report line prominent (1.08rem, normal colour)
+with a bottom-right "Report →" link to the Report tab.
+(5) Shared small rounded outline style (.step-link) with
+hover/focus for "Details →" and "Report →".
+(6) Overview order is now 4 · Downloads, 5 · Usage.
+(7) Case header right column holds the status chip, live
+status line, action buttons and the verifier note next to
+the image (single column on phones); verified line now
+points at Downloads.
+(8) Downloads options are explicit left-aligned rows.
+(9) Evaluation content centred at max width; (10) runs list
+without bullets; (11) Overall line reads "(the goal status
+is shown separately in the report)".
+Files: ui/templates/index.html, ui/static/app.js,
+ui/static/style.css, tests/test_review_batch6.py (12 new),
+tests/test_ui_dashboard.py + tests/test_review_batch3.py +
+tests/test_ui_improvements.py (retired dialog/step/thumbnail
+assertions), handbook/STATUS.md, CHANGELOG.md.
+Tests: 651 offline tests pass (639 + 12),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
 2026-11-03: owner review batch 5 (UI only). No API calls;
 agent, verification logic, simulation, runner and scorer
 untouched; text via textContent; desktop and phone kept.

@@ -840,7 +840,7 @@ class Batch2GoalLabelTests(ImprovementsCase):
                        "$('compare-goal-b').replaceChildren("
                        'goalChip(chosen.goal_status))',
                        "renderGoalLine($('report-outcome'),r)",
-                       'dso.append(', 'goalChip('):
+                       'cap.append(goalChip(d.goal))', 'goalChip('):
             self.assertIn(marker, script)
 
     @unittest.skipUnless(HAS_NODE, 'node is required')

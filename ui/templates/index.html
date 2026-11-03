@@ -62,13 +62,24 @@
 </section>
 <section id="case-view" aria-label="Open case" hidden>
 <article class="case-header">
-<div class="row"><h2 id="case-title">Circuit analysis</h2><span id="status" class="chip">– Not started</span></div>
+<div class="row"><h2 id="case-title">Circuit analysis</h2></div>
 <div class="case-head">
 <button id="original" class="photo" type="button" aria-label="Circuit photograph: activate to view larger">No photograph yet</button>
 <div>
 <p id="image-name" class="muted"></p>
 <h3>Task</h3>
 <p id="task-text">Start a new analysis, or open a saved one.</p>
+<p><span id="status" class="chip">– Not started</span></p>
+<p id="working-line" class="statusline" hidden></p>
+<button id="stop" type="button" hidden>Stop</button>
+<div class="actions">
+<button id="investigate" type="button" disabled>Analyze circuit</button>
+<button id="verify" type="button" disabled>Verify result</button>
+<button id="continue" type="button" disabled>Continue with feedback</button>
+</div>
+<p id="action-error" class="error" role="alert"></p>
+<p id="correction-round" class="muted"></p>
+<p class="muted">The verifier is separate from the analyzing agent. A draft is not independently checked.</p>
 </div>
 </div>
 <div id="clarification" hidden>
@@ -83,16 +94,6 @@
 <label>Your answer<textarea id="answer-text" rows="3"></textarea></label>
 <button id="answer-send" class="primary" type="button">Answer and continue</button>
 </div>
-<p id="working-line" class="statusline" hidden></p>
-<button id="stop" type="button" hidden>Stop</button>
-<div class="actions">
-<button id="investigate" type="button" disabled>Analyze circuit</button>
-<button id="verify" type="button" disabled>Verify result</button>
-<button id="continue" type="button" disabled>Continue with feedback</button>
-</div>
-<p id="action-error" class="error" role="alert"></p>
-<p id="correction-round" class="muted"></p>
-<p class="muted">The verifier is separate from the analyzing agent. A draft is not independently checked.</p>
 <h3>Case overview</h3>
 <div class="step">
 <div class="step-head"><h4>1 · Analysis</h4>
@@ -101,6 +102,7 @@
 <p id="step-analysis-checklist" class="muted"></p>
 <p id="step-analysis-report"></p>
 <p id="step-analysis-report-note" class="muted"></p>
+<div class="verify-details-wrap"><button id="report-details" class="step-link" type="button" aria-label="Open report details">Report →</button></div>
 </div>
 <div class="step verify-highlight">
 <div class="step-head"><h4>2 · Verification</h4>
@@ -109,21 +111,15 @@
 <p id="step-verification-issues" class="muted"></p>
 <p id="step-verification-round" class="muted"></p>
 <p id="step-blind" class="muted"></p>
-<div class="verify-details-wrap"><button id="verify-details" type="button" aria-label="Open verification details">Details →</button></div>
+<div class="verify-details-wrap"><button id="verify-details" class="step-link" type="button" aria-label="Open verification details">Details →</button></div>
 </div>
 <div class="step">
 <h4>3 · Design</h4>
-<p id="step-design-original"></p>
-<div id="step-design-alts"></div>
+<div id="step-design-thumbs"></div>
 <p id="step-design-selected" class="muted"></p>
 </div>
 <div class="step">
-<h4>4 · Usage</h4>
-<p id="step-usage-total" class="muted"></p>
-<div id="step-usage-models" class="usage-cards"></div>
-</div>
-<div class="step">
-<h4>5 · Downloads</h4>
+<h4>4 · Downloads</h4>
 <div id="step-design-choice" role="radiogroup" aria-label="Design" hidden></div>
 <div class="actions">
 <button type="button" id="dl-schematic" disabled>Schematic PDF</button>
@@ -133,6 +129,11 @@
 </div>
 <p id="dl-design" class="muted"></p>
 <p class="muted">Prototype aid only: not a PCB layout and not a hardware test.</p>
+</div>
+<div class="step">
+<h4>5 · Usage</h4>
+<p id="step-usage-total" class="muted"></p>
+<div id="step-usage-models" class="usage-cards"></div>
 </div>
 </article>
 <div class="tabs" id="case-tabs" role="tablist" aria-label="Case details">
@@ -200,16 +201,16 @@
 <p id="compare-with-wrap" hidden><label>Compare with <select id="compare-with"></select></label></p>
 <div id="compare-cols" class="compare-cols" hidden>
 <div>
-<h3 id="compare-title-a">Original</h3>
 <p id="compare-goal-a" class="muted"></p>
 <div id="compare-sch-a" class="schematic"></div>
+<h3 id="compare-title-a">Original</h3>
 <h4>Cited simulations</h4>
 <ul id="compare-sims-a"></ul>
 </div>
 <div id="compare-col-b">
-<h3 id="compare-title-b">Proposal</h3>
 <p id="compare-goal-b" class="muted"></p>
 <div id="compare-sch-b" class="schematic"></div>
+<h3 id="compare-title-b">Proposal</h3>
 <h4>Cited simulations</h4>
 <ul id="compare-sims-b"></ul>
 </div>
@@ -328,28 +329,27 @@
 </dialog>
 <dialog id="how-analysis" aria-labelledby="how-analysis-title">
 <h2 id="how-analysis-title">How analysis works</h2>
-<ol>
-<li>Upload a photo of your circuit and type or speak your question.</li>
-<li>Analyze: Muse Spark reads the drawing, asks you if something is unclear, builds the circuit, runs ngspice simulations and writes a draft report.</li>
-<li>Verify: Muse Wonder checks the work independently (blind second reading of the image, evidence and numbers checks, claims review).</li>
-<li>If verification fails, Continue with feedback lets the agent fix the specific issues (up to 3 rounds).</li>
-<li>Compare the original with any tested proposal and choose your design.</li>
-<li>Download (coming soon).</li>
-</ol>
-<p>Verified means the analysis is supported by evidence and simulation; it is not a hardware test.</p>
+<div class="how-steps">
+<div class="how-step"><span class="how-num" aria-hidden="true">1</span><div><strong>Upload</strong><p>Upload a photo and type or speak your question. Spoken questions are transcribed by <span class="model-tag">Muse Voice</span>.</p></div></div>
+<div class="how-step"><span class="how-num" aria-hidden="true">2</span><div><strong>Analyze</strong><p><span class="model-tag">Muse Spark</span> reads the drawing, asks if unsure, builds the circuit, runs <span class="model-tag">ngspice</span> simulations checked by an independent solver, writes a draft report.</p></div></div>
+<div class="how-step"><span class="how-num" aria-hidden="true">3</span><div><strong>Verify</strong><p><span class="model-tag">Muse Wonder</span> checks independently (blind second reading, evidence and number checks, claims review).</p></div></div>
+<div class="how-step"><span class="how-num" aria-hidden="true">4</span><div><strong>Feedback</strong><p>If verification fails, Continue with feedback fixes the specific issues (up to 3 rounds).</p></div></div>
+<div class="how-step"><span class="how-num" aria-hidden="true">5</span><div><strong>Choose and download</strong><p>Pick the original or a tested proposal in Downloads and get the schematic PDF, parts list and simulation package.</p></div></div>
+</div>
+<p class="how-note">Verified means supported by evidence and simulation, not a hardware test.</p>
 <p><button type="button" id="demo" class="linklike">See a sample walkthrough (no AI used)</button></p>
 <p class="muted">The demo is a synthetic walkthrough labelled DEMO. It runs no models and reads no photo.</p>
-<p><button type="button" id="how-analysis-close">Close</button></p>
+<p><button type="button" id="how-analysis-close" class="primary">Close</button></p>
 </dialog>
 <dialog id="how-evaluation" aria-labelledby="how-evaluation-title">
 <h2 id="how-evaluation-title">How evaluation works</h2>
-<ul>
-<li>Evaluation runs the same agent and verifier on prepared test images and tasks.</li>
-<li>Development cases help tune the system; held-out cases are the final test.</li>
-<li>The agent and verifier never see the answer keys; the scorer compares each run to the key afterwards.</li>
-<li>Scores appear here only after a real run. Nothing is filled in by hand.</li>
-</ul>
-<p><button type="button" id="how-evaluation-close">Close</button></p>
+<div class="how-steps">
+<div class="how-step"><span class="how-num" aria-hidden="true">1</span><div><strong>Same pipeline</strong><p>Evaluation runs the same agent and verifier on prepared test images and tasks.</p></div></div>
+<div class="how-step"><span class="how-num" aria-hidden="true">2</span><div><strong>Two suites</strong><p>Development cases help tune the system; held-out cases are the final test.</p></div></div>
+<div class="how-step"><span class="how-num" aria-hidden="true">3</span><div><strong>Blind scoring</strong><p>The agent and verifier never see the answer keys; the scorer compares each run to the key afterwards.</p></div></div>
+<div class="how-step"><span class="how-num" aria-hidden="true">4</span><div><strong>Honest scores</strong><p>Scores appear here only after a real run. Nothing is filled in by hand.</p></div></div>
+</div>
+<p><button type="button" id="how-evaluation-close" class="primary">Close</button></p>
 </dialog>
 <footer>Draw2Verify · saved locally · simulation assumptions and evidence must accompany conclusions</footer>
 <script src="/static/schematic.js"></script>
