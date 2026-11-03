@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-03 — Improvements branch: step 76, evaluation layout polish
+UI only; agent, verifier, simulation, runner, scorer,
+exports and the seed-image route untouched; no API calls
+in tests; textContent only; no money wording; desktop
+and phone kept; Analysis page unchanged. Full-width
+flex eval layout (290px sticky panel + flex-1 main,
+stacking narrow); main order form, final box, measured
+results, runs grid, cases, detailed scores; compact
+Downloads-style suite rows and two-column fields, Run
+totals removed; golden computed final held-out box
+(18/18, 18/18, 15/17, 2 wrong, none unscored today);
+3/2/1 runs grid with compact ordered cards; unbroken
+table words with contained sideways scroll. 691/691
+offline tests pass (15 new).
+
 ## 2026-11-03 — Improvements branch: step 75, evaluation redesign
 UI plus one read-only image route; agent, verifier,
 simulation, runner, scorer and exports untouched; no API

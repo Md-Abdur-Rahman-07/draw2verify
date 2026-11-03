@@ -296,11 +296,43 @@
 </aside>
 <div class="eval-main">
 <article>
+<h2>Run a new evaluation</h2>
+<p>Prepared images and tasks go to the agent. Answer keys go only to the scorer after each run.</p>
+<div class="suite-cards" role="radiogroup" aria-label="Suite">
+<label class="suite-card selected"><input type="radio" name="split" value="dev" checked><span><strong>Development</strong> — 10 practice cases</span></label>
+<label class="suite-card"><input type="radio" name="split" value="heldout"><span><strong>Held-out</strong> — 20 final-test cases</span></label>
+</div>
+<div class="eval-fields">
+<label>Only these cases (optional)<input id="eval-cases" type="text" placeholder="D01, D04"></label>
+<label>Token limit (optional) — the run stops if it uses more<input id="eval-max-tokens" type="number" min="1" step="1"></label>
+</div>
+<button id="run-evaluation" type="button">Run evaluation</button>
+<button id="stop-evaluation" type="button" hidden>Stop evaluation</button>
+<div id="heldout-confirm" hidden>
+<p>This runs all 20 held-out cases and uses many tokens. Held-out results are the frozen evaluation; run only when the code is frozen. Continue?</p>
+<div class="actions"><button id="heldout-yes" type="button">Start held-out run</button><button id="heldout-no" type="button">Cancel</button></div>
+</div>
+<p id="eval-progress" role="status"></p>
+</article>
+<article id="eval-final" hidden>
+<h2>Final held-out result (both runs together)</h2>
+<div id="eval-final-cards" class="score-cards"></div>
+<p id="eval-final-note" class="muted"></p>
+</article>
+<article>
 <h2>Measured results</h2>
+<p id="eval-selected-name"></p>
+<div id="eval-cards" class="score-cards"></div>
+<p id="eval-rerun" class="muted"></p>
+<p id="eval-tokens-words"></p>
+</article>
+<article>
+<h2>Runs</h2>
 <p>Runs below show live workflow outcomes. Select a scored run to see its score summary.</p>
-<h3>Runs</h3>
 <ul id="eval-runs"><li>No evaluation has been run.</li></ul>
-<h3>Cases</h3>
+</article>
+<article>
+<h2>Cases</h2>
 <div class="table-scroll">
 <table>
 <thead><tr><th>Case image</th><th>Case</th><th>Final status</th><th>Verification</th><th>Clarification</th><th>Rounds</th><th>Tokens</th><th>Time</th></tr></thead>
@@ -311,9 +343,6 @@
 <article id="eval-score" hidden>
 <h2>Score summary</h2>
 <p id="eval-score-note" class="muted"></p>
-<div id="eval-cards" class="score-cards"></div>
-<p id="eval-rerun" class="muted"></p>
-<p id="eval-tokens-words"></p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>Dimension</th><th>All</th><th>Number tasks</th><th>Asked a question</th><th>Connection tasks</th><th>Depends on model choice</th></tr></thead>
@@ -329,24 +358,6 @@
 <tbody id="eval-score-rows"></tbody>
 </table>
 </div>
-</article>
-<article>
-<h2>Run a new evaluation</h2>
-<p>Prepared images and tasks go to the agent. Answer keys go only to the scorer after each run.</p>
-<div class="suite-cards" role="radiogroup" aria-label="Suite">
-<label class="suite-card"><input type="radio" name="split" value="dev" checked><span><strong>Development</strong> — 10 practice cases</span></label>
-<label class="suite-card"><input type="radio" name="split" value="heldout"><span><strong>Held-out</strong> — 20 final-test cases</span></label>
-</div>
-<label>Only these cases (optional)<input id="eval-cases" type="text" placeholder="D01, D04"></label>
-<label>Token limit (optional) — the run stops if it uses more<input id="eval-max-tokens" type="number" min="1" step="1"></label>
-<button id="run-evaluation" type="button">Run evaluation</button>
-<button id="stop-evaluation" type="button" hidden>Stop evaluation</button>
-<div id="heldout-confirm" hidden>
-<p>This runs all 20 held-out cases and uses many tokens. Held-out results are the frozen evaluation; run only when the code is frozen. Continue?</p>
-<div class="actions"><button id="heldout-yes" type="button">Start held-out run</button><button id="heldout-no" type="button">Cancel</button></div>
-</div>
-<p id="eval-progress" role="status"></p>
-<p id="eval-totals" class="muted"></p>
 </article>
 </div>
 </div>

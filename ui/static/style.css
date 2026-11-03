@@ -463,28 +463,47 @@ button.busy {
 }
 
 .layout.eval-full .content>section {
-  margin-left: auto;
-  margin-right: auto;
+  max-width: none;
 }
 
 #eval-runs {
   list-style: none;
   margin: 8px 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 999px) {
+  #eval-runs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  #eval-runs {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Evaluation page: side panel plus main column. */
 .eval-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  display: flex;
   gap: 20px;
-  align-items: start;
+  align-items: flex-start;
+}
+
+.eval-main {
+  flex: 1;
+  min-width: 0;
 }
 
 .eval-side {
+  flex: 0 0 290px;
+  min-width: 0;
   position: sticky;
   top: 16px;
-  align-self: start;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -506,11 +525,12 @@ button.busy {
 
 @media (max-width: 999px) {
   .eval-layout {
-    grid-template-columns: 1fr;
+    flex-direction: column;
   }
 
   .eval-side {
     position: static;
+    flex: none;
   }
 }
 
@@ -536,23 +556,33 @@ button.busy {
   font-weight: 700;
 }
 
-.run-date,
-.run-cases {
+.run-date {
   display: block;
   margin-top: 2px;
 }
 
-.run-chips {
+.run-meta {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 6px;
+}
+
+.run-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
   gap: 6px;
-  margin: 6px 0;
 }
 
 .run-id {
-  display: block;
   font-size: 12px;
   color: var(--muted);
+}
+
+#eval-final {
+  background: var(--verify-bg);
+  border-color: var(--verify-border);
 }
 
 /* Headline score cards. */
@@ -605,28 +635,82 @@ button.busy {
   color: var(--muted);
 }
 
-/* Suite radio cards. */
+/* Suite radio rows (same compact style as the Downloads choice). */
 .suite-cards {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 8px 0 12px;
+  gap: 2px 24px;
+  margin: 4px 0 10px;
 }
 
 .suite-card {
-  flex: 1 1 12em;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  text-align: left;
   gap: 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  padding: 10px 14px;
   margin: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
+.suite-card.selected {
+  background: var(--surface-raised);
+}
+
 .suite-card input[type="radio"] {
+  width: 18px;
+  height: 18px;
   margin: 0;
+  flex: none;
+}
+
+@media (max-width: 800px) {
+  .suite-cards {
+    flex-direction: column;
+  }
+
+  .suite-card {
+    white-space: normal;
+  }
+}
+
+.eval-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+@media (max-width: 800px) {
+  .eval-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Evaluation tables: plain breaks, key columns on one line. */
+#evaluation th,
+#evaluation td {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+#evaluation th {
+  white-space: nowrap;
+}
+
+#evaluation td .chip {
+  white-space: nowrap;
+}
+
+#eval-case-rows td:nth-child(2),
+#eval-case-rows td:nth-child(n+6),
+#eval-score-rows td:first-child,
+#eval-dim-rows td {
+  white-space: nowrap;
 }
 
 /* Seed thumbnails in the cases table. */

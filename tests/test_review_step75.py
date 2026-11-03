@@ -152,8 +152,8 @@ class SidePanelTests(Step75Page):
         for bullet in self.BULLETS:
             self.assertIn(bullet, page)
         css = self.asset('style.css')
-        for marker in ('.eval-layout', '.eval-side',
-                       'grid-template-columns: minmax(0, 300px)',
+        for marker in ('.eval-layout', '.eval-side', '.eval-main',
+                       'flex: 1', 'min-width: 0', 'flex: 0 0 290px',
                        'position: sticky'):
             self.assertIn(marker, css)
 
@@ -168,15 +168,23 @@ class SidePanelTests(Step75Page):
             self.assertNotIn('id="how-evaluation"', page)
 
 
-class ResultsFirstTests(Step75Page):
-    def test_results_before_form(self):
+class MainOrderTests(Step75Page):
+    def test_main_column_order(self):
         page = self.page('/evaluation')
-        results = page.index('Measured results')
-        score = page.index('Score summary')
-        form = page.index('Run a new evaluation')
-        self.assertLess(results, score)
-        self.assertLess(score, form)
-        for marker in ('id="eval-cards"', 'id="eval-rerun"',
+        form = page.index('<h2>Run a new evaluation</h2>')
+        final = page.index('<h2>Final held-out result (both runs together)</h2>')
+        measured = page.index('<h2>Measured results</h2>')
+        runs = page.index('<h2>Runs</h2>')
+        cases = page.index('<h2>Cases</h2>')
+        score = page.index('<h2>Score summary</h2>')
+        self.assertLess(form, final)
+        self.assertLess(final, measured)
+        self.assertLess(measured, runs)
+        self.assertLess(runs, cases)
+        self.assertLess(cases, score)
+        for marker in ('id="eval-final"', 'id="eval-final-cards"',
+                       'id="eval-final-note"', 'id="eval-selected-name"',
+                       'id="eval-cards"', 'id="eval-rerun"',
                        'id="eval-tokens-words"', 'Number tasks',
                        'Asked a question', 'Connection tasks',
                        'Depends on model choice'):
@@ -197,7 +205,7 @@ class ResultsFirstTests(Step75Page):
 class RunCardTests(Step75Page):
     def test_card_markers(self):
         script = self.asset('app.js')
-        for marker in ('run-card', 'run-label', 'run-date', 'run-cases',
+        for marker in ('run-card', 'run-label', 'run-date', 'run-meta',
                        'run-chips', 'run-id',
                        "'Held-out · final test'",
                        "'Development · practice'",
@@ -231,7 +239,9 @@ class RunCardTests(Step75Page):
         script = self.asset('app.js')
         match = re.search(r'^function defaultEvalRun\(.*$', script, re.M)
         self.assertIsNotNone(match)
-        probe = (match.group(0) +
+        helper = re.search(r'^function mainHeldoutRun\(.*$', script, re.M)
+        self.assertIsNotNone(helper)
+        probe = (helper.group(0) + '\n' + match.group(0) +
                  '\nglobal.evalRuns=[{run_id:"new-dev",split:"dev",'
                  'frozen:true,scores:{},cases:["D01"],'
                  'started_at:"2026-11-03T00:00:00"},'

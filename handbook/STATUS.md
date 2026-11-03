@@ -278,6 +278,37 @@ Pending: held-out run, README and demo.
 Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
 logic changes on this branch; UI text via textContent only.
 
+2026-11-03: step 76, evaluation layout polish (UI only).
+No API calls in tests; agent, verifier, simulation,
+runner, scorer, exports and the seed-image route
+untouched; textContent only; no money wording; desktop
+and phone kept; Analysis page unchanged (all selectors
+eval-scoped). (1) Full-width eval layout: flex row with
+a 290px sticky side panel and a flex-1 main column;
+stacks at <=999px. (2) Main order: run form, final
+held-out box, Measured results, runs grid, Cases,
+detailed scores. (3) Compact run form: Downloads-style
+suite rows (18px left radios, selected highlight);
+case/token fields two columns on desktop; Run totals
+line removed. (4) Golden "Final held-out result (both
+runs together)" box computed from saved scores only
+(main frozen scored held-out run + later-run verdicts
+for its network/API cases, counted once;
+wrongly-accepted union; hidden without a re-run);
+today 18/18, 18/18, 15/17, 2 (E16, E20), none.
+(5) Runs grid 3/2/1 with compact cards (label, date +
+counts, chips + run id), held-out first, newest first,
+dark selected border. (6) Tables keep plain breaks with
+ids, headers, numbers and chips on one line; wide
+tables scroll inside .table-scroll only. Files:
+ui/templates/index.html, ui/static/app.js,
+ui/static/style.css, tests/test_review_step76.py (15
+new), order/layout expectation updates in
+test_review_step75.py, test_review_batch6.py and
+test_ui_improvements.py, handbook/STATUS.md,
+CHANGELOG.md. Tests: 691 offline tests pass (676 + 15),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
 2026-11-03: step 75, evaluation redesign (UI + one read-only
 image route). No API calls in tests; agent, verifier,
 simulation, runner, scorer and exports untouched;

@@ -157,12 +157,13 @@ class CompactRowTests(Batch6Page):
 
 
 class EvalCssTests(Batch6Page):
-    def test_centred_content_and_plain_runs(self):
+    def test_full_width_content_and_plain_runs(self):
         css = self.asset('style.css')
         block = css[css.index('.layout.eval-full .content>section'):]
         head = block[:block.index('}')]
-        self.assertIn('margin-left: auto', head)
-        self.assertIn('margin-right: auto', head)
+        self.assertIn('max-width: none', head)
+        self.assertNotIn('margin-left: auto', head)
+        self.assertNotIn('margin-right: auto', head)
         runs = css[css.index('#eval-runs'):]
         head = runs[:runs.index('}')]
         self.assertIn('list-style: none', head)
