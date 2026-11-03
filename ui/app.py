@@ -1012,6 +1012,15 @@ def evaluation():
             if isinstance(row, dict):
                 row['live_case_exists'] = _live_case_exists(
                     row.get('live_case_id'))
+                if row.get('live_case_exists'):
+                    row['live_status'] = _live_case_status(
+                        row.get('live_case_id'))
+                if row.get('clarification_asked'):
+                    row['clarification'] = _row_clarification(
+                        run.get('run_id'), row.get('case_id'))
+                    if row.get('live_case_exists'):
+                        row['live_case_status'] = _live_case_status(
+                            row.get('live_case_id'))
         if run.get('run_id') == active and isinstance(
                 run.get('progress'), dict):
             live_id = _current_live_case_id(run)
@@ -1054,6 +1063,47 @@ def _live_case_exists(live_id):
         return (directory(live_id) / 'case.json').is_file()
     except (ValueError, OSError):
         return False
+
+
+_CASE_FILE = re.compile(r'\A[A-Za-z0-9][A-Za-z0-9_.-]*\Z')
+
+
+def _row_clarification(run_id, case_id):
+    """Clarification {question_id, question} from the stored record.
+
+    Read-only; None when anything is missing or invalid (fail open).
+    """
+    if not isinstance(case_id, str) or not _CASE_FILE.match(case_id):
+        return None
+    try:
+        run_dir = _score_path(run_id)
+        target = (run_dir / 'cases' / ('%s.json' % case_id)).resolve()
+        target.relative_to((run_dir / 'cases').resolve())
+        record = json.loads(target.read_text(encoding='utf-8'))
+    except (ValueError, OSError):
+        return None
+    if not isinstance(record, dict):
+        return None
+    found = record.get('clarification')
+    if not isinstance(found, dict):
+        return None
+    question = found.get('question')
+    return {'question_id': found.get('question_id'),
+            'question': question if isinstance(question, str) else None}
+
+
+def _live_case_status(live_id):
+    """Status string of a live case, or None (fail open)."""
+    if not isinstance(live_id, str):
+        return None
+    try:
+        case = load(live_id)
+    except (ValueError, OSError):
+        return None
+    if not isinstance(case, dict):
+        return None
+    status = case.get('status')
+    return status if isinstance(status, str) else None
 
 
 _SEED_CASE_ID = re.compile(r'\A[DE]\d{2}\Z')

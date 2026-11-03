@@ -295,8 +295,9 @@
 </ul>
 </aside>
 <div class="eval-main">
-<article>
+<article id="eval-topbox">
 <h2>Run a new evaluation</h2>
+<div id="eval-form-fields">
 <p>Prepared images and tasks go to the agent. Answer keys go only to the scorer after each run.</p>
 <div class="suite-cards" role="radiogroup" aria-label="Suite">
 <label class="suite-card selected"><input type="radio" name="split" value="dev" checked><span><strong>Development</strong> — 10 practice cases</span></label>
@@ -313,6 +314,8 @@
 <div class="actions"><button id="heldout-yes" type="button">Start held-out run</button><button id="heldout-no" type="button">Cancel</button></div>
 </div>
 <p id="eval-progress" class="statusline" role="status" hidden></p>
+</div>
+<div id="eval-finished" hidden></div>
 </article>
 <article id="eval-final" hidden>
 <h2>Final held-out result (both runs together)</h2>

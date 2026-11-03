@@ -1,5 +1,52 @@
 # Changelog
 
+## 2026-11-03 — Improvements branch: step 81, finished titles, live status, unsure tone
+UI only plus one read-only route field; agent, verifier,
+simulation, runner, scorer and saved results untouched;
+no API calls in tests; textContent only. Top box title
+tracks post-answer work ("Continuing D09 after your
+answer" while busy, "Run finished · D09 continued…"
+after). Recorded chips labelled "In the run"; a live
+"After your answer" chip appears in top rows and Cases
+when live_status differs (new read-only field).
+Inconclusive checks show their reason line plus a
+Continue hint on the step-2 card and Verification tab.
+New tone-unsure (light orange) for inconclusive case,
+overall and check states; warn kept for input/paused/
+draft. 731/731 offline tests pass (6 new).
+
+## 2026-11-03 — Improvements branch: step 80, finished-run top box + in-place answers
+UI only, reusing existing routes; agent, verifier,
+simulation, runner, scorer and saved results untouched;
+no API calls in tests; textContent only. The top box
+gains a Finished state (auto-shown for a run finished
+within the hour unless dismissed via localStorage):
+run head line, one compact row per case (thumbnail,
+chip, short per-case score or Scoring…, tokens/time),
+in-place question cards with options, answer box and
+"Answer and continue" for still-waiting live cases,
+live workingText polling, Verify flow, status chips,
+"Open full case →", plus "Start a new evaluation"
+(dismisses) and "See full results ↓" (selects + scrolls
+to Cases); the finished run self-selects in the grid.
+725/725 offline tests pass (6 new).
+
+## 2026-11-03 — Improvements branch: step 79, eval clarification question + answer link
+UI only plus read-only route fields; agent, verifier,
+simulation, runner, scorer and saved results untouched;
+no API calls in tests; textContent only. /api/evaluation
+passes each asked row's clarification text and live-case
+status through (validated, fail open). The Cases table
+shows an expandable "Question asked ▸" with the quoted
+question (or "Question text not recorded."); when the
+live case still needs input, an "Answer on the Analysis
+page →" link plus a score-stays-recorded note (no
+button without a live case). Final-status chips read
+"? Asked a question", "‖ Paused", "✕ Failed". The
+Analysis question box and answer flow already work for
+evaluation cases (no gate on either side). 719/719
+offline tests pass (5 new).
+
 ## 2026-11-03 — Improvements branch: step 78, tool cut-off fix + eval live status
 Part A (added after the evaluation; prompts, tools and
 scoring rules unchanged; runner, scorer, exports and

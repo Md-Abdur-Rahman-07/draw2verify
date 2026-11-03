@@ -278,6 +278,89 @@ Pending: held-out run, README and demo.
 Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
 logic changes on this branch; UI text via textContent only.
 
+2026-11-03: step 81, finished titles, live status, unsure
+tone (UI only + one read-only route field). No API calls
+in tests; agent, verifier, simulation, runner, scorer
+and saved results untouched; textContent only. (1) Top
+box title: "Run finished" only when nothing from the
+run is busy; "Continuing <id> after your answer" while
+the answered case runs (run label + live line stay);
+"Run finished · <id> continued after your answer" when
+it stops. (2) Recorded final-status chips labelled "In
+the run"; new read-only live_status per live row feeds
+an "After your answer" chip (statusChip + tone) in top
+rows and as a second Cases-table line, only when it
+differs. (3) Inconclusive checks show "ID (RUNNER):
+reason" (first issue message, else joined notes) under
+the step-2 chips and inside Verification boxes, plus
+one Continue-with-feedback hint when the case is
+verification_inconclusive. (4) tone-unsure (#FFF1E6 /
+#9A4B00 / darker border, token pattern like the other
+tones; no dark theme exists to extend) for inconclusive
+case/overall/check states via statusTone, overallTone,
+checkStatusTone and reportStatus; warn kept for input,
+paused and draft. Files: ui/static/app.js,
+ui/static/style.css, ui/app.py,
+tests/test_review_step81.py (6 new), tone expectation
+updates in test_ui_improvements.py, probe updates in
+test_review_step79.py and test_review_step80.py,
+handbook/STATUS.md, CHANGELOG.md. Tests: 731 offline
+tests pass (725 + 6),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
+2026-11-03: step 80, finished-run top box + in-place
+answers (UI only). No API calls in tests; agent,
+verifier, simulation, runner, scorer and saved results
+untouched; textContent only; existing routes reused
+(answer, verify, case fetch). The top box now has
+Form/Running/Finished states: Finished shows
+automatically when this page's run ends and on page
+open for a run finished within the hour unless
+dismissed (one id in localStorage, try/catch); it
+shows the run head line, one compact row per case
+(seed thumbnail, status chip, short 4-dimension score
+or Scoring…/not scored, tokens/time), and, for rows
+whose live case still waits with a pending question, a
+question card (text, option fill buttons, textarea,
+"Answer and continue", score-stays note, Open link);
+submit posts the answer then polls every 2 s with the
+Analysis live line, offers Verify at draft_ready, then
+shows the new chip (and any new question card).
+"Start a new evaluation" returns to the empty form and
+dismisses; "See full results ↓" selects the run and
+scrolls to Cases; the finished run self-selects;
+score-only refreshes never wipe an answer in progress.
+Files: ui/templates/index.html, ui/static/app.js,
+ui/static/style.css, tests/test_review_step80.py (6
+new, incl. stubbed-DOM render/answer/dismiss probes),
+handbook/STATUS.md, CHANGELOG.md. Tests: 725 offline
+tests pass (719 + 6),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
+2026-11-03: step 79, eval clarification question + answer
+link (UI only + read-only route fields). No API calls in
+tests; agent, verifier, simulation, runner, scorer and
+saved results untouched; textContent only. /api/evaluation
+adds each asked row's clarification {question_id,
+question} (validated run/case ids, contained read, fail
+open) and the live-case status when a live case exists.
+Cases table: asked rows show details/summary "Question
+asked ▸" with the quoted muted question or "Question
+text not recorded."; live needs_input rows add
+"Answer on the Analysis page →" (/?open=<live id>) plus
+the muted score-stays-recorded note; no button without
+a live case. Final-status chips: "? Asked a question"
+(custom), "‖ Paused" and "✕ Failed" via statusChip;
+tones unchanged; other values raw as before. Verified
+the Analysis question box, answer route and /?open=
+have no evaluation gate, so answering works for eval
+cases with no fix needed (locked by a marker test).
+Files: ui/app.py, ui/static/app.js, ui/static/style.css,
+tests/test_review_step79.py (5 new, incl. a stubbed-DOM
+node render test), handbook/STATUS.md, CHANGELOG.md.
+Tests: 719 offline tests pass (714 + 5),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
 2026-11-03: step 78, tool cut-off fix + eval live status.
 No API calls in tests (mocked); prompts, tools and
 scoring rules unchanged; runner, scorer, exports and

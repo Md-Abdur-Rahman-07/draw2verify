@@ -25,6 +25,9 @@
   --tone-bad-text: #a50e0e;
   --tone-idle-bg: #f1f3f4;
   --tone-idle-text: #5f6368;
+  --tone-unsure-bg: #FFF1E6;
+  --tone-unsure-text: #9A4B00;
+  --tone-unsure-border: #D08A3E;
   --banner-bg: #ececec;
   --banner-border: #8a8a8a;
   --banner-text: #1a1a1a;
@@ -289,6 +292,12 @@ font-weight: 500;
 .chip.tone-idle {
   background: var(--tone-idle-bg);
   color: var(--tone-idle-text);
+}
+
+.chip.tone-unsure {
+  background: var(--tone-unsure-bg);
+  color: var(--tone-unsure-text);
+  border-color: var(--tone-unsure-border);
 }
 
 .chip.goal-met {
@@ -757,6 +766,80 @@ button.busy {
   display: inline-block;
   margin-top: 4px;
   font-size: 13px;
+}
+
+.eval-question summary {
+  cursor: pointer;
+  font-size: 13px;
+  white-space: nowrap;
+  list-style: none;
+}
+
+.eval-question summary::-webkit-details-marker {
+  display: none;
+}
+
+.eval-question p {
+  margin: 6px 0;
+}
+
+/* Finished-run box: one compact row per case plus question cards. */
+.finish-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.finish-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-width: 0;
+}
+
+.finish-row img {
+  width: 64px;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.finish-id {
+  font-weight: 700;
+}
+
+.finish-live {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.finish-question {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 8px;
+  background: var(--surface);
+}
+
+.finish-question textarea {
+  width: 100%;
+  margin: 8px 0;
+}
+
+.finish-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.finish-options button {
+  margin: 0;
 }
 
 .dim-hint {

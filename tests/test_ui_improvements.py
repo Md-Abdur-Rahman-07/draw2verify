@@ -289,7 +289,7 @@ class ReportStatusTests(ImprovementsCase):
             [{'text': 'Draft: not yet verified', 'tone': 'tone-warn'},
              {'text': 'Independently verified', 'tone': 'tone-ok'},
              {'text': 'Verification failed', 'tone': 'tone-bad'},
-             {'text': 'Verification inconclusive', 'tone': 'tone-warn'},
+             {'text': 'Verification inconclusive', 'tone': 'tone-unsure'},
              {'text': 'Needs human review', 'tone': 'tone-bad'},
              {'text': 'Out of date', 'tone': 'tone-idle'}])
 
@@ -453,7 +453,7 @@ class ReportWordingTests(ImprovementsCase):
                               text=True, timeout=60)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(json.loads(proc.stdout),
-                         ['tone-warn', 'tone-ok', 'tone-bad', 'tone-warn',
+                         ['tone-warn', 'tone-ok', 'tone-bad', 'tone-unsure',
                           'tone-bad', 'tone-idle'])
 
     @unittest.skipUnless(HAS_NODE, 'node is required')
@@ -937,7 +937,7 @@ class Batch2StepHeadTests(ImprovementsCase):
                               text=True, timeout=60)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(json.loads(proc.stdout),
-                         ['tone-ok', 'tone-bad', 'tone-warn', 'tone-warn'])
+                         ['tone-ok', 'tone-bad', 'tone-unsure', 'tone-warn'])
 
 
 class Batch2BannerTests(ImprovementsCase):
@@ -970,7 +970,7 @@ class Batch2BannerTests(ImprovementsCase):
                               text=True, timeout=60)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(json.loads(proc.stdout),
-                         ['tone-ok', 'tone-warn', 'tone-warn', 'tone-bad',
+                         ['tone-ok', 'tone-warn', 'tone-unsure', 'tone-bad',
                           'tone-bad'])
 
 
