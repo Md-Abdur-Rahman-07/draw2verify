@@ -147,6 +147,51 @@ def image_stem(case):
     return stem[:40] or 'case'
 
 
+def verification_word(value):
+    """Plain verification word; never a raw status value."""
+    low = str(value or '').strip().lower()
+    if low == 'passed':
+        return 'Passed'
+    if low == 'failed':
+        return 'Failed'
+    if low == 'inconclusive':
+        return 'Inconclusive'
+    return 'Not verified'
+
+
+def goal_word(value):
+    """Plain goal word; never a raw status value."""
+    low = str(value or '').strip().lower()
+    if low == 'met':
+        return 'MET'
+    if low == 'not_met':
+        return 'NOT MET'
+    if low == 'not_applicable':
+        return 'No target to meet'
+    return 'Undetermined'
+
+
+def verification_badge(value):
+    """'Verification: Passed' and friends for badges and file headers."""
+    return 'Verification: %s' % verification_word(value)
+
+
+def goal_badge(value):
+    """'Goal: MET' / 'Goal: NOT MET' / 'No target to meet' / 'Undetermined'."""
+    word = goal_word(value)
+    if word in ('MET', 'NOT MET'):
+        return 'Goal: %s' % word
+    return word
+
+
+def design_name(bundle):
+    """'Original (graph v1)' or 'Proposal A1 (graph v2)'."""
+    if bundle.get('is_original'):
+        return 'Original (graph v%d)' % bundle['graph_version']
+    return 'Proposal %s (graph v%d)' % (bundle['design'],
+                                        bundle['graph_version'])
+
+
 def status_lines(bundle):
     """Honest status lines; a failed design keeps its real status."""
     return [
@@ -154,8 +199,8 @@ def status_lines(bundle):
         'Graph version: v%d' % bundle['graph_version'],
         'Graph sha256: %s' % bundle['graph_sha256'],
         'Report: %s' % bundle['report_id'],
-        'Verification: %s' % bundle['verification'],
-        'Goal status of this design: %s' % bundle['goal_status'],
+        verification_badge(bundle['verification']),
+        goal_badge(bundle['goal_status']),
         'Date: %s' % bundle['date'],
         AID_LINE,
     ]

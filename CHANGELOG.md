@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-11-03 — Improvements branch: owner review batch 5 (UI only)
+No API calls; agent, verification, simulation, runner and
+scorer untouched; textContent only; desktop and phone kept.
+Checklist words ("✓ answered with proof" etc.) with gap;
+"Draft findings" removed; plain "Report" heading with inline
+status chip (banner gone); compact Downloads radio list;
+one-row usage boxes with key/value lines; sidebar-free
+evaluation page; unbulleted usage lines; sidebar file labels.
+639/639 offline tests pass (10 new).
+
+## 2026-11-03 — Improvements branch: owner review batch 4
+No API calls in tests; agent, verification, simulation, runner
+and scorer untouched; textContent only; desktop and phone kept.
+(1) Checklist as div lines with status chips, draft findings
+numbered. (2) PDF redesign: header, plain-word badges, larger
+drawing, styled table + Assumptions box, framed aid note, grey
+Traceability footer; same plain wording in CSV/ZIP. (3) Select
+route returns the public case (fixes blank-after-select);
+primary buttons show disabled state. (4) Design choice is a
+radio group in Downloads step 5; Compare tab keeps only a
+"Compare with" selector; demo sentence removed. (5) Checks are
+muted boxes with Deterministic/AI-judge tags. (6) Correction
+history only with 2+ verifications. 629/629 offline tests pass
+(23 new).
+
 ## 2026-11-03 — Improvements branch: owner review batch 3
 No API calls in tests; verification, simulation, runner scoring
 and agent tools untouched; textContent only, no confirm/alert/

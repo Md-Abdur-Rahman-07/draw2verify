@@ -247,12 +247,12 @@ class EvalPageTests(ImprovementsCase):
 
 
 class ReportStatusTests(ImprovementsCase):
-    WORDS = ('Out of date: the circuit changed after this report',
+    WORDS = ('Out of date',
              'Independently verified',
-             'Verification failed: see issues',
+             'Verification failed',
              'Verification inconclusive',
-             'Needs human review: correction limit reached',
-             'Draft: not yet independently verified')
+             'Needs human review',
+             'Draft: not yet verified')
 
     def test_status_words_for_every_case_state(self):
         script = self.asset('app.js')
@@ -264,18 +264,19 @@ class ReportStatusTests(ImprovementsCase):
         page = self.page()
         self.assertNotIn('draft: not independently verified', script)
         self.assertNotIn('draft: not independently verified', page)
-        self.assertIn('Draft: not yet independently verified', page)
+        self.assertIn('Draft: not yet verified', page)
 
     @unittest.skipUnless(HAS_NODE, 'node is required')
-    def test_banner_words_per_status_with_node(self):
+    def test_status_words_per_status_with_node(self):
         script = self.asset('app.js')
-        match = re.search(r'^function bannerText\(c\)\{[^}]*\}', script, re.M)
+        match = re.search(r'^function reportStatus\(c\)\{.*$', script,
+                          re.M)
         self.assertIsNotNone(match)
         probe = match.group(0) + (
-            '\nconst out = [bannerText({status: %s}), '
-            'bannerText({status: %s}), bannerText({status: %s}), '
-            'bannerText({status: %s}), bannerText({status: %s}), '
-            'bannerText({status: %s, report: %s})];'
+            '\nconst out = [reportStatus({status: %s}), '
+            'reportStatus({status: %s}), reportStatus({status: %s}), '
+            'reportStatus({status: %s}), reportStatus({status: %s}), '
+            'reportStatus({status: %s, report: %s})];'
             '\nconsole.log(JSON.stringify(out));'
         ) % ("'draft_ready'", "'verified'", "'verification_failed'",
              "'verification_inconclusive'", "'needs_human_review'",
@@ -285,12 +286,12 @@ class ReportStatusTests(ImprovementsCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(
             json.loads(proc.stdout),
-            ['Draft: not yet independently verified',
-             'Independently verified',
-             'Verification failed: see issues',
-             'Verification inconclusive',
-             'Needs human review: correction limit reached',
-             'Out of date: the circuit changed after this report'])
+            [{'text': 'Draft: not yet verified', 'tone': 'tone-warn'},
+             {'text': 'Independently verified', 'tone': 'tone-ok'},
+             {'text': 'Verification failed', 'tone': 'tone-bad'},
+             {'text': 'Verification inconclusive', 'tone': 'tone-warn'},
+             {'text': 'Needs human review', 'tone': 'tone-bad'},
+             {'text': 'Out of date', 'tone': 'tone-idle'}])
 
 
 class ChangedMarkingTests(ImprovementsCase):
@@ -393,20 +394,22 @@ class NodeDomTests(unittest.TestCase):
 
 
 class ReportWordingTests(ImprovementsCase):
-    HEADINGS = ('Draft report (not yet verified)',
-                'Report (independently verified)',
-                'Report (verification failed)',
-                'Report (verification inconclusive)',
-                'Report (needs human review)',
-                'Report (out of date)')
     CAPTION = "Agent's summary, written before independent verification."
 
-    def test_heading_per_status(self):
+    def test_heading_has_inline_status_label(self):
         script = self.asset('app.js')
-        for word in self.HEADINGS:
-            self.assertIn(word, script)
-        self.assertIn("$('report-heading')", script)
-        self.assertIn('id="report-heading"', self.page())
+        page = self.page()
+        self.assertIn('<h2>Report</h2>', page)
+        self.assertIn('id="report-status"', page)
+        self.assertNotIn('id="report-heading"', page)
+        self.assertNotIn('id="report-banner"', page)
+        self.assertNotIn('reportTitle', script)
+        self.assertNotIn('bannerText', script)
+        self.assertIn("$('report-status')", script)
+        css = self.asset('style.css')
+        for marker in ('.report-head', '#report-status',
+                       'width: fit-content'):
+            self.assertIn(marker, css)
 
     def test_overview_summary_caption(self):
         script = self.asset('app.js')
@@ -432,23 +435,26 @@ class ReportWordingTests(ImprovementsCase):
         self.assertNotIn('Goal — ', script)
 
     @unittest.skipUnless(HAS_NODE, 'node is required')
-    def test_report_title_per_status_with_node(self):
+    def test_report_status_tone_per_status_with_node(self):
         script = self.asset('app.js')
-        match = re.search(r'^function reportTitle\(c\)\{.*$', script, re.M)
+        match = re.search(r'^function reportStatus\(c\)\{.*$', script,
+                          re.M)
         self.assertIsNotNone(match)
         probe = match.group(0) + (
-            '\nconst out = [reportTitle({status: %s}), '
-            'reportTitle({status: %s}), reportTitle({status: %s}), '
-            'reportTitle({status: %s}), reportTitle({status: %s}), '
-            'reportTitle({status: %s, report: %s})];'
-            '\nconsole.log(JSON.stringify(out));'
+            '\nconst out = [reportStatus({status: %s}), '
+            'reportStatus({status: %s}), reportStatus({status: %s}), '
+            'reportStatus({status: %s}), reportStatus({status: %s}), '
+            'reportStatus({status: %s, report: %s})];'
+            '\nconsole.log(JSON.stringify(out.map(s => s.tone)));'
         ) % ("'draft_ready'", "'verified'", "'verification_failed'",
              "'verification_inconclusive'", "'needs_human_review'",
              "'draft_ready'", '{stale: true}')
         proc = subprocess.run(['node', '-e', probe], capture_output=True,
                               text=True, timeout=60)
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(json.loads(proc.stdout), list(self.HEADINGS))
+        self.assertEqual(json.loads(proc.stdout),
+                         ['tone-warn', 'tone-ok', 'tone-bad', 'tone-warn',
+                          'tone-bad', 'tone-idle'])
 
     @unittest.skipUnless(HAS_NODE, 'node is required')
     def test_goal_text_with_node(self):
@@ -885,15 +891,19 @@ class Batch2UsageCardTests(ImprovementsCase):
                  '\nconst card = usageCard("Total", {calls: 3, '
                  'total_tokens: 100, cached_input_tokens: 5, '
                  'duration_s: 65}, true);'
+                 '\nconst lines = card.kids[1].kids.map(li => '
+                 'li.kids[0].textContent + li.kids[1].textContent);'
                  '\nconsole.log(JSON.stringify([card.className, '
                  'card.kids[0].tag, card.kids[0].textContent, '
-                 'card.kids[1].textContent]));')
+                 'card.kids[1].tag, card.kids[1].className, lines]));')
         proc = subprocess.run(['node', '-e', probe], capture_output=True,
                               text=True, timeout=60)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(json.loads(proc.stdout),
                          ['usage-card usage-total', 'strong', 'Total',
-                          '3 calls · 100 tokens · 5 cached · 1:05'])
+                          'ul', 'usage-lines',
+                          ['Calls: 3', 'Tokens: 100', 'Cached: 5',
+                           'Time: 1:05']])
 
 
 class Batch2StepHeadTests(ImprovementsCase):
@@ -931,29 +941,31 @@ class Batch2StepHeadTests(ImprovementsCase):
 
 
 class Batch2BannerTests(ImprovementsCase):
-    def test_banner_compact_css(self):
+    def test_status_chip_compact_css(self):
         css = self.asset('style.css')
-        for marker in ('width: fit-content', '.banner.tone-ok',
-                       '.banner.tone-warn', '.banner.tone-bad'):
+        for marker in ('width: fit-content', '.report-head',
+                       '#report-status'):
             self.assertIn(marker, css)
+        self.assertNotIn('.banner', css)
 
-    def test_banner_class_set_per_status(self):
+    def test_status_chip_class_set_per_status(self):
         script = self.asset('app.js')
-        self.assertIn("$('report-banner').className='banner '+bannerTone(c)",
-                      script)
+        self.assertIn("rstat.className='chip '+rs.tone", script)
+        self.assertIn("rstat.textContent=rs.text", script)
 
     @unittest.skipUnless(HAS_NODE, 'node is required')
-    def test_banner_tone_mapping_with_node(self):
+    def test_status_tone_mapping_with_node(self):
         script = self.asset('app.js')
-        match = re.search(r'^function bannerTone\(c\)\{.*$', script, re.M)
+        match = re.search(r'^function reportStatus\(c\)\{.*$', script,
+                          re.M)
         self.assertIsNotNone(match)
         probe = (match.group(0) +
                  '\nconsole.log(JSON.stringify(['
-                 "bannerTone({status:'verified'}),"
-                 "bannerTone({status:'draft_ready'}),"
-                 "bannerTone({status:'verification_inconclusive'}),"
-                 "bannerTone({status:'verification_failed'}),"
-                 "bannerTone({status:'needs_human_review'})]));")
+                 "reportStatus({status:'verified'}).tone,"
+                 "reportStatus({status:'draft_ready'}).tone,"
+                 "reportStatus({status:'verification_inconclusive'}).tone,"
+                 "reportStatus({status:'verification_failed'}).tone,"
+                 "reportStatus({status:'needs_human_review'}).tone]));")
         proc = subprocess.run(['node', '-e', probe], capture_output=True,
                               text=True, timeout=60)
         self.assertEqual(proc.returncode, 0, proc.stderr)

@@ -124,6 +124,7 @@
 </div>
 <div class="step">
 <h4>5 · Downloads</h4>
+<div id="step-design-choice" role="radiogroup" aria-label="Design" hidden></div>
 <div class="actions">
 <button type="button" id="dl-schematic" disabled>Schematic PDF</button>
 <button type="button" id="dl-parts" disabled>Parts list CSV</button>
@@ -132,7 +133,6 @@
 </div>
 <p id="dl-design" class="muted"></p>
 <p class="muted">Prototype aid only: not a PCB layout and not a hardware test.</p>
-<p class="muted">Demo outcomes are never construction-ready files.</p>
 </div>
 </article>
 <div class="tabs" id="case-tabs" role="tablist" aria-label="Case details">
@@ -144,8 +144,7 @@
 </div>
 <section id="tab-report" role="tabpanel" aria-labelledby="tabbtn-report" tabindex="0">
 <article>
-<h2 id="report-heading">Draft report</h2>
-<p id="report-banner" class="banner" hidden>Draft: not yet independently verified</p>
+<div class="report-head"><h2>Report</h2><span id="report-status" class="chip tone-warn" hidden>Draft: not yet verified</span></div>
 <p id="report-summary">No draft report yet. It appears here after the analysis submits one.</p>
 <p id="report-summary-note" class="muted" hidden></p>
 <p id="report-outcome" class="muted"></p>
@@ -156,9 +155,7 @@
 <h3>Unresolved</h3>
 <ul id="report-unresolved"></ul>
 <h3>Investigation checklist</h3>
-<ul id="checklist"><li>Waiting for analysis</li></ul>
-<h3>Draft findings</h3>
-<ul id="findings"><li>No findings yet</li></ul>
+<div id="checklist"><p class="muted">Waiting for analysis</p></div>
 </article>
 </section>
 <section id="tab-verification" role="tabpanel" aria-labelledby="tabbtn-verification" tabindex="0" hidden>
@@ -191,27 +188,16 @@
 <article>
 <h2>Independent verification</h2>
 <p id="review">No verification performed. Press Verify result once a draft report exists.</p>
-<ul id="checks"></ul>
-<ul id="issues"></ul>
-<h3>Correction history</h3>
+<div id="checks"></div>
+<h3 id="verify-history-heading">Correction history</h3>
 <ul id="verify-history"><li>No verifications yet.</li></ul>
 </article>
 </section>
 <section id="tab-compare" role="tabpanel" aria-labelledby="tabbtn-compare" tabindex="0" hidden>
 <article>
-<h2>Choose your design</h2>
-<p>Keep the original or choose a tested proposal. Selection does not change its test status.</p>
-<label>Design
-<select id="selection" disabled>
-<option value="original">Original</option>
-<option value="proposal">Tested proposal</option>
-</select>
-</label>
-<p class="muted">Schematics for both designs are drawn side-by-side in Compare designs below.</p>
-</article>
-<article>
 <h2>Compare designs</h2>
 <p id="compare-empty" class="muted">No report yet. The original and the selected proposal appear here once the analysis submits a draft report.</p>
+<p id="compare-with-wrap" hidden><label>Compare with <select id="compare-with"></select></label></p>
 <div id="compare-cols" class="compare-cols" hidden>
 <div>
 <h3 id="compare-title-a">Original</h3>

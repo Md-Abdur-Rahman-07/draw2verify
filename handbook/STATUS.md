@@ -278,6 +278,77 @@ Pending: held-out run, README and demo.
 Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
 logic changes on this branch; UI text via textContent only.
 
+2026-11-03: owner review batch 5 (UI only). No API calls;
+agent, verification logic, simulation, runner and scorer
+untouched; text via textContent; desktop and phone kept.
+(1) Checklist keeps bold IDs with a flex gap before the
+status chip; friendlier words ("✓ answered with proof",
+"✗ not answered", "needs your answer", "open").
+(2) "Draft findings" removed; the full Findings list stays.
+(3) Report heading is plain "Report" with the status chip
+inline (verified green / draft amber / failed red /
+inconclusive amber / review red / stale grey); bracket
+headings and the separate banner are gone.
+(4) Downloads choice is a compact one-line-per-option radio
+list (name + goal chip + muted "tested"), no goal repeated in
+words, selected row subtly highlighted, wrapping on phones.
+(5) Usage step shows Total + present models as equal-width
+boxes in one row (wrapping narrow) with Calls/Tokens/Cached/
+Time lines ("not reported" for unknown voice tokens).
+(6) Evaluation page drops the history sidebar entirely and
+uses the full width; Analysis nav link stays.
+Tweaks: usage lines unbulleted with muted aligned keys;
+sidebar file names as truncated rounded labels with tooltip.
+Files: ui/static/app.js, ui/static/style.css,
+ui/templates/index.html, tests/test_review_batch5.py (10
+new), tests/test_ui_improvements.py + tests/test_jobs.py +
+tests/test_review_batch4.py (retired banner/heading/pill/
+findings assertions), handbook/STATUS.md, CHANGELOG.md.
+Tests: 639 offline tests pass (629 + 10),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
+2026-11-03: owner review batch 4. No API calls in tests (network
+guard stays); agent, verification logic, simulation, runner and
+scorer untouched; text via textContent, no confirm/alert/
+prompt; desktop and phone layouts kept.
+(1) Report tab: investigation checklist as div lines (bold ID,
+question, status chip), no bullets; "Draft findings" is a
+numbered list.
+(2) Schematic PDF redesigned (presentation only, no data
+changes): title + wrapped task + design name header, green/
+red/amber/grey Verification and Goal badges in plain words,
+larger drawing, shaded/aligned parts table beside an
+Assumptions box, framed aid-only note, grey Traceability
+section (version, sha, report, date, generator) at the bottom.
+Same plain wording via shared package helpers in the CSV
+header comments and ZIP README; stale raw-value assertions
+updated.
+(3) Design selection bug fixed: POST /select returned the raw
+case, so render() lost report_summary after every choice
+(blank report, empty selector, disabled downloads); it now
+returns public_case like every other action. Disabled primary
+buttons get the grey disabled look (button.primary:disabled).
+(4) Design choice moved to overview step 5 as a radio group
+with goal labels (hidden without a report); the "Choose your
+design" card is gone from Compare & simulate (comparison shows
+the selected alternative or the first; a "Compare with"
+selector appears only with several alternatives); the "Demo
+outcomes are never construction-ready files." sentence is
+removed.
+(5) Verification checks are muted rounded boxes (number, name,
+status chip, explanation, Deterministic / AI judge tag), notes
+and issues as plain lines inside, "No issues recorded" muted.
+(6) Correction history shows only with 2+ verification
+records.
+Files: ui/app.py (select shape), ui/static/app.js,
+ui/static/style.css, ui/templates/index.html,
+exports/package.py (wording helpers), exports/schematic_pdf.py,
+tests/test_review_batch4.py (23 new), tests/test_exports.py
+(wording), tests/test_jobs.py (box + compare markers),
+handbook/STATUS.md, CHANGELOG.md.
+Tests: 629 offline tests pass (606 + 23),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
 2026-11-03: owner review batch 3. No API calls in tests (network
 guard stays); verification checks, simulation, runner scoring and
 agent tools untouched; text via textContent, no confirm/alert/

@@ -864,14 +864,14 @@ def act(case_id,action):
             choice=(request.get_json() or {}).get('selected')
             if c['mode']=='demo':
                 if choice not in c['versions']: raise ValueError('Version not available')
-                c['selected']=choice; return jsonify(save(c))
+                c['selected']=choice; return jsonify(public_case(save(c)))
             report=c.get('report')
             if not isinstance(report, dict):
                 raise ValueError('Select after a report exists')
             if choice=='original':
                 c['selected']={'kind':'original','alternative_id':None,
                                'graph_version':report.get('graph_version')}
-                return jsonify(save(c))
+                return jsonify(public_case(save(c)))
             record=_report_record(case_id, report)
             found=[alt for alt in record.get('alternatives') or []
                    if isinstance(alt, dict) and alt.get('id')==choice]
@@ -879,7 +879,7 @@ def act(case_id,action):
                 raise ValueError('Version not available')
             c['selected']={'kind':'alternative','alternative_id':choice,
                            'graph_version':found[0].get('graph_version')}
-            return jsonify(save(c))
+            return jsonify(public_case(save(c)))
         if action not in ('investigate','verify','continue'): abort(404)
         if not c['task']: raise ValueError('Describe what you want to learn or change first')
         if c['mode']=='demo': return jsonify(transition(c,action))

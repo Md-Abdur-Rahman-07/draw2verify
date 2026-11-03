@@ -241,8 +241,8 @@ class InvestigateTests(JobsCase):
     def test_check_notes_rendered_under_each_check(self):
         with self.client.get('/static/app.js') as response:
             script = response.text
-        for text in ('renderChecks', 'k.notes',
-                     's.textContent=n'):
+        for text in ('renderChecks', 'k.notes', 'check-box',
+                     'p.textContent=n', 'issueText(it)'):
             self.assertIn(text, script)
 
 
@@ -323,18 +323,18 @@ class CaseViewTests(JobsCase):
         self.assertNotIn('Starter status', page)
         self.assertIn('id="graph-version"', page)
         self.assertIn('id="graph-title"', page)
-        self.assertIn('side-by-side', page)
+        self.assertIn('id="compare-with"', page)
         self.assertNotIn('Plots come in Milestone 7', page)
         self.assertIn('id="plot"', page)
         self.assertIn('Compare designs', page)
         with self.client.get('/static/app.js') as response:
             script = response.text
-        for text in ('Out of date: the circuit changed after this report',
+        for text in ('Out of date',
                      'Independently verified',
-                     'Verification failed: see issues',
+                     'Verification failed',
                      'Verification inconclusive',
-                     'Needs human review: correction limit reached',
-                     'Draft: not yet independently verified',
+                     'Needs human review',
+                     'Draft: not yet verified',
                      '(original)', '(alternative '):
             self.assertIn(text, script)
 

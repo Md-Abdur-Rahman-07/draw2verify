@@ -300,6 +300,66 @@ def _move_source_labels(items):
     return moved
 
 
+_BADGE_GREEN = (0.075, 0.45, 0.20)
+_BADGE_RED = (0.65, 0.05, 0.05)
+_BADGE_AMBER = (0.61, 0.36, 0.0)
+_BADGE_GREY = (0.37, 0.39, 0.41)
+_BADGE_H = 22.0
+
+
+def _verification_fill(value):
+    low = str(value or '').strip().lower()
+    if low == 'passed':
+        return _BADGE_GREEN
+    if low == 'failed':
+        return _BADGE_RED
+    return _BADGE_AMBER
+
+
+def _goal_fill(value):
+    low = str(value or '').strip().lower()
+    if low == 'met':
+        return _BADGE_GREEN
+    if low == 'not_met':
+        return _BADGE_RED
+    return _BADGE_GREY
+
+
+def _draw_badge(pdf, x, y_top, text, fill):
+    """Filled badge with white bold text; returns the width used."""
+    from reportlab.pdfbase import pdfmetrics
+    font, size = 'Helvetica-Bold', 11
+    width = pdfmetrics.stringWidth(_text(text), font, size) + 20.0
+    pdf.saveState()
+    pdf.setFillColorRGB(*fill)
+    pdf.roundRect(x, y_top - _BADGE_H, width, _BADGE_H, 6,
+                  stroke=0, fill=1)
+    pdf.setFillColorRGB(1, 1, 1)
+    pdf.setFont(font, size)
+    pdf.drawString(x + 10, y_top - _BADGE_H + 7, _text(text))
+    pdf.restoreState()
+    return width
+
+
+def _styled_table(rows, table_w):
+    widths = [table_w * 0.12, table_w * 0.26, table_w * 0.24,
+              table_w * 0.38]
+    table = Table(rows, colWidths=widths, repeatRows=1)
+    table.setStyle(TableStyle([
+        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 0), (-1, -1), 8),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('BACKGROUND', (0, 0), (-1, 0), (0.88, 0.88, 0.88)),
+        ('ALIGN', (0, 0), (0, -1), 'LEFT'),
+        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+        ('ALIGN', (2, 0), (2, -1), 'RIGHT'),
+        ('ALIGN', (3, 0), (3, -1), 'LEFT'),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('GRID', (0, 0), (-1, -1), 0.5, (0, 0, 0)),
+    ]))
+    return table
+
+
 def build(bundle):
     """Schematic PDF bytes for an exports.package bundle."""
     graph = bundle['graph']
@@ -313,46 +373,57 @@ def build(bundle):
 
     cursor = PAGE_H - MARGIN
     pdf.setFillColorRGB(0, 0, 0)
-    pdf.setFont('Helvetica-Bold', 16)
-    pdf.drawString(MARGIN, cursor - 16, 'Draw2Verify schematic')
-    cursor -= 16 + 8
+    pdf.setFont('Helvetica-Bold', 18)
+    pdf.drawString(MARGIN, cursor - 18, 'Draw2Verify schematic')
+    cursor -= 18 + 6
     pdf.setFont('Helvetica', 10)
     task = bundle.get('task') or ''
     for line in _wrap(pdf, 'Task: ' + task if task else 'Task: (none)',
                       'Helvetica', 10, avail_w):
         pdf.drawString(MARGIN, cursor - 10, _text(line))
         cursor -= 13
-    cursor -= 4
-    pdf.setFont('Helvetica', 9)
-    for line in package_lib.status_lines(bundle):
-        pdf.drawString(MARGIN, cursor - 9, _text(line))
-        cursor -= 12
-    header_bottom = cursor - 6
+    pdf.setFont('Helvetica-Bold', 12)
+    pdf.drawString(MARGIN, cursor - 12,
+                   _text(package_lib.design_name(bundle)))
+    cursor -= 12 + 8
+    used = _draw_badge(
+        pdf, MARGIN, cursor,
+        package_lib.verification_badge(bundle['verification']),
+        _verification_fill(bundle['verification']))
+    _draw_badge(pdf, MARGIN + used + 12, cursor,
+                package_lib.goal_badge(bundle['goal_status']),
+                _goal_fill(bundle['goal_status']))
+    header_bottom = cursor - _BADGE_H - 8
 
     rows = _components_table_data(graph)
-    table = Table(rows, repeatRows=1)
-    table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('GRID', (0, 0), (-1, -1), 0.5, (0, 0, 0)),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-    ]))
-    table_w, table_h = table.wrap(avail_w, PAGE_H)
+    table_w = avail_w * 0.60
+    table = _styled_table(rows, table_w)
+    _, table_h = table.wrap(table_w, PAGE_H)
+    box_w = avail_w - table_w - 12.0
     assumptions = bundle.get('assumptions') or []
-    assume_lines = ['Assumptions:']
+    assume_lines = []
     if assumptions:
         for entry in assumptions:
-            assume_lines.extend('  ' + part for part in
-                                _wrap(pdf, entry, 'Helvetica', 9, avail_w))
+            assume_lines.extend(
+                _wrap(pdf, entry, 'Helvetica', 8, box_w - 16.0))
     else:
-        assume_lines.append('  None recorded.')
-    assume_h = len(assume_lines) * 12 + 6
-    bottom_y = MARGIN + assume_h + table_h + 12
-    draw_h = max(60.0, header_bottom - bottom_y)
-    draw_w = avail_w
-    scale = _draw_scale(draw_w, draw_h, plan['width'], plan['height'])
-    painter = _Painter(pdf, MARGIN, bottom_y, scale, plan['height'])
+        assume_lines.append('None recorded.')
+    assume_h = 22.0 + len(assume_lines) * 11.0 + 8.0
+    row_h = max(table_h, assume_h)
+    note_h = 24.0
+    trace_lines = [
+        'Graph version: v%d' % bundle['graph_version'],
+        'Graph sha256: %s' % bundle['graph_sha256'],
+        'Report: %s' % bundle['report_id'],
+        'Date: %s' % bundle['date'],
+        'Generated by Draw2Verify',
+    ]
+    trace_h = 12.0 + len(trace_lines) * 10.0
+    row_top = MARGIN + trace_h + 8.0 + note_h + 8.0 + row_h
+    draw_h = max(60.0, header_bottom - row_top - 8.0)
+    scale = _draw_scale(avail_w, draw_h, plan['width'], plan['height'])
+    painter = _Painter(pdf, MARGIN, row_top + 8.0, scale,
+                       plan['height'])
     for item in items:
         kind = item.get('k')
         if kind == 'line':
@@ -370,13 +441,42 @@ def build(bundle):
             painter.text(x, y, item.get('a') or 'start',
                          item.get('t') or '', item.get('s') or 'sub')
 
-    table.drawOn(pdf, MARGIN, bottom_y - table_h - 6)
-    pdf.setFont('Helvetica', 9)
+    table.drawOn(pdf, MARGIN, row_top - table_h)
+    box_x = MARGIN + table_w + 12.0
+    pdf.saveState()
+    pdf.setStrokeColorRGB(0, 0, 0)
+    pdf.setLineWidth(0.5)
+    pdf.rect(box_x, row_top - row_h, box_w, row_h, stroke=1, fill=0)
+    pdf.restoreState()
     pdf.setFillColorRGB(0, 0, 0)
-    ay = bottom_y - table_h - 21
+    pdf.setFont('Helvetica-Bold', 9)
+    pdf.drawString(box_x + 8, row_top - 14, 'Assumptions')
+    pdf.setFont('Helvetica', 8)
+    ay = row_top - 14 - 13
     for line in assume_lines:
-        pdf.drawString(MARGIN, ay, _text(line))
-        ay -= 12
+        pdf.drawString(box_x + 8, ay, _text(line))
+        ay -= 11
+
+    note = package_lib.AID_LINE
+    note_y = row_top - row_h - 8.0
+    pdf.setFont('Helvetica', 8)
+    pdf.setFillColorRGB(0, 0, 0)
+    pdf.drawString(MARGIN + 6, note_y - note_h + 8, _text(note))
+    pdf.saveState()
+    pdf.setStrokeColorRGB(0, 0, 0)
+    pdf.setLineWidth(0.5)
+    pdf.rect(MARGIN, note_y - note_h, avail_w, note_h, stroke=1, fill=0)
+    pdf.restoreState()
+
+    pdf.setFillColorRGB(0.4, 0.4, 0.4)
+    pdf.setFont('Helvetica-Bold', 8)
+    ty = MARGIN + trace_h - 4
+    pdf.drawString(MARGIN, ty, 'Traceability')
+    pdf.setFont('Helvetica', 7.5)
+    ty -= 12
+    for line in trace_lines:
+        pdf.drawString(MARGIN, ty, _text(line))
+        ty -= 10
     pdf.showPage()
     pdf.save()
     return buf.getvalue()
