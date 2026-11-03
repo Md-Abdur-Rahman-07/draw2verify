@@ -278,6 +278,34 @@ Pending: held-out run, README and demo.
 Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
 logic changes on this branch; UI text via textContent only.
 
+2026-11-03: step 83, simple questions + busy buttons
+(added after the evaluation; also noted in
+docs/EVALUATION_RESULTS.md). No API calls in tests;
+scoring rules, runner and saved results untouched.
+request_clarification requires one short question (max
+220 chars, at most two "?") with 2-5 options (max 60
+chars each), else invalid_question with the fix
+message; schema description and system instruction
+updated the same way. UI: ask-question font,
+answer-opt buttons that fill + highlight, "…or type
+your own answer" placeholder, Answer gated until a
+choice or text (Analysis paintAnswerSend + eval card);
+busy Verify/Answer buttons show spinner + Verifying…
+/ Continuing…, in-flight guards block double POST,
+Verify hides once decided with the chip instead.
+Files: agent_kit/tools/request_clarification.py,
+agent_kit/tools/schemas.py, agent/system_instruction.md,
+ui/static/app.js, ui/static/style.css,
+tests/test_review_step83.py (5 new), validation tests
+in test_tools.py (7 new), option updates in
+test_loop.py, test_circuit_check.py and
+test_review_batch3.py, marker update in test_jobs.py,
+probe updates in test_review_step80.py and
+test_review_step81.py, handbook/
+STATUS.md, CHANGELOG.md, docs/EVALUATION_RESULTS.md.
+Tests: 748 offline tests pass (736 + 12),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
 2026-11-03: step 82, final small fixes (UI only). No API
 calls in tests; agent, verifier, simulation, runner,
 scorer, exports, routes and saved results untouched;

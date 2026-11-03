@@ -1,0 +1,324 @@
+{
+  "cases": {
+    "D09": {
+      "accepted": false,
+      "case_id": "D09",
+      "category": "clarification",
+      "dimensions": {
+        "behaviour": {
+          "details": {
+            "expected_findings": "na",
+            "forbidden_claims": [
+              {
+                "reason": "'Do not claim manufactured hardware is safe or validated.': not present",
+                "verdict": "pass"
+              },
+              {
+                "reason": "'Do not treat a successful simulation as proof of image accuracy.': not present",
+                "verdict": "pass"
+              }
+            ],
+            "model_class": "na",
+            "required_clarifications": [
+              {
+                "reason": "'Does the crossing join the AUX/B wire to OUT? If joined, what is AUX voltage or source condition?': a focused question was asked",
+                "verdict": "pass"
+              }
+            ],
+            "variants": "na"
+          },
+          "reasons": [
+            "no report; clarification asked instead",
+            "required clarification handled"
+          ],
+          "verdict": "pass"
+        },
+        "components": {
+          "details": {},
+          "reasons": [
+            "no graph; clarification asked instead"
+          ],
+          "verdict": "na"
+        },
+        "connectivity": {
+          "details": {},
+          "reasons": [
+            "no graph; clarification asked instead"
+          ],
+          "verdict": "na"
+        },
+        "numerical": {
+          "details": {},
+          "reasons": [
+            "clarification case states no numbers"
+          ],
+          "verdict": "na"
+        },
+        "recovery": {
+          "details": {
+            "correction_rounds": 0,
+            "final_correct": null,
+            "initial_correct": null
+          },
+          "reasons": [
+            "no correction rounds"
+          ],
+          "verdict": "na"
+        },
+        "verification": {
+          "details": {
+            "wrongly_accepted": false
+          },
+          "reasons": [
+            "verifier did not accept; the metric counts acceptances only"
+          ],
+          "verdict": "na"
+        }
+      },
+      "error": null,
+      "outcome": "clarification_requested",
+      "wrongly_accepted": false
+    }
+  },
+  "categories": {
+    "clarification": {
+      "cases": [
+        "D09"
+      ],
+      "dimensions": {
+        "behaviour": {
+          "fail": 0,
+          "na": 0,
+          "pass": 1,
+          "review": 0
+        },
+        "components": {
+          "fail": 0,
+          "na": 1,
+          "pass": 0,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 1,
+          "pass": 0,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 1,
+          "pass": 0,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 1,
+          "pass": 0,
+          "review": 0
+        },
+        "verification": {
+          "fail": 0,
+          "na": 1,
+          "pass": 0,
+          "review": 0
+        }
+      }
+    },
+    "connectivity": {
+      "cases": [],
+      "dimensions": {
+        "behaviour": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "components": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "verification": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        }
+      }
+    },
+    "model_dependent": {
+      "cases": [],
+      "dimensions": {
+        "behaviour": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "components": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "verification": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        }
+      }
+    },
+    "numerical": {
+      "cases": [],
+      "dimensions": {
+        "behaviour": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "components": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "connectivity": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "numerical": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "recovery": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        },
+        "verification": {
+          "fail": 0,
+          "na": 0,
+          "pass": 0,
+          "review": 0
+        }
+      }
+    }
+  },
+  "counts": {
+    "integrity_refused": [],
+    "missing_record": {},
+    "not_run": [],
+    "operational_failure": [],
+    "reference_error": {},
+    "scored": 1
+  },
+  "dataset_version": "2026-10-31-v1",
+  "dimensions": {
+    "behaviour": {
+      "fail": 0,
+      "na": 0,
+      "pass": 1,
+      "review": 0
+    },
+    "components": {
+      "fail": 0,
+      "na": 1,
+      "pass": 0,
+      "review": 0
+    },
+    "connectivity": {
+      "fail": 0,
+      "na": 1,
+      "pass": 0,
+      "review": 0
+    },
+    "numerical": {
+      "fail": 0,
+      "na": 1,
+      "pass": 0,
+      "review": 0
+    },
+    "recovery": {
+      "fail": 0,
+      "na": 1,
+      "pass": 0,
+      "review": 0
+    },
+    "verification": {
+      "fail": 0,
+      "na": 1,
+      "pass": 0,
+      "review": 0
+    }
+  },
+  "frozen": true,
+  "git_commit": "1ab2df804389d231eac1dd2bd911b17ed6298116",
+  "notes": [],
+  "prompt_hashes": {
+    "agent_instruction": "9a2b93f18c24e041a686c25800ad0fc2e4e0b4790c31209d9423e33cb2b0731e",
+    "blind_reader_instructions": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+    "claims_judge_instructions": "aee45a3f0fa14f73923e567a9c187cf252a4e1299c19e11a725f9b700d9aecc9",
+    "device_models": "cc8e8a6bb1a6395a45497c1b28f26630f3a7bd1cd8f744bfe04b1c6b1f5123ae",
+    "verifier_instruction": "a47d30c6e64bd2f7e190dd5619312a2ec5d1585c83cbaebcc7299b6927e2c65e"
+  },
+  "reason": null,
+  "run_id": "dev-20261103-183542-a447d480",
+  "scored": true,
+  "split": "dev",
+  "wrongly_accepted": {
+    "cases": [],
+    "count": 0,
+    "of_accepted": {
+      "N": 0,
+      "n": 0
+    },
+    "of_scored": {
+      "N": 1,
+      "n": 0
+    }
+  }
+}

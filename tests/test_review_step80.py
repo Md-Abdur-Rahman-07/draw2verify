@@ -305,6 +305,7 @@ class FinishAnswerFlowTests(Step75Page):
                  ('friendlyModel', 'fmtNum', 'setLabelWithDot',
                   'workingText', 'statusTone', 'statusChip',
                   'renderFinishQuestion', 'submitFinishAnswer',
+                  'submitFinishVerify', 'finishBusyButton',
                   'pollFinishLive', 'scheduleFinishPoll',
                   'renderFinishLive', 'finishOpenLink',
                   'clearFinishTimer', 'updateFinishTitle',
@@ -313,6 +314,7 @@ class FinishAnswerFlowTests(Step75Page):
         probe = (STUB +
                  'global.evalFinishTimers={};'
                  'global.evalContinued=null;global.evalFinishedRun=null;'
+                 'global.evalAnswerBusy={};global.evalVerifyBusy={};'
                  'global.guard=async(fn)=>{await fn()};' +
                  '\n'.join(parts) +
                  '\nconst liveId="%s";' % live_id +

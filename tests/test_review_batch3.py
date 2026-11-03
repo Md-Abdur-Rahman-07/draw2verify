@@ -172,7 +172,7 @@ class TaskKindTests(unittest.TestCase):
 
     def clarify_script(self):
         return [make_response(
-            [('c1', 'request_clarification', {'question': 'Q?'})])]
+            [('c1', 'request_clarification', {'question': 'Q?', 'options': ['Yes', 'No']})])]
 
     def test_unrelated_high_sets_needs_question_without_agent_turn(self):
         self.fake.script = [self.verdict(True, 'high', 'unrelated')]

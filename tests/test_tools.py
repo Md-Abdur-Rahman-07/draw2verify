@@ -205,6 +205,76 @@ class ToolTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             progress.answer_clarification(self.case['id'], 'Q1', 'again')
 
+    def test_clarification_rejects_long_question(self):
+        with self.assertRaises(ToolError) as raised:
+            self.dispatch('request_clarification',
+                          {'question': 'What? ' + 'x' * 220,
+                           'options': ['Yes', 'No']})
+        self.assertEqual(raised.exception.code, 'invalid_question')
+        self.assertEqual(raised.exception.message,
+                         'Ask ONE short question (max 220 characters) with '
+                         '2-5 short options. Ask the next question after the '
+                         'user answers.')
+
+    def test_clarification_rejects_multi_part_question(self):
+        with self.assertRaises(ToolError) as raised:
+            self.dispatch('request_clarification',
+                          {'question': 'Supply? Ground? Connected?',
+                           'options': ['Yes', 'No']})
+        self.assertEqual(raised.exception.code, 'invalid_question')
+
+    def test_clarification_requires_two_to_five_options(self):
+        for options in (None, [], ['Only'], ['a'] * 6):
+            with self.subTest(options=options):
+                with self.assertRaises(ToolError) as raised:
+                    self.dispatch('request_clarification',
+                                  {'question': 'Is it connected?',
+                                   'options': options})
+                self.assertEqual(raised.exception.code, 'invalid_question')
+
+    def test_clarification_rejects_long_option(self):
+        with self.assertRaises(ToolError) as raised:
+            self.dispatch('request_clarification',
+                          {'question': 'Is it connected?',
+                           'options': ['Connected (a junction)', 'x' * 61]})
+        self.assertEqual(raised.exception.code, 'invalid_question')
+
+    def test_clarification_saves_options(self):
+        result = self.dispatch(
+            'request_clarification',
+            {'question': 'Is OUT connected to B?',
+             'options': ['Connected (a junction)',
+                         'Not connected (just crossing)']})
+        self.assertEqual(result,
+                         {'question_id': 'Q1', 'status': 'needs_input'})
+        pending = progress.load(self.case['id'])['pending_question']
+        self.assertEqual(pending['options'],
+                         ['Connected (a junction)',
+                          'Not connected (just crossing)'])
+
+    def test_two_questions_in_a_row(self):
+        first = self.dispatch(
+            'request_clarification',
+            {'question': 'Is OUT connected to B?',
+             'options': ['Connected', 'Not connected']})
+        self.assertEqual(first['question_id'], 'Q1')
+        progress.answer_clarification(self.case['id'], 'Q1', 'Connected')
+        second = self.dispatch(
+            'request_clarification',
+            {'question': 'Is AUX on or off?',
+             'options': ['On', 'Off']})
+        self.assertEqual(second['question_id'], 'Q2')
+        case = progress.load(self.case['id'])
+        self.assertEqual(case['question_counter'], 2)
+        self.assertEqual(case['pending_question']['id'], 'Q2')
+
+    def test_clarification_description_mentions_options(self):
+        by_name = {item['name']: item['description']
+                   for item in registry.definitions()}
+        description = by_name['request_clarification']
+        self.assertIn('ONE short question', description)
+        self.assertIn('2-5 short options', description)
+
     def test_path_escape_rejected(self):
         with self.assertRaises(ToolError):
             self.ctx.resolve('..', 'elsewhere.json')

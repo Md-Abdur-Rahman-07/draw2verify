@@ -45,7 +45,7 @@ class CheckCase(unittest.TestCase):
 
     def clarify_script(self):
         return [make_response(
-            [('c1', 'request_clarification', {'question': 'Q?'})])]
+            [('c1', 'request_clarification', {'question': 'Q?', 'options': ['Yes', 'No']})])]
 
 
 class CircuitCheckTests(CheckCase):

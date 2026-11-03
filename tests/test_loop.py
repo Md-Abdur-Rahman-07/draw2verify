@@ -172,7 +172,7 @@ class LoopTests(LoopCase):
                    'total_tokens': 15})
         first.duration_s = 1.5
         second = make_response(
-            [('call_2', 'request_clarification', {'question': 'Help?'})],
+            [('call_2', 'request_clarification', {'question': 'Help?', 'options': ['Yes', 'No']})],
             usage={'input_tokens': 20, 'output_tokens': 7,
                    'total_tokens': 27})
         second.duration_s = 2.5
@@ -199,7 +199,7 @@ class LoopTests(LoopCase):
             return self.fake(**kwargs)
 
         self.fake.script = [make_response(
-            [('call_1', 'request_clarification', {'question': 'Q?'})])]
+            [('call_1', 'request_clarification', {'question': 'Q?', 'options': ['Yes', 'No']})])]
         with patch.dict(os.environ, {'AGENT_MODEL': ''}):
             with patch.object(client, 'respond', side_effect=spy):
                 case = agent_loop.run_agent(self.case['id'])
@@ -215,7 +215,8 @@ class LoopTests(LoopCase):
         registry.dispatch('update_graph', self.ctx, {'graph': graph_v1()})
         self.fake.script = [make_response(
             [('call_1', 'request_clarification',
-              {'question': 'What is the supply?', 'checklist_ids': ['C1']})])]
+              {'question': 'What is the supply?',
+               'options': ['5 V', '9 V'], 'checklist_ids': ['C1']})])]
         paused = agent_loop.run_agent(self.case['id'])
         self.assertEqual(paused['status'], 'needs_input')
         self.assertEqual(paused['pending_question']['id'], 'Q1')
@@ -238,7 +239,7 @@ class LoopTests(LoopCase):
 
     def test_resume_blocked_until_answered(self):
         self.fake.script = [make_response(
-            [('call_1', 'request_clarification', {'question': 'Which supply?'})])]
+            [('call_1', 'request_clarification', {'question': 'Which supply?', 'options': ['Yes', 'No']})])]
         agent_loop.run_agent(self.case['id'])
         with self.assertRaises(ValueError):
             agent_loop.resume_run(self.case['id'])
@@ -252,7 +253,7 @@ class LoopTests(LoopCase):
         with self.assertRaises(ValueError):
             agent_loop.resume_run(self.case['id'])
         self.fake.script = [make_response(
-            [('call_1', 'request_clarification', {'question': 'Q?'})])]
+            [('call_1', 'request_clarification', {'question': 'Q?', 'options': ['Yes', 'No']})])]
         agent_loop.run_agent(self.case['id'])
         with self.assertRaises(ValueError):
             agent_loop.run_agent(self.case['id'])
@@ -269,7 +270,7 @@ class LoopTests(LoopCase):
                            ('call_2', 'set_checklist',
                             {'items': checklist_supported()})]),
             make_response([('call_3', 'request_clarification',
-                            {'question': 'Done?'})]),
+                            {'question': 'Done?', 'options': ['Yes', 'No']})]),
         ]
         case = agent_loop.run_agent(self.case['id'])
         self.assertEqual(case['status'], 'needs_input')
@@ -293,7 +294,7 @@ class LoopTests(LoopCase):
         self.fake.script = [
             make_response([('call_1', 'update_graph', {'graph': bad})]),
             make_response([('call_2', 'request_clarification',
-                            {'question': 'Help?'})]),
+                            {'question': 'Help?', 'options': ['Yes', 'No']})]),
         ]
         case = agent_loop.run_agent(self.case['id'])
         self.assertEqual(case['status'], 'needs_input')
@@ -330,7 +331,7 @@ class LoopTests(LoopCase):
             ModelResponseError(
                 'Model response incomplete: max_output_tokens'),
             make_response([('call_1', 'request_clarification',
-                            {'question': 'Help?'})]),
+                            {'question': 'Help?', 'options': ['Yes', 'No']})]),
         ]
         case = agent_loop.run_agent(self.case['id'])
         self.assertEqual(case['status'], 'needs_input')
@@ -381,7 +382,7 @@ class LoopTests(LoopCase):
             return real_dispatch(name, ctx, arguments, call_id)
 
         self.fake.script = [make_response(
-            [('call_9', 'request_clarification', {'question': 'Go on?'})])]
+            [('call_9', 'request_clarification', {'question': 'Go on?', 'options': ['Yes', 'No']})])]
         with patch.object(registry, 'dispatch', side_effect=counting):
             resumed = agent_loop.resume_run(self.case['id'])
         self.assertEqual(resumed['status'], 'needs_input')
@@ -415,7 +416,7 @@ class LoopTests(LoopCase):
             return real_dispatch(name, ctx, arguments, call_id)
 
         self.fake.script = [make_response(
-            [('call_9', 'request_clarification', {'question': 'Go on?'})])]
+            [('call_9', 'request_clarification', {'question': 'Go on?', 'options': ['Yes', 'No']})])]
         with patch.object(registry, 'dispatch', side_effect=counting):
             agent_loop.resume_run(self.case['id'])
         self.assertEqual(executed.count('record_evidence'), 1)
@@ -468,7 +469,7 @@ class LoopTests(LoopCase):
         self.fake.script = [
             make_response([('call_1', 'teleport', {'x': 1})]),
             make_response([('call_2', 'request_clarification',
-                            {'question': 'Help?'})]),
+                            {'question': 'Help?', 'options': ['Yes', 'No']})]),
         ]
         case = agent_loop.run_agent(self.case['id'])
         self.assertEqual(case['status'], 'needs_input')
@@ -489,7 +490,7 @@ class LoopTests(LoopCase):
 
     def test_loop_never_imports_evaluation(self):
         self.fake.script = [make_response(
-            [('call_1', 'request_clarification', {'question': 'Q?'})])]
+            [('call_1', 'request_clarification', {'question': 'Q?', 'options': ['Yes', 'No']})])]
         before = set(sys.modules)
         agent_loop.run_agent(self.case['id'])
         leaked = {name for name in set(sys.modules) - before
@@ -511,7 +512,7 @@ class LoopTests(LoopCase):
                            ('call_2', 'set_checklist',
                             {'items': checklist_supported()})]),
             make_response([('call_3', 'request_clarification',
-                            {'question': 'Help?'})]),
+                            {'question': 'Help?', 'options': ['Yes', 'No']})]),
         ]
         case = agent_loop.run_agent(self.case['id'])
         self.assertEqual(case['status'], 'needs_input')
@@ -541,7 +542,7 @@ class LoopTests(LoopCase):
         case['status'] = 'paused'
         progress.save(case)
         self.fake.script = [make_response(
-            [('call_9', 'request_clarification', {'question': 'Go on?'})])]
+            [('call_9', 'request_clarification', {'question': 'Go on?', 'options': ['Yes', 'No']})])]
         resumed = agent_loop.resume_run(self.case['id'])
         self.assertEqual(resumed['status'], 'needs_input')
         conversation = json.loads((self.ctx.case_dir / 'conversation.json')
@@ -761,7 +762,7 @@ class LoopStopTests(LoopCase):
         case['stop_requested'] = True
         progress.save(case)
         self.fake.script = [make_response(
-            [('c1', 'request_clarification', {'question': 'Q?'})])]
+            [('c1', 'request_clarification', {'question': 'Q?', 'options': ['Yes', 'No']})])]
         paused = agent_loop.run_agent(self.case['id'])
         self.assertEqual(paused['status'], 'paused')
         self.assertEqual(paused['pause_reason'], 'stopped_by_user')
@@ -785,7 +786,7 @@ class LoopStopTests(LoopCase):
             make_response([('c1', 'record_evidence',
                             {'evidence': evidence_obs()})]),
             make_response([('c2', 'request_clarification',
-                            {'question': 'Q?'})]),
+                            {'question': 'Q?', 'options': ['Yes', 'No']})]),
         ]
         with patch.object(client, 'respond', respond):
             paused = agent_loop.run_agent(self.case['id'])
@@ -803,7 +804,7 @@ class LoopStopTests(LoopCase):
         paused = agent_loop.run_agent(self.case['id'])
         self.assertEqual(paused['pause_reason'], 'stopped_by_user')
         self.fake.script = [make_response(
-            [('c1', 'request_clarification', {'question': 'Q?'})])]
+            [('c1', 'request_clarification', {'question': 'Q?', 'options': ['Yes', 'No']})])]
         done = agent_loop.resume_run(self.case['id'])
         self.assertEqual(done['status'], 'needs_input')
         self.assertEqual(len(self.fake.calls), 1)

@@ -843,6 +843,18 @@ button.busy {
   margin: 0;
 }
 
+.ask-question {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.answer-opt.selected {
+  border-color: var(--text);
+  background: var(--surface-raised);
+  font-weight: 600;
+}
+
 .dim-hint {
   font-size: 12px;
 }

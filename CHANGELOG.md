@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-03 — Improvements branch: step 83, simple questions + busy buttons
+Added after the evaluation: request_clarification now
+requires one short question (max 220 chars, at most two
+"?") with 2-5 short options (max 60 chars each),
+rejecting the rest with invalid_question; tool
+description and system instruction updated the same
+way; prompts otherwise unchanged, scoring rules
+unchanged, runner and saved results untouched. UI
+(textContent): bigger question font, option buttons
+that fill + highlight, free-text placeholder, Answer
+gated until a choice or text; busy Verify/Answer
+buttons with spinner ("Verifying…"/"Continuing…"),
+in-flight guards against double POST, Verify hidden
+once decided with the status chip instead. 748/748
+offline tests pass (12 new).
+
 ## 2026-11-03 — Improvements branch: step 82, final small fixes
 UI only; agent, verifier, simulation, runner, scorer,
 exports, routes and saved results untouched; no API

@@ -220,13 +220,15 @@ class FinishTitleTests(Step75Page):
                   'workingText', 'statusTone', 'statusChip',
                   'renderFinishQuestion', 'submitFinishAnswer',
                   'pollFinishLive', 'renderFinishLive', 'finishOpenLink',
-                  'scheduleFinishPoll', 'clearFinishTimer',
-                  'updateFinishTitle', 'evalLiveBusy', 'evalTopTitle')]
+                  'finishBusyButton', 'scheduleFinishPoll',
+                  'clearFinishTimer', 'updateFinishTitle',
+                  'evalLiveBusy', 'evalTopTitle')]
         live_id = 'f' * 32
         probe = (STUB +
                  'global.evalFinishTimers={};'
                  'global.evalFinishedRun={run_id:"run-1"};'
                  'global.evalContinued=null;'
+                 'global.evalAnswerBusy={};global.evalVerifyBusy={};'
                  'global.guard=async(fn)=>{await fn()};' +
                  '\n'.join(parts) +
                  '\nconst liveId="%s";' % live_id +

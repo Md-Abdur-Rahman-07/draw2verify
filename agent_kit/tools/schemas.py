@@ -243,8 +243,10 @@ SCHEMAS = {
     },
     'request_clarification': {
         'name': 'request_clarification',
-        'description': ('Ask the user one question and pause the case until '
-                        'they answer.'),
+        'description': ('Ask the user ONE short question (max 220 '
+                        'characters) with 2-5 short options and pause the '
+                        'case until they answer. One thing at a time; ask '
+                        'the next question after the user answers.'),
         'parameters': _parameters(
             ['question'],
             {'question': {'type': 'string', 'minLength': 1},

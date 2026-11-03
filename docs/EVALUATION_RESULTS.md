@@ -286,3 +286,11 @@ retry a cut-off reply once (4096 to 8192) before failing closed
 to inconclusive, never passing. Prompts, tools, and scoring
 rules are unchanged. This fix came after the frozen runs and is
 not reflected in any score above.
+
+Added after the evaluation: request_clarification now
+requires one short question (max 220 characters) with
+2-5 short options, so the agent asks simple questions
+one at a time instead of one long multi-part question.
+It changes how questions are asked, not the frozen
+results; this note came after the frozen runs and is
+not reflected in any score above.

@@ -346,11 +346,12 @@ class CaseViewTests(JobsCase):
         with self.client.get('/static/app.js') as response:
             script = response.text
         for text in ('workingText', 'Working: ', 'Muse Spark', 'Muse Wonder',
-                     'Verifying…', 'action-error',
+                     'Verifying…', 'Continuing…', 'action-error',
                      "$('investigate').disabled=busy||",
                      "$('verify').disabled=busy||",
                      "$('continue').disabled=busy||",
-                     "$('answer-send').disabled=busy||"):
+                     'paintAnswerSend', 'answerBusy', 'answerChoice',
+                     'verifyBusy'):
             self.assertIn(text, script)
 
     def test_case_json_carries_job_activity(self):
