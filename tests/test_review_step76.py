@@ -49,7 +49,10 @@ class FullWidthTests(Step75Page):
 
     def test_narrow_stacks(self):
         css = _flat(self.asset('style.css'))
-        self.assertIn('.eval-layout { flex-direction: column; }', css)
+        start = css.find('.eval-layout { flex-direction: column;')
+        self.assertNotEqual(start, -1)
+        block = css[start:css.find('}', start)]
+        self.assertIn('align-items: stretch', block)
         self.assertIn('.eval-side { position: static;', css)
 
 

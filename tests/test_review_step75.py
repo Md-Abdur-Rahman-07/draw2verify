@@ -226,7 +226,10 @@ class RunCardTests(Step75Page):
         self.assertIsNotNone(words)
         helper = re.search(r'^function runDate\(.*$', script, re.M)
         self.assertIsNotNone(helper)
-        probe = (helper.group(0) + '\n' + words.group(0) +
+        fmt = re.search(r'^function fmtDate\(.*$', script, re.M)
+        self.assertIsNotNone(fmt)
+        probe = (fmt.group(0) + '\n' + helper.group(0) + '\n' +
+                 words.group(0) +
                  '\nconsole.log(JSON.stringify(['
                  "runDateWords({started_at:'2026-11-02T06:42:46+00:00',"
                  "run_id:'heldout-20261102-064246-103d4017'}),"
@@ -295,7 +298,7 @@ class HeadlineCardTests(Step75Page):
         script = self.asset('app.js')
         parts = []
         for name in ('scorePair', 'joinIds', 'rerunLine',
-                     'runDateWords', 'runDate'):
+                     'runDateWords', 'runDate', 'fmtDate'):
             match = re.search(r'^function %s\(.*$' % name, script, re.M)
             self.assertIsNotNone(match, name)
             parts.append(match.group(0))

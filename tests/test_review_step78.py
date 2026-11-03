@@ -108,7 +108,8 @@ class LocalDateTests(Step75Page):
     @unittest.skipUnless(HAS_NODE, 'node is required')
     def test_offset_converts_to_local(self):
         script = self.asset('app.js')
-        probe = (_function(script, 'runDate') + '\n' +
+        probe = (_function(script, 'fmtDate') + '\n' +
+                 _function(script, 'runDate') + '\n' +
                  _function(script, 'runDateWords') +
                  '\nconsole.log(runDateWords('
                  "{started_at:'2026-11-03T22:51:00+06:00',"

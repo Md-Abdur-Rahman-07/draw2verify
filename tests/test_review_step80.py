@@ -98,7 +98,7 @@ class FinishedPureTests(Step75Page):
     def test_head_and_short_score(self):
         script = self.asset('app.js')
         parts = [_function(script, name) for name in
-                 ('runDate', 'runDateWords', 'evalFinishedHead',
+                 ('fmtDate', 'runDate', 'runDateWords', 'evalFinishedHead',
                   'evalShortScore')]
         probe = ('\n'.join(parts) +
                  '\nconsole.log(JSON.stringify(['
@@ -180,7 +180,8 @@ class FinishedRenderTests(Step75Page):
         parts = [_function(script, name) for name in
                  ('statusTone', 'statusChip', 'evalStatusWord',
                   'afterAnswerLine', 'fmtNum',
-                  'fmtDur', 'runDate', 'runDateWords', 'evalFinishedHead',
+                  'fmtDate', 'fmtDur', 'runDate', 'runDateWords',
+                  'evalFinishedHead',
                   'evalShortScore', 'selectEvalCard', 'showEvalFinished',
                   'showEvalForm', 'evalTopTitle', 'renderFinishRow',
                   'refreshFinishScores', 'updateFinishScores',

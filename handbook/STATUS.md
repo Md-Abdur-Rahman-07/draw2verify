@@ -278,6 +278,26 @@ Pending: held-out run, README and demo.
 Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
 logic changes on this branch; UI text via textContent only.
 
+2026-11-03: step 82, final small fixes (UI only). No API
+calls in tests; agent, verifier, simulation, runner,
+scorer, exports, routes and saved results untouched;
+textContent only. (1) The 999px .eval-layout media
+block gains align-items: stretch so .eval-main no
+longer sizes to its content on phones. (2) fmtDate is
+now the single local date helper ("3 Nov 2026, 16:49",
+no seconds) used by sidebar history, verification
+history and, via runDateWords, evaluation. (3)
+renderBlind skips /blind-reading unless the case has
+a verification record with an image check
+(hasBlindReading), keeping the existing "not run yet"
+text. Files: ui/static/style.css, ui/static/app.js,
+tests/test_review_step82.py (5 new), fmtDate probe
+updates in test_review_step75.py, test_review_step78.py
+and test_review_step80.py, narrow-layout update in
+test_review_step76.py, handbook/STATUS.md,
+CHANGELOG.md. Tests: 736 offline tests pass (725 + 5),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
 2026-11-03: step 81, finished titles, live status, unsure
 tone (UI only + one read-only route field). No API calls
 in tests; agent, verifier, simulation, runner, scorer

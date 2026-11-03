@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-03 — Improvements branch: step 82, final small fixes
+UI only; agent, verifier, simulation, runner, scorer,
+exports, routes and saved results untouched; no API
+calls in tests; textContent only. Narrow eval layout
+stretches instead of overflowing sideways; one local
+date helper ("3 Nov 2026, 16:49") shared by history,
+case pages and evaluation; the blind-reading fetch is
+skipped without a verification image check, keeping
+the "not run yet" text and a clean console. 736/736
+offline tests pass (5 new).
+
 ## 2026-11-03 — Improvements branch: step 81, finished titles, live status, unsure tone
 UI only plus one read-only route field; agent, verifier,
 simulation, runner, scorer and saved results untouched;
