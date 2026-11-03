@@ -188,8 +188,11 @@ class TableBreakTests(Step75Page):
         breaks = _block(css, '#evaluation th,')
         for marker in ('word-break: normal', 'overflow-wrap: normal'):
             self.assertIn(marker, breaks)
-        self.assertIn('white-space: nowrap',
-                      _block(css, '#evaluation th {'))
+        head = _block(css, '#evaluation th {')
+        for marker in ('white-space: normal', 'word-break: keep-all',
+                       'overflow-wrap: normal'):
+            self.assertIn(marker, head)
+        self.assertNotIn('nowrap', head)
         self.assertIn('white-space: nowrap',
                       _block(css, '#evaluation td .chip {'))
         for marker in ('#eval-case-rows td:nth-child(2)',

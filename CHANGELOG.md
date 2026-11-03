@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-03 — Improvements branch: step 77, phone overflow + header wrap
+UI only; agent, verifier, simulation, runner, scorer,
+exports and the seed-image route untouched; no API calls
+in tests; textContent only; Analysis page unchanged.
+Shrinkable eval main column, articles and cards;
+contained .table-scroll as the only sideways scroller;
+headline cards wrap in an auto-fit grid; table headers
+wrap between words only while ids, numbers and chips
+stay on one line. 696/696 offline tests pass (5 new).
+
 ## 2026-11-03 — Improvements branch: step 76, evaluation layout polish
 UI only; agent, verifier, simulation, runner, scorer,
 exports and the seed-image route untouched; no API calls

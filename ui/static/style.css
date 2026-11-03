@@ -499,6 +499,10 @@ button.busy {
   min-width: 0;
 }
 
+.eval-main article {
+  min-width: 0;
+}
+
 .eval-side {
   flex: 0 0 290px;
   min-width: 0;
@@ -547,7 +551,8 @@ button.busy {
 }
 
 .run-card.selected {
-  border: 2px solid var(--text);
+    /* border: 2px solid var(--text); */
+    background: aliceblue;
 }
 
 .run-label {
@@ -591,6 +596,17 @@ button.busy {
   flex-wrap: wrap;
   gap: 10px;
   margin: 12px 0;
+}
+
+#evaluation .score-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+#evaluation .score-card {
+  min-width: 0;
 }
 
 .score-card {
@@ -699,7 +715,9 @@ button.busy {
 }
 
 #evaluation th {
-  white-space: nowrap;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: normal;
 }
 
 #evaluation td .chip {
@@ -1195,6 +1213,11 @@ li {
 
 .table-scroll {
   overflow-x: auto;
+}
+
+#evaluation .table-scroll {
+  display: block;
+  max-width: 100%;
 }
 
 table {

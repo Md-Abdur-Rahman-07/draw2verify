@@ -278,6 +278,25 @@ Pending: held-out run, README and demo.
 Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
 logic changes on this branch; UI text via textContent only.
 
+2026-11-03: step 77, evaluation phone overflow + header
+wrap (UI only). No API calls in tests; agent, verifier,
+simulation, runner, scorer, exports and the seed-image
+route untouched; textContent only; desktop and phone
+kept; Analysis page unchanged (new rules eval-scoped,
+shared rules untouched). (1) Phone overflow: min-width
+0 on the main column, its articles and the headline
+cards; #evaluation .table-scroll is block, max-width
+100%, the only sideways scroller; headline cards use
+grid auto-fit minmax(140px,1fr) so 5 cards wrap 2-3
+per row at 390px. (2) Table headers wrap between
+words only (white-space normal, keep-all, normal
+overflow-wrap); td nowrap kept for case ids, numbers,
+times and chips. Files: ui/static/style.css,
+tests/test_review_step77.py (5 new), th expectation
+update in test_review_step76.py, handbook/STATUS.md,
+CHANGELOG.md. Tests: 696 offline tests pass (691 + 5),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
 2026-11-03: step 76, evaluation layout polish (UI only).
 No API calls in tests; agent, verifier, simulation,
 runner, scorer, exports and the seed-image route
