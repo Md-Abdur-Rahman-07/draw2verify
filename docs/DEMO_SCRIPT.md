@@ -32,6 +32,12 @@ If no live catch happens during recording, cut to the saved D10 case instead: th
 
 Say: "Verification is allowed to fail. Each issue goes back with feedback until the report earns a pass — at most three rounds, then it honestly says it needs human review."
 
+## Optional 15-second beat — Correction history
+
+(Optional.) On the Evaluation page, open a case that was continued after your answer and scroll to its Correction history: the failed report first, then **Continue with feedback**, then the passed re-verification.
+
+Say: "Every round is on record: failed, continued with feedback, passed."
+
 ## 2:00 — Compare, choose, download
 
 Open the **Compare & simulate** tab: the comparison table shows the original at 4 V against the proposal at 6 V. Choose the proposal and download the three files: schematic PDF, parts CSV, simulation ZIP.

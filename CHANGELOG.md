@@ -1,5 +1,40 @@
 # Changelog
 
+## 2026-11-04 — Improvements branch: step 85, README app-run option + side-panel scrolling
+README + CSS only; agent, verifier, simulation, runner,
+scorer, routes and evaluation/results untouched; no API
+calls in tests; no money wording. The evaluation side
+panel keeps its sticky place on desktop and scrolls on
+its own when taller than the window (thin scrollbar);
+phones keep the stacked static layout. "Running the
+evaluation" now leads with Option A (run from the app:
+open /evaluation, pick a suite, optional case ids and
+token limit, Run, automatic scoring, D09/E18/E19
+question note) with a screenshot, followed by the
+unchanged Option B command-line flow; both options share
+the same runner and scorer. 764/764 offline tests pass
+(5 new).
+
+## 2026-11-04 — Improvements branch: step 84, evaluation feedback loop + plain wording
+UI + docs only; agent, verifier, simulation, runner,
+scorer, evaluation/results untouched; no API calls in
+tests; textContent only. The finished-run top box now runs
+the full loop after an answer: failed/inconclusive cases
+show "Continue with feedback" (same /continue route as
+Analysis, "Continuing…" busy guard, one POST),
+draft_ready shows Verify result again, "Correction round
+N of 3" appears under the row, needs_human_review shows
+the chip and "Open full case →" only, and the muted
+score-stays note is kept. Verification tab wording is
+plain: check lines describe what each check does, four
+known claim-issue kinds gain a plain line above the muted
+technical text, and the two backend note wordings are
+translated at render time. README highlights the
+correction loop (3-round rule, D09 example, frozen
+'Fixed after feedback' 8/8, correction.png); the demo
+script gains an optional 15-second Correction-history
+beat. 759/759 offline tests pass (11 new).
+
 ## 2026-11-03 — Improvements branch: step 83, simple questions + busy buttons
 Added after the evaluation: request_clarification now
 requires one short question (max 220 chars, at most two

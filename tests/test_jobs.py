@@ -242,7 +242,7 @@ class InvestigateTests(JobsCase):
         with self.client.get('/static/app.js') as response:
             script = response.text
         for text in ('renderChecks', 'k.notes', 'check-box',
-                     'p.textContent=n', 'issueText(it)'):
+                     'p.textContent=plainNoteText(n)', 'issueText(it)'):
             self.assertIn(text, script)
 
 

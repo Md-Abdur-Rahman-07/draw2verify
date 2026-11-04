@@ -16,6 +16,16 @@ You sketch or photograph a circuit and ask a question by text or voice. Muse Spa
 ![Evaluation](docs/images/evaluation.png)
 *Frozen held-out runs with per-case scores.*
 
+## The verifier catches, the agent corrects
+
+A draft is never shown as verified until all 5 checks pass. Failed checks go back to the agent as specific feedback; the agent corrects the draft and verification runs again, for up to 3 correction rounds. Feedback never turns a failure into a pass: every corrected draft must earn its own pass, and after 3 rounds the case honestly says it needs human review.
+
+Real example (dev case D09, after the user's answer, not part of the frozen evaluation): Report r1: OUT = 2.5 V (correct), but the report said 'goal not met' for a find-the-value task → Claims check failed. Correction round 1: the agent changed the goal status. Report r2: all 5 checks passed.
+
+Measured: In the frozen held-out run, every case that needed correction was fixed after feedback ('Fixed after feedback' 8/8), shown on the Evaluation page.
+
+![Correction history](docs/images/correction.png)
+
 ## How it works
 
 ```mermaid
@@ -130,6 +140,20 @@ Tests (offline, no network calls):
 
 ## Running the evaluation
 
+### Option A: from the app (easiest)
+
+1. Start the app as in Setup (`.\.venv\Scripts\python.exe app.py`) and open http://127.0.0.1:5000/evaluation
+2. Choose Development (10 practice cases) or Held-out (20 final-test cases).
+3. Optional: type case ids (e.g. D01) to run only those, and a token limit.
+4. Click Run evaluation. A live line shows which model is working; when it finishes the run is scored automatically (no AI in scoring) and appears in the Runs grid.
+5. If a case asks a question (D09, E18, E19), the question appears in the top box; asking is the correct behaviour. You can answer it there to continue the case (the recorded score does not change).
+
+![Run an evaluation from the app](docs/images/evaluation-run.png)
+
+Note: a run calls the Meta Model API with your key; one development case takes a few minutes.
+
+### Option B: command line
+
 Run seed cases through the live workflow (agent only sees the image and the task):
 
 ```powershell
@@ -145,7 +169,7 @@ Score a finished run afterwards (separate step, no model calls):
 .\.venv\Scripts\python.exe -m evaluation.scorer RUN_ID
 ```
 
-The runner never reads the answer keys; the scorer loads them only after the run's outputs are saved. The evaluation page in the UI offers the same run/score flow.
+The runner never reads the answer keys; the scorer loads them only after the run's outputs are saved. Both options use the same runner and scorer.
 
 ## Project structure
 

@@ -229,6 +229,7 @@ class FinishTitleTests(Step75Page):
                  'global.evalFinishedRun={run_id:"run-1"};'
                  'global.evalContinued=null;'
                  'global.evalAnswerBusy={};global.evalVerifyBusy={};'
+                 'global.evalContinueBusy={};'
                  'global.guard=async(fn)=>{await fn()};' +
                  '\n'.join(parts) +
                  '\nconst liveId="%s";' % live_id +

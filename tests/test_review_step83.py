@@ -150,6 +150,7 @@ class BusyButtonTests(Step75Page):
                   'updateFinishTitle')]
         probe = (STUB +
                  'global.evalAnswerBusy={};global.evalVerifyBusy={};'
+                 'global.evalContinueBusy={};'
                  'global.evalFinishedRun=null;global.evalContinued=null;' +
                  '\n'.join(parts) +
                  '\nconst liveId="h".repeat(32);'
@@ -177,6 +178,7 @@ class BusyButtonTests(Step75Page):
                   'updateFinishTitle', 'evalLiveBusy')]
         probe = (STUB +
                  'global.evalAnswerBusy={};global.evalVerifyBusy={};'
+                 'global.evalContinueBusy={};'
                  'global.evalFinishedRun=null;'
                  'global.evalContinued=null;'
                  'global.__posts=[];'

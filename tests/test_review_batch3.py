@@ -451,12 +451,15 @@ class ProofChipUiTests(Batch3Page):
 
 class NumberedChecksTests(Batch3Page):
     EXPLAINS = (
-        'every cited ID, version and file exists and is unchanged',
-        'the numbers in the report match the saved simulation results; '
-        'solver agrees',
-        'every checklist question is answered with proof',
-        "Muse Wonder's blind reading matches the agent's circuit",
-        'Muse Wonder judged every finding supported by its evidence')
+        'checks that every cited ID, version and file exists and is '
+        'unchanged',
+        'checks the report numbers against the saved simulation '
+        'results, cross-checked by the solver',
+        'checks that every checklist question is answered with proof',
+        "Muse Wonder checks that the blind reading matches the "
+        "agent's circuit",
+        'Muse Wonder checks that every finding is supported by its '
+        'evidence')
 
     def test_numbered_markers(self):
         script = self.asset('app.js')
@@ -493,15 +496,17 @@ class NumberedChecksTests(Batch3Page):
         out = json.loads(proc.stdout)
         self.assertEqual(
             out[0],
-            '1. Structure: pass (every cited ID, version and file exists '
-            'and is unchanged)')
+            '1. Structure: pass (checks that every cited ID, version '
+            'and file exists and is unchanged)')
         self.assertTrue(out[1].startswith('2. Simulation: fail ('))
-        self.assertIn('numbers in the report', out[1])
+        self.assertIn('report numbers', out[1])
         self.assertTrue(out[2].startswith('3. Checklist: pass ('))
         self.assertTrue(out[3].startswith('4. Image: pass ('))
-        self.assertIn("Muse Wonder's blind reading", out[3])
+        self.assertIn('Muse Wonder checks', out[3])
+        self.assertIn('blind reading', out[3])
         self.assertTrue(out[4].startswith('5. Claims: pass ('))
-        self.assertIn('Muse Wonder judged', out[4])
+        self.assertIn('Muse Wonder checks that every finding is '
+                      'supported', out[4])
 
 
 class OverviewRunnerTests(Batch3Page):

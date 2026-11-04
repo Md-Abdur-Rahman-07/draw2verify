@@ -278,6 +278,58 @@ Pending: held-out run, README and demo.
 Owner reviews the UI here. No agent/tool/verifier/simulation/evaluation
 logic changes on this branch; UI text via textContent only.
 
+2026-11-04: step 85, README app-run option + eval side-panel
+scrolling (README + CSS only). No API calls in tests; agent,
+verifier, simulation, runner, scorer, routes and
+evaluation/results untouched; no money wording. (1)
+.eval-side keeps position: sticky + top on desktop and
+gains its own scroll (max-height calc(100vh - 32px),
+overflow-y auto, overscroll contain, thin scrollbar); the
+phone query resets to static/none/visible, stacked layout
+kept. (2) "Running the evaluation" is now Option A (from
+the app: start command, /evaluation, suite choice, case
+ids + token limit, Run, auto-scoring, D09/E18/E19 question
+note, evaluation-run.png, API-key note; counts 10/20 and
+askers verified in seeds + saved runs) and Option B
+(unchanged CLI text); last paragraph ends "Both options
+use the same runner and scorer." README has no Quick
+start section, so Option A points at Setup's command.
+Files: README.md, ui/static/style.css,
+tests/test_review_step85.py (5 new), handbook/STATUS.md,
+CHANGELOG.md. Tests: 764 offline tests pass (759 + 5),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
+2026-11-04: step 84, evaluation feedback loop + plain wording +
+README correction highlight (UI + docs only). No API calls in
+tests; agent, verifier, simulation, runner, scorer,
+evaluation/results untouched; textContent only; no money
+wording. (1) Finished-run top box: failed/inconclusive
+continued cases show "Continue with feedback" (POST
+/api/cases/<id>/continue, same route as Analysis) with the
+Verify-style busy guard ("Continuing…", disabled, spinner,
+one POST); draft_ready again shows Verify result;
+"Correction round N of 3" under the row when
+correction_count > 0; needs_human_review shows the chip
+and "Open full case →" only; the muted score-stays note is
+kept. (2) Verification tab: all five grey lines describe
+what the check does ("checks that…", Claims names Muse
+Wonder); four known claim-issue kinds gain a plain line
+above the muted technical text; the two backend note
+wordings ("Task coverage…", "Blind reading reused…") are
+translated at render time (verifier files untouched).
+(3) README gains "The verifier catches, the agent corrects"
+after the screenshots (3-round rule, D09 example, frozen
+recovery 8/8, correction.png); DEMO_SCRIPT gains an
+optional 15-second Correction-history beat. Files:
+ui/static/app.js, README.md, docs/DEMO_SCRIPT.md,
+tests/test_review_step84.py (11 new), wording updates in
+test_review_batch3.py, evalContinueBusy probe updates in
+test_review_step80.py, test_review_step81.py and
+test_review_step83.py, note-marker update in test_jobs.py,
+handbook/STATUS.md, CHANGELOG.md.
+Tests: 759 offline tests pass (748 + 11),
+`.\.venv\Scripts\python.exe -m unittest discover -s tests` exit 0.
+
 2026-11-03: step 83, simple questions + busy buttons
 (added after the evaluation; also noted in
 docs/EVALUATION_RESULTS.md). No API calls in tests;

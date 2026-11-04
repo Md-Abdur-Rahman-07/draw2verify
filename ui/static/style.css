@@ -517,6 +517,10 @@ button.busy {
   min-width: 0;
   position: sticky;
   top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -545,6 +549,8 @@ button.busy {
   .eval-side {
     position: static;
     flex: none;
+    max-height: none;
+    overflow: visible;
   }
 }
 

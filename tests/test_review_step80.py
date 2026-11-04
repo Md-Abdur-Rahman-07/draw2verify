@@ -315,6 +315,7 @@ class FinishAnswerFlowTests(Step75Page):
                  'global.evalFinishTimers={};'
                  'global.evalContinued=null;global.evalFinishedRun=null;'
                  'global.evalAnswerBusy={};global.evalVerifyBusy={};'
+                 'global.evalContinueBusy={};'
                  'global.guard=async(fn)=>{await fn()};' +
                  '\n'.join(parts) +
                  '\nconst liveId="%s";' % live_id +
