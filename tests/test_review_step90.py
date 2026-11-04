@@ -79,7 +79,7 @@ class ReadmeStep90Tests(unittest.TestCase):
                        '| W01 |', '| W02 |', '| W03 |', '| W04 |', '| W05 |',
                        'Run them from the Evaluation page: choose Wider scope.',
                        'Run wider-20261104-103439-9dfc60a1 (frozen, '
-                       'commit 9361bcc)'):
+                       'commit ea73bf7 (recorded as 9361bcc before the history rewrite))'):
             self.assertIn(marker, readme)
         self.assertNotIn('A second physics check for LED/diode circuits.',
                          readme)

@@ -122,7 +122,7 @@ Limitations of the evaluation:
 
 Run them from the Evaluation page: choose Wider scope.
 
-Run wider-20261104-103439-9dfc60a1 (frozen, commit 9361bcc): 4 of 4 supported cases verified with correct parts, connections and numbers; W05 correctly reported as unsupported; 0 wrong answers let through. As in the held-out test, behaviour wording is scored strictly and mostly needs human review.
+Run wider-20261104-103439-9dfc60a1 (frozen, commit ea73bf7 (recorded as 9361bcc before the history rewrite)): 4 of 4 supported cases verified with correct parts, connections and numbers; W05 correctly reported as unsupported; 0 wrong answers let through. As in the held-out test, behaviour wording is scored strictly and mostly needs human review.
 
 W04's photo was retaken on 4 Nov because the first photo was too unclear (R1 was misread); the circuit and values are unchanged.
 

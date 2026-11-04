@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-04 — Step 103, history-rewrite note, remove duplicated example folder
+On 4 Nov 2026 the Git history was rewritten once to rename one test function; commits from 4 Nov got new ids. The wider run's recorded commit 9361bcc4befedbf10c5dd220ef4601980d8fc267 is now ea73bf7be69b13779792047e22ff7d8c77da383c (same content). The held-out run commits e002c941 and 1eccd91f are unchanged.
+The duplicated nested example folder examples/cases/4d5113b70ecc440d978d1e702086882f/4d5113b70ecc440d978d1e702086882f/ was removed. No test logic changed. Final count: 891/891 offline tests pass.
+
 ## 2026-11-04 — Step 101, user answers linked to components (added after the evaluation)
 request_clarification accepts an optional component_ids list (validated against the latest graph); the ids travel through the pending question into the user_answer evidence record. The image check now also accepts an unreadable blind value when a user_answer record lists the component, and its fix hint names component_ids. No frozen result changed. Final count: 885/885 offline tests pass (8 new).
 
