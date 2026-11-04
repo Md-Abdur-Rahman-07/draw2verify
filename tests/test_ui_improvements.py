@@ -506,7 +506,7 @@ class EvalSidebarUiTests(ImprovementsCase):
     def test_eval_filter_toggle_and_chip(self):
         script = self.asset('app.js')
         for marker in ("$('show-eval-cases').checked",
-                       'if(ev&&!showEval)continue',
+                       'if(ev&&!showEval&&!isEx)continue',
                        "'Eval · '",
                        "String(ev.run_id||'').slice(-8)",
                        "$('show-eval-cases').onchange"):

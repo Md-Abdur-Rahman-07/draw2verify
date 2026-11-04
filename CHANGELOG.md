@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-04 — Step 88, overview crash, address bar, example visibility and dates (UI only)
+Only ui/static/app.js, example loading in ui/app.py and
+tests. Fixed the missing semicolon in renderSteps that
+crashed the Overview tab on verified cases (new regex
+regression test bans identifier-glued "$(" calls).
+Renamed the sidebar history() to loadHistory() so it no
+longer shadows window.history, and the address bar now
+really tracks the open case. Example cases always show
+in the sidebar, first under an "Examples" heading, even
+with evaluation cases hidden. Installing examples keeps
+the original created_at/updated_at from the shipped
+case.json. 796/796 offline tests pass (7 new).
+
 ## 2026-11-04 — Step 87, judge-proof setup: env-independent tests, no-key message, real examples
 No app-logic change to agent, verifier, simulation or
 evaluation runner/scorer; no network calls in tests. (1)

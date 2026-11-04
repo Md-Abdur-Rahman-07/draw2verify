@@ -68,7 +68,8 @@ def install_examples():
             case = load(folder.name)
             if case.get('example') is not True:
                 case['example'] = True
-                save(case)
+                (target / 'case.json').write_text(
+                    json.dumps(case, indent=2), encoding='utf-8')
             installed.append(folder.name)
         except (OSError, ValueError):
             continue

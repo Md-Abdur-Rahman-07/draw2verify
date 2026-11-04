@@ -298,11 +298,11 @@ class HistoryClickTests(unittest.TestCase):
             return response.text
 
     def test_no_deferred_handler_wrapper(self):
-        # Regression: history() once assigned a click handler that only
+        # Regression: loadHistory() once assigned a click handler that only
         # returned a function, so saved investigations never opened.
         self.assertNotIn('(()=>id=>', self.script())
 
-    def test_history_click_calls_render(self):
+    def test_sidebar_click_calls_render(self):
         self.assertIn(
             "b.onclick=()=>guard(async()=>render(await "
             "api('/api/cases/'+c.id)));",
