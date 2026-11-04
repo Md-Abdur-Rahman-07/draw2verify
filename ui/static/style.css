@@ -28,6 +28,9 @@
   --tone-unsure-bg: #FFF1E6;
   --tone-unsure-text: #9A4B00;
   --tone-unsure-border: #D08A3E;
+  --tone-unsupported-bg: #FBEAEA;
+  --tone-unsupported-text: #8A2C2C;
+  --tone-unsupported-border: #D89A9A;
   --banner-bg: #ececec;
   --banner-border: #8a8a8a;
   --banner-text: #1a1a1a;
@@ -298,6 +301,12 @@ font-weight: 500;
   background: var(--tone-unsure-bg);
   color: var(--tone-unsure-text);
   border-color: var(--tone-unsure-border);
+}
+
+.chip.tone-unsupported {
+  background: var(--tone-unsupported-bg);
+  color: var(--tone-unsupported-text);
+  border-color: var(--tone-unsupported-border);
 }
 
 .chip.goal-met {
@@ -1719,10 +1728,15 @@ svg.plot-bars {
 #step-analysis-report {
     font-size: 1.08rem;
     color: var(--text);
-    background: rgb(197, 255, 183,0.5);
+    background: rgb(197, 255, 183,0.2);
     font-weight: 600;
     border-radius: 5px;
     padding: 5px 10px;
+}
+
+#step-analysis-report.tone-unsupported {
+  background: var(--tone-unsupported-bg);
+  color: var(--tone-unsupported-text);
 }
 
 #step-design-thumbs {

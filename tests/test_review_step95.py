@@ -28,8 +28,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 SCOPE_LINE = ('Draw2Verify supports resistor, capacitor, inductor, '
               'source, diode and LED circuits.')
-WORKING_LINE = ("The circuit contains a part outside Draw2Verify's "
-                'scope; no numbers were given.')
+WORKING_LINE = ("This circuit contains a part outside Draw2Verify's "
+                 'scope, so no numbers are given. Draw2Verify supports '
+                 'resistor, capacitor, inductor, source, diode and LED '
+                 'circuits.')
 CHIP = '\u2298 Unsupported circuit (confirmed)'
 
 
@@ -75,10 +77,10 @@ class UnsupportedUiTests(Step75Page):
                 '"%s"' % SCOPE_LINE,
                 "'%s'" % CHIP,
                 '"%s"' % WORKING_LINE,
-                "s==='unsupported_confirmed')return 'tone-idle'",
+                "if(s==='unsupported_confirmed')return 'tone-unsupported'",
                 "if(c.status==='unsupported_confirmed')return "
                 "{text:'Unsupported circuit (confirmed)',"
-                "tone:'tone-idle'}",
+                "tone:'tone-unsupported'}",
                 "if(fs==='unsupported_confirmed')"
                 "return statusChip('unsupported_confirmed')",
                 "if(historyFilter==='verified')return s==='verified'",
@@ -114,13 +116,13 @@ class UnsupportedUiTests(Step75Page):
             'report:reportStatus({status:"unsupported_confirmed"}),'
             'word:evalStatusWord("unsupported_confirmed"),pass:pass}));')
         out = json.loads(_node_probe(probe).splitlines()[0])
-        self.assertEqual(out['tone'], 'tone-idle')
+        self.assertEqual(out['tone'], 'tone-unsupported')
         self.assertNotIn(out['tone'], ('tone-ok', 'tone-bad'))
         self.assertEqual(out['chip'], CHIP)
         self.assertEqual(out['scope'], SCOPE_LINE)
         self.assertEqual(out['report'],
                          {'text': 'Unsupported circuit (confirmed)',
-                          'tone': 'tone-idle'})
+                          'tone': 'tone-unsupported'})
         self.assertEqual(out['word'], CHIP)
         self.assertEqual(out['pass'],
                          {'all': True, 'verified': False,

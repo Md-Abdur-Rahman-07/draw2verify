@@ -181,7 +181,7 @@ class Step74HeaderTests(Batch6Page):
                          page[page.index('id="task-text"'):
                               page.index('id="working-line"')])
         script = self.asset('app.js')
-        self.assertIn("'chip status-big '+statusTone(chipStatus)", script)
+        self.assertIn("'chip status-big '+((uChip&&uChip.tone)||statusTone(chipStatus))", script)
         css = self.asset('style.css')
         big = css[css.index('.status-big'):]
         head = big[:big.index('}')]
