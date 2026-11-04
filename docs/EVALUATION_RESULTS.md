@@ -294,3 +294,10 @@ one at a time instead of one long multi-part question.
 It changes how questions are asked, not the frozen
 results; this note came after the frozen runs and is
 not reflected in any score above.
+
+## Post-evaluation scope (added after the evaluation)
+
+Blue and white LED models, a Newton-Raphson DC cross-check for
+diode/LED circuits, and a Limitations dialog were added after the
+frozen held-out run. None of them ran during the measurements above,
+and no score, answer key, or result file was changed.

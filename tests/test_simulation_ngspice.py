@@ -56,6 +56,49 @@ def led_graph():
     ])
 
 
+def series_led_graph():
+    return make_graph([
+        comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
+        comp('R1', 'resistor', 150, 'ohm', 'n1', 'out'),
+        comp('D1', 'led', None, '', 'out', 'n0', model='LED_RED_GENERIC'),
+    ])
+
+
+def parallel_led_graph():
+    return make_graph([
+        comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
+        comp('R1', 'resistor', 100, 'ohm', 'n1', 'out'),
+        comp('D1', 'led', None, '', 'out', 'n0', model='LED_RED_GENERIC'),
+        comp('D2', 'led', None, '', 'out', 'n0', model='LED_RED_GENERIC'),
+    ])
+
+
+def small_diode_graph():
+    return make_graph([
+        comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
+        comp('R1', 'resistor', 1000, 'ohm', 'n1', 'out'),
+        comp('D1', 'diode', None, '', 'out', 'n0', model='1N4148'),
+    ])
+
+
+def reversed_diode_graph():
+    return make_graph([
+        comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
+        comp('R1', 'resistor', 1000, 'ohm', 'n1', 'out'),
+        comp('D1', 'diode', None, '', 'n0', 'out', model='1N4148'),
+    ])
+
+
+def current_led_graph(model):
+    graph = make_graph([
+        comp('I1', 'current_source', 0.02, 'A', 'n0', 'out'),
+        comp('D1', 'led', None, '', 'out', 'n0', model=model),
+    ])
+    graph['nodes'] = [{'id': 'out', 'labels': []},
+                      {'id': 'n0', 'labels': []}]
+    return graph
+
+
 class NgspiceCase(unittest.TestCase):
     def setUp(self):
         try:
@@ -120,14 +163,70 @@ class NgspiceIntegrationTests(NgspiceCase):
         self.assertEqual(result['independent_check']['status'], 'compared')
         self.assertTrue(result['independent_check']['agree'])
 
-    def test_led_completes_physics_not_applicable(self):
+    def test_led_op_compared_with_physics(self):
         self.save_graph(led_graph())
         result = self.simulate(1, {'type': 'op'})
         self.assertEqual(result['status'], 'completed')
-        anode = result['measurements']['V(out)']['value']
-        self.assertGreater(anode, 1.5)
-        self.assertLess(anode, 2.5)
-        self.assertEqual(result['independent_check']['status'], 'not_applicable')
+        volts = result['measurements']['V(out)']['value']
+        self.assertGreater(volts, 1.5)
+        self.assertLess(volts, 2.5)
+        check = result['independent_check']
+        self.assertEqual(check['status'], 'compared')
+        self.assertTrue(check['agree'])
+
+    def test_blue_led_forward_voltage(self):
+        self.save_graph(current_led_graph('LED_BLUE_GENERIC'))
+        result = self.simulate(1, {'type': 'op'})
+        self.assertEqual(result['status'], 'completed')
+        volts = result['measurements']['V(out)']['value']
+        self.assertAlmostEqual(volts, 3.0, delta=0.1)
+        check = result['independent_check']
+        self.assertEqual(check['status'], 'compared')
+        self.assertTrue(check['agree'])
+
+    def test_white_led_forward_voltage(self):
+        self.save_graph(current_led_graph('LED_WHITE_GENERIC'))
+        result = self.simulate(1, {'type': 'op'})
+        self.assertEqual(result['status'], 'completed')
+        volts = result['measurements']['V(out)']['value']
+        self.assertAlmostEqual(volts, 3.1, delta=0.1)
+        check = result['independent_check']
+        self.assertEqual(check['status'], 'compared')
+        self.assertTrue(check['agree'])
+
+    def test_led_dc_sweep_compared_with_physics(self):
+        self.save_graph(series_led_graph())
+        result = self.simulate(1, {'type': 'dc', 'source': 'V1',
+                                   'start': 0, 'stop': 5, 'step': 0.5})
+        self.assertEqual(result['status'], 'completed')
+        check = result['independent_check']
+        self.assertEqual(check['status'], 'compared')
+        self.assertEqual(check['detail'], 'dc_full_sweep')
+        self.assertTrue(check['agree'])
+
+    def test_parallel_leds_compared_with_physics(self):
+        self.save_graph(parallel_led_graph())
+        result = self.simulate(1, {'type': 'op'})
+        self.assertEqual(result['status'], 'completed')
+        check = result['independent_check']
+        self.assertEqual(check['status'], 'compared')
+        self.assertTrue(check['agree'])
+
+    def test_1n4148_op_compared_with_physics(self):
+        self.save_graph(small_diode_graph())
+        result = self.simulate(1, {'type': 'op'})
+        self.assertEqual(result['status'], 'completed')
+        check = result['independent_check']
+        self.assertEqual(check['status'], 'compared')
+        self.assertTrue(check['agree'])
+
+    def test_reversed_diode_op_compared_with_physics(self):
+        self.save_graph(reversed_diode_graph())
+        result = self.simulate(1, {'type': 'op'})
+        self.assertEqual(result['status'], 'completed')
+        check = result['independent_check']
+        self.assertEqual(check['status'], 'compared')
+        self.assertTrue(check['agree'])
 
     def test_current_source_op(self):
         graph = make_graph([

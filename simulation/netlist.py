@@ -375,6 +375,13 @@ def build_netlist(graph, analysis):
                 saved.append(f'@{elem}[i]')
     lines.append('.control')
     lines.append('set numdgt=15')
+    # Diode I-V is exponential, so ngspice's default reltol (1e-3) stops
+    # with millivolt residuals that the independent check (rel 1e-3)
+    # would rightly reject. Tighten convergence for diode circuits so
+    # the reference solution beats the compare tolerance.
+    if any(isinstance(entry, dict)
+           and entry.get('type') in ('diode', 'led') for entry in order):
+        lines.append('set reltol=1e-6')
     if saved:
         lines.append('save ' + ' '.join(saved))
     lines.append(command)

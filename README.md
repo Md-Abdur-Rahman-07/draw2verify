@@ -50,6 +50,8 @@ A first-time user needs one click: upload the drawing, describe the task, and pr
 - **Muse Voice transcribe 1.0** — real-time voice input with a record-then-upload fallback.
 - **ngspice** — the only non-model tool: op, dc, transient, and ac simulation, cross-checked by an independent physics solver.
 
+Diodes and LEDs use 5 generic models (1N4148, red, green, blue, white LED). DC results with diodes/LEDs are also cross-checked by the independent solver (added after the evaluation).
+
 Model IDs live only in `.env` (see `.env.example`).
 
 Before the first agent turn, one small reader call checks that the upload is a circuit drawing at all; only a high-confidence "not a circuit" verdict stops the analysis, and anything unsure proceeds normally. The same single call also classifies the request: only a high-confidence unrelated question pauses with suggestions ("Explain this circuit", "Find the voltage at each node", "Check whether it meets a target"), vague requests proceed as explanation, and anything unsure proceeds normally. This check was added after the evaluation, so it never ran during the held-out measurements.
@@ -103,6 +105,10 @@ Limitations of the evaluation:
 - Author-reviewed keys (Abdur Rahman Eshan, 2026-10-31), not independent third-party review.
 - Supported circuit scope only: loaded resistor networks, RC timing/filter circuits, and LED current limiting with explicit models. Unsupported circuits are identified, not forced into dividers.
 - Single run per case (E14 and E17 ran twice only because the first attempts failed operationally).
+
+## Extra tests after the evaluation (W01–W05)
+
+Five new hand-drawn circuits run after the frozen evaluation to try the wider scope; results below are reported as-is, not scored against answer keys.
 
 ## Setup
 
@@ -286,15 +292,19 @@ Draw2Verify/
 
 ## Known limitations
 
-- Supported scope only: loaded resistor networks, RC timing/filter circuits, and LED current limiting with explicit models. Other circuits are identified as unsupported.
-- Single local user, one analysis job at a time.
-- Schematic auto-layout suits small circuits; wide drawings shrink to fit.
-- Measurement limits of the held-out runs (sample size, clean drawings, author-reviewed keys) are listed under Evaluation summary above.
+Same list as the Limitations button in the app:
+
+- No transistors, op-amps, ICs (for example 555), microcontrollers, transformers or digital logic: the agent says the circuit is unsupported.
+- Diodes and LEDs use 5 generic models (1N4148, red, green, blue, white LED). Results are close, not exact for a specific part. Reverse breakdown is not checked by the second solver.
+- Drawings must be readable. Clear hand drawings were tested; messy photos are less tested. When unsure, the agent asks you.
+- Small circuits work best; very large circuits make the blind-reading comparison slow.
+- "Verified" means evidence and simulations agree. It is not a hardware measurement.
+- Needs internet and a Meta Model API key; runs locally on your computer.
+- The evaluation is small: 30 hand-drawn circuits, answer keys reviewed by the author.
 
 ## Roadmap
 
 - Op-amps and transistors.
-- A second physics check for LED/diode circuits.
 - A real-photo test set.
 
 ## License

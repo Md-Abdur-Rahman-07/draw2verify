@@ -135,7 +135,8 @@ base-SI floats (never SPICE suffixes), ground maps to 0, ids are sanitized to
 [A-Za-z0-9_] with collisions rejected, and the .control block (save list, analysis, ascii
 raw write, quit) is generated only in code. Diode/led models must come from
 the simulation/models.py allowlist (1N4148, LED_RED_GENERIC,
-LED_GREEN_GENERIC — generic stand-ins, not datasheets) or the run is refused.
+LED_GREEN_GENERIC, LED_BLUE_GENERIC, LED_WHITE_GENERIC — generic
+stand-ins, not datasheets) or the run is refused.
 result.json holds sim_id (sha256 of graph bytes + canonical analysis +
 ngspice version), graph_version/sha, analysis, status
 (completed/failed/timeout/not_configured), compact measurements (op values,

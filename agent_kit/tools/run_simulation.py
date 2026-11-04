@@ -22,6 +22,17 @@ from simulation import physics as physicslib
 _CURRENT_PROBE = re.compile(r'\AI\((.+)\)\Z')
 _REL_TOL = 1e-3
 _ABS_TOL = 1e-9
+# Diode/led DC compares with a looser absolute tolerance: near-zero
+# diode currents and node voltages cannot meet 1e-9, while ngspice's
+# own default reltol (1e-3) bounds relative agreement anyway.
+_DIODE_REL_TOL = 1e-3
+_DIODE_ABS_TOL = 1e-6
+
+
+def _has_diodes(graph):
+    return any(isinstance(entry, dict)
+               and entry.get('type') in ('diode', 'led')
+               for entry in graph.get('components') or [])
 _DEVICE_CURRENT_TYPES = ('resistor', 'capacitor', 'inductor',
                          'diode', 'led')
 
@@ -189,8 +200,29 @@ def _independent_check(graph, norm, probe_data, scale_values, extra=()):
             display = _display_name(probe)
             ng_values[display] = probe_data[display]['values'][0]
             ph_values[display] = _physics_map(probe, solved)
+        if _has_diodes(graph):
+            return _compared('op', ng_values, ph_values,
+                             rel_tol=_DIODE_REL_TOL, abs_tol=_DIODE_ABS_TOL)
         return _compared('op', ng_values, ph_values)
     if kind == 'dc':
+        if _has_diodes(graph):
+            solved_points = []
+            for value in scale_values:
+                solved = physicslib.solve_dc(graph, {norm['source']: value})
+                if solved['status'] != 'ok':
+                    return {'status': solved['status'],
+                            'reason': solved['reason']}
+                solved_points.append(solved)
+            ng_values = {}
+            ph_values = {}
+            for probe in probes:
+                display = _display_name(probe)
+                values = probe_data[display]['values']
+                ng_values[display] = list(values)
+                ph_values[display] = [_physics_map(probe, solved)
+                                      for solved in solved_points]
+            return _compared('dc_full_sweep', ng_values, ph_values,
+                             rel_tol=_DIODE_REL_TOL, abs_tol=_DIODE_ABS_TOL)
         solved_first = physicslib.solve_dc(graph, {norm['source']: scale_values[0]})
         solved_last = physicslib.solve_dc(graph, {norm['source']: scale_values[-1]})
         for solved in (solved_first, solved_last):
@@ -236,18 +268,18 @@ def _independent_check(graph, norm, probe_data, scale_values, extra=()):
     return _compared('ac_full_sweep', ng_values, ph_values)
 
 
-def _compared(detail, ng_values, ph_values):
+def _compared(detail, ng_values, ph_values, rel_tol=_REL_TOL,
+              abs_tol=_ABS_TOL):
     verdicts = physicslib.compare(ng_values, ph_values,
-                                  rel_tol=_REL_TOL, abs_tol=_ABS_TOL)
+                                  rel_tol=rel_tol, abs_tol=abs_tol)
     agree = all(item.get('agree') for item in verdicts.values())
     return {'status': 'compared', 'detail': detail, 'agree': agree,
-            'rel_tol': _REL_TOL, 'abs_tol': _ABS_TOL, 'probes': verdicts}
+            'rel_tol': rel_tol, 'abs_tol': abs_tol, 'probes': verdicts}
 
 
 def _settled_finals(graph, norm):
     """Final source values when the stimulus is constant after its last edge."""
-    if any(isinstance(entry, dict) and entry.get('type') in ('diode', 'led')
-           for entry in graph.get('components') or []):
+    if _has_diodes(graph):
         return None
     finals = {}
     for sid, stim in norm.get('stimulus', {}).items():
@@ -362,7 +394,8 @@ def run(ctx, graph_version, analysis):
             extra = tuple(
                 entry['id'] for entry in graph.get('components') or []
                 if isinstance(entry, dict)
-                and entry.get('type') in ('resistor', 'inductor')
+                and entry.get('type') in ('resistor', 'inductor', 'diode',
+                                          'led')
                 and isinstance(entry.get('id'), str))
         independent = _independent_check(graph, norm, probe_data,
                                          scale_values, extra)

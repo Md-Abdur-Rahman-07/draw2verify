@@ -238,14 +238,16 @@ class PhysicsTests(unittest.TestCase):
         ratio = abs(solved['voltages']['out'][0])
         self.assertAlmostEqual(ratio, 1 / math.sqrt(2), places=5)
 
-    def test_not_applicable_with_diodes(self):
+    def test_diode_dc_solves_ac_stays_not_applicable(self):
         graph = make_graph([
             comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
             comp('D1', 'diode', None, '', 'n1', 'n0', model='1N4148'),
         ])
-        self.assertEqual(physicslib.solve_dc(graph)['status'], 'not_applicable')
-        self.assertEqual(physicslib.solve_ac(graph, 'V1', [100])['status'],
-                         'not_applicable')
+        solved = physicslib.solve_dc(graph)
+        self.assertEqual(solved['status'], 'ok')
+        self.assertGreater(solved['currents']['D1'], 0)
+        ac = physicslib.solve_ac(graph, 'V1', [100])
+        self.assertEqual(ac['status'], 'not_applicable')
 
     def test_compare_tolerances(self):
         verdicts = physicslib.compare({'a': 1.0, 'b': 1.0}, {'a': 1.0009, 'b': 1.002})
@@ -293,6 +295,101 @@ Values:
  1\t1.000000e+01,0.000000e+00
 \t2.400000e+00,-1.000000e-01
 """
+
+
+class DiodePhysicsTests(unittest.TestCase):
+    def test_series_led_current(self):
+        graph = make_graph([
+            comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
+            comp('R1', 'resistor', 150, 'ohm', 'n1', 'out'),
+            comp('D1', 'led', None, '', 'out', 'n0',
+                 model='LED_RED_GENERIC'),
+        ])
+        solved = physicslib.solve_dc(graph)
+        self.assertEqual(solved['status'], 'ok')
+        self.assertAlmostEqual(solved['currents']['D1'], 0.020, delta=0.003)
+        self.assertAlmostEqual(solved['voltages']['out'], 1.9, delta=0.15)
+
+    def test_parallel_leds_share_current(self):
+        graph = make_graph([
+            comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
+            comp('R1', 'resistor', 100, 'ohm', 'n1', 'out'),
+            comp('D1', 'led', None, '', 'out', 'n0',
+                 model='LED_RED_GENERIC'),
+            comp('D2', 'led', None, '', 'out', 'n0',
+                 model='LED_RED_GENERIC'),
+        ])
+        solved = physicslib.solve_dc(graph)
+        self.assertEqual(solved['status'], 'ok')
+        first = solved['currents']['D1']
+        second = solved['currents']['D2']
+        self.assertAlmostEqual(first, second, delta=1e-9)
+        self.assertGreater(first, 0.005)
+        self.assertAlmostEqual(first + second, 0.030, delta=0.005)
+
+    def test_1n4148_forward(self):
+        graph = make_graph([
+            comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
+            comp('R1', 'resistor', 1000, 'ohm', 'n1', 'out'),
+            comp('D1', 'diode', None, '', 'out', 'n0', model='1N4148'),
+        ])
+        solved = physicslib.solve_dc(graph)
+        self.assertEqual(solved['status'], 'ok')
+        self.assertAlmostEqual(solved['voltages']['out'], 0.7, delta=0.1)
+        self.assertAlmostEqual(solved['currents']['D1'], 0.0043,
+                               delta=0.0005)
+
+    def test_reversed_diode_no_current(self):
+        graph = make_graph([
+            comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
+            comp('R1', 'resistor', 1000, 'ohm', 'n1', 'out'),
+            comp('D1', 'diode', None, '', 'n0', 'out', model='1N4148'),
+        ])
+        solved = physicslib.solve_dc(graph)
+        self.assertEqual(solved['status'], 'ok')
+        self.assertAlmostEqual(solved['currents']['D1'], 0.0, delta=1e-6)
+        self.assertAlmostEqual(solved['voltages']['out'], 5.0, delta=0.01)
+
+    def test_breakdown_region_not_applicable(self):
+        graph = make_graph([
+            comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
+            comp('D1', 'led', None, '', 'n0', 'n1',
+                 model='LED_RED_GENERIC'),
+        ])
+        solved = physicslib.solve_dc(graph)
+        self.assertEqual(solved['status'], 'not_applicable')
+        self.assertIn('breakdown not modelled', solved['reason'])
+        self.assertNotIn('pass', solved['status'])
+
+    def test_non_convergence_not_applicable(self):
+        graph = make_graph([
+            comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
+            comp('R1', 'resistor', 150, 'ohm', 'n1', 'out'),
+            comp('D1', 'led', None, '', 'out', 'n0',
+                 model='LED_RED_GENERIC'),
+        ])
+        with patch.object(physicslib, '_NR_MAX_ITER', 1):
+            solved = physicslib.solve_dc(graph)
+        self.assertEqual(solved['status'], 'not_applicable')
+        self.assertIn('did not converge', solved['reason'])
+
+    def test_inductor_with_diode_not_applicable(self):
+        graph = make_graph([
+            comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
+            comp('L1', 'inductor', 0.01, 'H', 'n1', 'out'),
+            comp('D1', 'diode', None, '', 'out', 'n0', model='1N4148'),
+        ])
+        solved = physicslib.solve_dc(graph)
+        self.assertEqual(solved['status'], 'not_applicable')
+        self.assertIn('inductor', solved['reason'])
+
+    def test_unknown_diode_model_fails(self):
+        graph = make_graph([
+            comp('V1', 'voltage_source', 5, 'V', 'n1', 'n0'),
+            comp('D1', 'diode', None, '', 'n1', 'n0', model='NOPE'),
+        ])
+        solved = physicslib.solve_dc(graph)
+        self.assertEqual(solved['status'], 'failed')
 
 
 class RawParserTests(unittest.TestCase):

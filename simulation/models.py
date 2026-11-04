@@ -27,6 +27,18 @@ MODELS = {
         'assumption': ("Generic green LED model (about 2.2 V at 20 mA); a "
                        "stand-in, not a datasheet model for the drawn LED."),
     },
+    'LED_BLUE_GENERIC': {
+        'spice_name': 'D_LED_BLUE',
+        'parameters': 'IS=3e-27 N=2 RS=2 BV=5 IBV=1e-05',
+        'assumption': ("Generic blue LED model (about 3.0 V at 20 mA); a "
+                       "stand-in, not a datasheet model for the drawn LED."),
+    },
+    'LED_WHITE_GENERIC': {
+        'spice_name': 'D_LED_WHITE',
+        'parameters': 'IS=1e-27 N=2 RS=2 BV=5 IBV=1e-05',
+        'assumption': ("Generic white LED model (about 3.1 V at 20 mA); a "
+                       "stand-in, not a datasheet model for the drawn LED."),
+    },
 }
 
 

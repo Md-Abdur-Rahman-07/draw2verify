@@ -1,19 +1,38 @@
 """Independent circuit solver: modified nodal analysis in pure Python.
 
 Never reads ngspice output: it solves the graph directly with its own
-equations, so agreement with ngspice is a genuine cross-check. Linear
-circuits only (R, V, I for DC; plus C, L for AC); anything with diode/led
-or a transient run reports not_applicable instead of guessing.
+equations, so agreement with ngspice is a genuine cross-check. DC covers
+linear circuits (R, V, I; capacitors open, inductors short) plus a
+Newton-Raphson solver for resistors, sources and diode/led elements
+using the same model parameters as simulation/models.py. AC covers
+linear R/L/C circuits; diode/led AC, transient with diodes, and any
+non-converged or breakdown-region DC run report not_applicable with a
+reason instead of guessing (never a pass).
 """
 import math
 
 from agent_kit import graph as graphlib
+from simulation import models as devmodels
 
 _GMIN = 1e-12  # shunt to ground per node, the SPICE GMIN analogue
+# Thermal voltage matching ngspice at 27 C (300.15 K): measured
+# N*Vt = 0.051730 from ngspice's own diode slope (Vt = 0.025865).
+# The textbook 0.025852 is the 300 K value and misses ngspice by
+# 5e-4 relative, which the exponential I-V amplifies past the
+# 1e-6 absolute compare tolerance at low currents.
+_VT = 0.025865
+_NR_MAX_ITER = 200
+_NR_VTOL = 1e-9
+_NR_MAX_DIODE_STEP = 0.7  # per-iteration diode-voltage damping
+_NR_EXP_MAX = 80.0  # exponent clamp so exp() cannot overflow
 
 
 class _NoSolution(Exception):
     """The system cannot be solved (singular, zero, or missing value)."""
+
+
+class _NotConverged(Exception):
+    """Newton-Raphson did not converge within the iteration budget."""
 
 
 def _value(entry):
@@ -154,11 +173,200 @@ def _real(number):
     return float(number.real if isinstance(number, complex) else number)
 
 
+def _model_params(name):
+    entry = devmodels.MODELS.get(name)
+    if entry is None:
+        raise _NoSolution(f"diode model '{name}' is not allowlisted")
+    params = {}
+    for chunk in entry['parameters'].split():
+        key, _, text = chunk.partition('=')
+        try:
+            params[key] = float(text)
+        except ValueError:
+            raise _NoSolution(
+                f"diode model '{name}' has bad parameter {chunk!r}")
+    for key in ('IS', 'N', 'RS', 'BV'):
+        if key not in params:
+            raise _NoSolution(f"diode model '{name}' lacks {key}")
+    return params
+
+
+def _solve_dc_nonlinear(graph, overrides):
+    """DC operating point with diodes/leds via Newton-Raphson MNA.
+
+    Same Shockley parameters as simulation/models.py; each diode gets
+    one internal node for its series RS. Capacitors stay open;
+    inductors are out of scope here. Raises _NotConverged past the
+    iteration budget and _NoSolution for structural problems.
+    """
+    nodes = [node['id'] for node in graph.get('nodes') or []
+             if isinstance(node, dict) and isinstance(node.get('id'), str)]
+    ground = graph.get('ground_node')
+    others = [name for name in nodes if name != ground]
+    index = {name: pos for pos, name in enumerate(others)}
+    entries = [entry for entry in graph.get('components') or []
+               if isinstance(entry, dict)]
+    diodes = [entry for entry in entries
+              if entry.get('type') in ('diode', 'led')]
+    params = {}
+    for entry in diodes:
+        terminals = entry.get('nodes') or []
+        if len(terminals) != 2 or terminals[0] is None \
+                or terminals[1] is None:
+            raise _NoSolution(
+                f"component '{entry.get('id')}' has an unresolved terminal")
+        model = _model_params(entry.get('model'))
+        if model['RS'] == 0:
+            raise _NoSolution(
+                f"diode model '{entry.get('model')}' has zero RS")
+        params[entry['id']] = model
+    for entry in entries:
+        if entry.get('type') == 'inductor':
+            return {'status': 'not_applicable',
+                    'reason': f"component '{entry.get('id')}' is an "
+                              'inductor in a nonlinear DC run'}
+    branches = [entry['id'] for entry in entries
+                if entry.get('type') == 'voltage_source']
+    inner = {entry['id']: len(others) + pos
+             for pos, entry in enumerate(diodes)}
+    branch_at = {cid: len(others) + len(diodes) + pos
+                 for pos, cid in enumerate(branches)}
+    size = len(others) + len(diodes) + len(branches)
+    by_id = {entry.get('id'): entry for entry in entries}
+
+    def stamp_linear(matrix, rhs):
+        for pos in range(len(others)):
+            matrix[pos][pos] += _GMIN
+        for entry in entries:
+            cid = entry.get('id')
+            ctype = entry.get('type')
+            terminals = entry.get('nodes') or []
+            if len(terminals) != 2 or terminals[0] is None \
+                    or terminals[1] is None:
+                raise _NoSolution(
+                    f"component '{cid}' has an unresolved terminal")
+            idx_a = index.get(terminals[0])
+            idx_b = index.get(terminals[1])
+            if ctype == 'resistor':
+                resistance = _value(entry)
+                if resistance == 0:
+                    raise _NoSolution(
+                        f"component '{cid}' has zero resistance")
+                _stamp_admittance(matrix, idx_a, idx_b, 1.0 / resistance)
+            elif ctype == 'capacitor':
+                continue
+            elif ctype == 'voltage_source':
+                row = branch_at[cid]
+                if idx_a is not None:
+                    matrix[idx_a][row] += 1
+                    matrix[row][idx_a] += 1
+                if idx_b is not None:
+                    matrix[idx_b][row] -= 1
+                    matrix[row][idx_b] -= 1
+                rhs[row] += overrides.get(cid, _value(entry))
+            elif ctype == 'current_source':
+                excitation = overrides.get(cid, _value(entry))
+                if idx_a is not None:
+                    rhs[idx_a] -= excitation
+                if idx_b is not None:
+                    rhs[idx_b] += excitation
+            elif ctype not in ('diode', 'led'):
+                raise _NoSolution(
+                    f"component '{cid}' type {ctype!r} is not supported")
+
+    def diode_voltage(state, entry):
+        ends = entry.get('nodes') or []
+        value_a = state[index[ends[0]]] if ends[0] in index else 0.0
+        return value_a - state[inner[entry['id']]]
+
+    def stamp_diodes(matrix, rhs, state):
+        for entry in diodes:
+            cid = entry['id']
+            model = params[cid]
+            ends = entry.get('nodes') or []
+            idx_a = index.get(ends[0])
+            idx_k = index.get(ends[1])
+            slot = inner[cid]
+            voltage = diode_voltage(state, entry)
+            arg = voltage / (model['N'] * _VT)
+            arg = max(-_NR_EXP_MAX, min(_NR_EXP_MAX, arg))
+            exp_arg = math.exp(arg)
+            cond = model['IS'] / (model['N'] * _VT) * exp_arg
+            current = model['IS'] * (exp_arg - 1.0)
+            ieq = current - cond * voltage
+            _stamp_admittance(matrix, idx_a, slot, cond)
+            if idx_a is not None:
+                rhs[idx_a] -= ieq
+            rhs[slot] += ieq
+            _stamp_admittance(matrix, slot, idx_k, 1.0 / model['RS'])
+
+    state = [0.0] * size
+    for _ in range(_NR_MAX_ITER):
+        matrix = [[0j] * size for _ in range(size)]
+        rhs = [0j] * size
+        stamp_linear(matrix, rhs)
+        stamp_diodes(matrix, rhs, state)
+        fresh = [float(part.real) for part in _solve_dense(matrix, rhs)]
+        step = 1.0
+        for entry in diodes:
+            move = abs(diode_voltage(fresh, entry)
+                       - diode_voltage(state, entry))
+            if move > _NR_MAX_DIODE_STEP:
+                step = min(step, _NR_MAX_DIODE_STEP / move)
+        full = [new - old for old, new in zip(state, fresh)]
+        state = [old + step * delta for old, delta in zip(state, full)]
+        if max(abs(delta) for delta in full) < _NR_VTOL:
+            break
+    else:
+        raise _NotConverged(
+            'Newton-Raphson DC did not converge in '
+            f'{_NR_MAX_ITER} iterations')
+    voltages = {name: state[pos] for pos, name in enumerate(others)}
+    voltages[ground] = 0.0
+    currents = {}
+    for pos, cid in enumerate(branches):
+        currents[cid] = state[len(others) + len(diodes) + pos]
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        if entry.get('type') == 'resistor':
+            ends = entry.get('nodes') or []
+            currents[entry['id']] = (
+                voltages.get(ends[0], 0.0) - voltages.get(ends[1], 0.0)
+            ) / _value(entry)
+        elif entry.get('type') == 'current_source':
+            currents[entry['id']] = float(overrides.get(
+                entry['id'], _value(entry)))
+    for entry in diodes:
+        cid = entry['id']
+        ends = entry.get('nodes') or []
+        vk = voltages.get(ends[1], 0.0)
+        currents[cid] = (state[inner[cid]] - vk) / params[cid]['RS']
+    if not all(math.isfinite(v) for v in list(voltages.values())
+               + list(currents.values())):
+        return {'status': 'failed', 'reason': 'solution is not finite'}
+    for entry in diodes:
+        cid = entry['id']
+        if diode_voltage(state, entry) < -0.8 * params[cid]['BV']:
+            return {'status': 'not_applicable',
+                    'reason': f"diode '{cid}' is reverse-biased beyond "
+                              '0.8*BV (breakdown not modelled)'}
+    return {'status': 'ok', 'voltages': voltages, 'currents': currents}
+
+
 def solve_dc(graph, overrides=None):
-    """DC operating point for linear circuits. Capacitors open, inductors short."""
+    """DC operating point. Capacitors open; inductors short (linear only).
+
+    Circuits with diode/led go through the Newton-Raphson solver;
+    non-convergence and breakdown-region runs report not_applicable.
+    """
     if _has_nonlinear(graph):
-        return {'status': 'not_applicable',
-                'reason': 'circuit has nonlinear devices (diode/led)'}
+        try:
+            return _solve_dc_nonlinear(graph, overrides or {})
+        except _NotConverged as exc:
+            return {'status': 'not_applicable', 'reason': str(exc)}
+        except _NoSolution as exc:
+            return {'status': 'failed', 'reason': str(exc)}
     try:
         matrix, rhs, others, branches, by_id = _system(
             graph, mode='dc', overrides=overrides or {})

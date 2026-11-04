@@ -11,6 +11,7 @@
 <a class="brand" href="/">Draw2Verify</a>
 <nav><a href="/">Analysis</a><a href="/evaluation">Evaluation</a></nav>
 <button id="how-btn" type="button">How it works</button>
+<button id="limitations-btn" type="button">Limitations</button>
 </header>
 <main>
 <div id="message" role="status" aria-live="polite"></div>
@@ -385,6 +386,19 @@
 <p class="how-note">Verified means supported by evidence and simulation, not a hardware test.</p>
 <p><button type="button" id="open-example" class="linklike">Open an example case</button></p>
 <p><button type="button" id="how-analysis-close" class="primary">Close</button></p>
+</dialog>
+<dialog id="limitations" aria-labelledby="limitations-title">
+<h2 id="limitations-title">What Draw2Verify cannot do (yet)</h2>
+<ul>
+<li>No transistors, op-amps, ICs (for example 555), microcontrollers, transformers or digital logic: the agent says the circuit is unsupported.</li>
+<li>Diodes and LEDs use 5 generic models (1N4148, red, green, blue, white LED). Results are close, not exact for a specific part. Reverse breakdown is not checked by the second solver.</li>
+<li>Drawings must be readable. Clear hand drawings were tested; messy photos are less tested. When unsure, the agent asks you.</li>
+<li>Small circuits work best; very large circuits make the blind-reading comparison slow.</li>
+<li>"Verified" means evidence and simulations agree. It is not a hardware measurement.</li>
+<li>Needs internet and a Meta Model API key; runs locally on your computer.</li>
+<li>The evaluation is small: 30 hand-drawn circuits, answer keys reviewed by the author.</li>
+</ul>
+<p><button type="button" id="limitations-close" class="primary">Close</button></p>
 </dialog>
 <footer>Draw2Verify · saved locally · simulation assumptions and evidence must accompany conclusions</footer>
 <script src="/static/schematic.js"></script>

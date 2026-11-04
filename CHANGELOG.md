@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-04 — Step 90, blue/white LEDs, diode DC check, Limitations (added after the evaluation)
+No scoring, results, seeds, or examples changed; no network
+calls in tests. New LED_BLUE_GENERIC (about 3.0 V at
+20 mA) and LED_WHITE_GENERIC (about 3.1 V) models,
+confirmed in ngspice within ±0.1 V. New Newton-Raphson
+DC solver for resistor/source/diode circuits with the
+same Shockley parameters (Vt matched to ngspice's true
+0.025865); diode DC now goes through the independent
+compare (rel 1e-3, abs 1e-6, full dc sweep; AC, transient,
+non-convergence, and breakdown-region runs stay
+not_applicable, never a pass). New Limitations button
+and dialog in the app, mirrored in README Known
+limitations; README Models and tools notes the 5 models
+and the new cross-check. 815/815 offline tests pass (17 new).
+
 ## 2026-11-04 — Step 89, UI asset tests independent of Windows line endings (tests only)
 No app code changed. Step75Page.asset() and page() now
 normalise CRLF to LF, fixing the EVAL_DIMS end-anchored

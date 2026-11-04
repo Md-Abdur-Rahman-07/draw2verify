@@ -217,6 +217,9 @@ $('original').onclick=()=>{if(!current||current.mode!=='live')return;const img=$
 $('image-close').onclick=()=>$('image-dialog').close();
 $('how-btn').onclick=()=>$('how-analysis').showModal();
 $('how-analysis-close').onclick=()=>$('how-analysis').close();
+$('limitations-btn').onclick=()=>$('limitations').showModal();
+$('limitations-close').onclick=()=>$('limitations').close();
+$('limitations').addEventListener('close',()=>$('limitations-btn').focus());
 $('how-analysis').addEventListener('close',()=>$('how-btn').focus());
 $('delete-case').onclick=()=>{$('delete-confirm').hidden=false};
 $('delete-no').onclick=()=>{$('delete-confirm').hidden=true};
