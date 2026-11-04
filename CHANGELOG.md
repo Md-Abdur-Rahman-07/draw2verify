@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-04 — Step 89, UI asset tests independent of Windows line endings (tests only)
+No app code changed. Step75Page.asset() and page() now
+normalise CRLF to LF, fixing the EVAL_DIMS end-anchored
+regex on Windows checkouts (core.autocrlf); a repo-wide
+search found no other UI file read combined with ^/$
+regexes (the one direct schematic.js read feeds node,
+not a regex). New tests prove the live helpers emit no
+carriage returns and that a CRLF snippet fails the
+EVAL_DIMS regex raw but matches after normalisation,
+with _function() extraction intact. 798/798 offline
+tests pass (2 new).
+
 ## 2026-11-04 — Step 88, overview crash, address bar, example visibility and dates (UI only)
 Only ui/static/app.js, example loading in ui/app.py and
 tests. Fixed the missing semicolon in renderSteps that

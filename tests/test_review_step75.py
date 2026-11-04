@@ -25,11 +25,11 @@ class Step75Page(unittest.TestCase):
 
     def page(self, path='/'):
         with self.client.get(path) as response:
-            return response.text
+            return response.text.replace('\r\n', '\n')
 
     def asset(self, name):
         with self.client.get('/static/%s' % name) as response:
-            return response.text
+            return response.text.replace('\r\n', '\n')
 
 
 class SeedImageRouteTests(unittest.TestCase):
