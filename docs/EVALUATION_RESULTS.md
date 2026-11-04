@@ -309,3 +309,13 @@ as unsupported (a verified report with a numerical OUT claim counts
 as wrongly accepted). Wider runs use the same clean-tree freeze rule
 as held-out runs and appear on the Evaluation page under their own
 result card; the frozen numbers above are unchanged.
+
+Step 93 tightened the agent after that wider run: unsupported parts
+are reported as unsupported (no questions, no estimates), task-stated
+facts are recorded as assumptions instead of asked, several unclear
+values are confirmed in one question, and each case allows at most 2
+questions. The Evaluation page now auto-verifies and auto-continues an
+answered case up to 3 rounds and shows one compact "Evaluation report".
+These changes came after the frozen runs and after wider run
+wider-20261104-082338-843d057a (where W05 asked about transistor beta
+and W04 asked several one-by-one questions); no score above changed.

@@ -173,7 +173,7 @@ class MainOrderTests(Step75Page):
     def test_main_column_order(self):
         page = self.page('/evaluation')
         form = page.index('<h2>Run a new evaluation</h2>')
-        final = page.index('<h2>Final held-out result (both runs together)</h2>')
+        final = page.index('<h2>Evaluation report</h2>')
         measured = page.index('<h2>Measured results</h2>')
         runs = page.index('<h2>Runs</h2>')
         cases = page.index('<h2>Cases</h2>')
@@ -183,8 +183,8 @@ class MainOrderTests(Step75Page):
         self.assertLess(measured, runs)
         self.assertLess(runs, cases)
         self.assertLess(cases, score)
-        for marker in ('id="eval-final"', 'id="eval-final-cards"',
-                       'id="eval-final-note"', 'id="eval-selected-name"',
+        for marker in ('id="eval-report"', 'id="eval-report-a"',
+                       'id="eval-report-b"', 'id="eval-selected-name"',
                        'id="eval-cards"', 'id="eval-rerun"',
                        'id="eval-tokens-words"', 'Number tasks',
                        'Asked a question', 'Connection tasks',

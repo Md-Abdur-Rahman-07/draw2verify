@@ -229,7 +229,9 @@ SCHEMAS = {
     'update_graph': {
         'name': 'update_graph',
         'description': ('Validate and save a new versioned circuit graph; '
-                        'older simulation/verification results go stale.\n'
+                        'older simulation/verification results go stale. '
+                        'Only supported component types; never model an '
+                        'unsupported part \u2014 record it as evidence instead.\n'
                         + devmodels.device_model_guidance()),
         'parameters': _parameters(['graph'],
                                   {'graph': _graph_argument_schema()}),
@@ -243,10 +245,12 @@ SCHEMAS = {
     },
     'request_clarification': {
         'name': 'request_clarification',
-        'description': ('Ask the user ONE short question (max 220 '
+        'description': ('Ask the user ONE short question (max 300 '
                         'characters) with 2-5 short options and pause the '
-                        'case until they answer. One thing at a time; ask '
-                        'the next question after the user answers.'),
+                        'case until they answer. Never ask about anything '
+                        'the task already states; confirm several unclear '
+                        'values in one question with the list after a colon. '
+                        'At most 2 questions per case.'),
         'parameters': _parameters(
             ['question'],
             {'question': {'type': 'string', 'minLength': 1},
@@ -279,7 +283,11 @@ SCHEMAS = {
     'submit_report': {
         'name': 'submit_report',
         'description': ('Submit a draft report with cited findings. Draft only; '
-                        'never independently verified.'),
+                        'never independently verified. Set analysis_status '
+                        '"unsupported" with no numerical findings when the '
+                        'drawing holds an unsupported part (transistor, '
+                        'MOSFET, op-amp, IC, microcontroller, transformer, '
+                        'relay, logic gate).'),
         'parameters': _parameters(
             ['report'],
             {'report': REPORT_SCHEMA}),

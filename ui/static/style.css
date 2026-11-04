@@ -605,9 +605,47 @@ button.busy {
   margin-top: 6px;
 }
 
-#eval-final {
+#eval-report {
   background: var(--verify-bg);
   border-color: var(--verify-border);
+}
+
+.eval-report-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24px;
+}
+
+.eval-report-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.eval-report-row strong {
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.eval-report-bad {
+  color: var(--tone-warn-text);
+}
+
+.eval-report-ok {
+  color: var(--tone-ok-text);
+}
+
+#eval-report summary {
+  font-size: 13px;
+  cursor: pointer;
+}
+
+@media (max-width: 800px) {
+  .eval-report-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Headline score cards. */

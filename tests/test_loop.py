@@ -237,6 +237,54 @@ class LoopTests(LoopCase):
         self.assertEqual(len(answer_msgs), 1)
         self.assertIn('It is 5 V.', json.dumps(answer_msgs[0]))
 
+    def test_transistor_reports_unsupported_without_questions(self):
+        graph = graph_v1()
+        graph['components'] = [
+            {'id': 'RB', 'type': 'resistor', 'value': 100000,
+             'unit': 'ohm', 'nodes': ['n1', 'n0'], 'evidence_ids': [],
+             'origin': 'drawn', 'model': None, 'notes': ''},
+            {'id': 'RC', 'type': 'resistor', 'value': 2200,
+             'unit': 'ohm', 'nodes': ['n1', 'n0'], 'evidence_ids': [],
+             'origin': 'drawn', 'model': None, 'notes': ''},
+        ]
+        report = report_v1()
+        report['summary'] = (
+            'Q1 is an NPN transistor, which Draw2Verify cannot '
+            'analyse. Draw2Verify handles resistor networks, RC '
+            'circuits, diodes and LEDs with generic models; no OUT '
+            'value is given.')
+        report['analysis_status'] = 'unsupported'
+        report['findings'] = [{'id': 'F1', 'claim': 'Q1 is an '
+                                'NPN transistor and is not analysed.',
+                                'kind': 'observed', 'evidence_ids': ['E1'],
+                                'sim_ids': [], 'checklist_ids': ['C1']}]
+        self.fake.script = [
+            make_response([('call_1', 'record_evidence',
+                            {'evidence': evidence_obs(
+                                'Q1 is an NPN transistor; RB reads '
+                                '100k, RC reads 2k2')})]),
+            make_response([('call_2', 'set_checklist',
+                            {'items': [{'id': 'C1', 'question':
+                                          'What is OUT?', 'status':
+                                          'unresolved', 'evidence_ids': ['E1'],
+                                          'note': ''}]})]),
+            make_response([('call_3', 'update_graph',
+                            {'graph': graph})]),
+            make_response([('call_4', 'submit_report',
+                            {'report': report})]),
+        ]
+        case = agent_loop.run_agent(self.case['id'])
+        self.assertEqual(case['status'], 'draft_ready')
+        self.assertEqual(case['report']['analysis_status'],
+                         'unsupported')
+        stored = json.loads((self.ctx.case_dir / 'reports' / 'r1.json')
+                            .read_text(encoding='utf-8'))
+        self.assertEqual(stored['analysis_status'], 'unsupported')
+        self.assertNotIn('request_clarification',
+                         [t['tool'] for t in case['turns']])
+        self.assertTrue(all(f['kind'] == 'observed'
+                            for f in stored['findings']))
+
     def test_resume_blocked_until_answered(self):
         self.fake.script = [make_response(
             [('call_1', 'request_clarification', {'question': 'Which supply?', 'options': ['Yes', 'No']})])]

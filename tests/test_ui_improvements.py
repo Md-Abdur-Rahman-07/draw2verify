@@ -221,7 +221,7 @@ class EvalNestingTests(ImprovementsCase):
         names, depth = top_level_functions(self.asset('app.js'))
         self.assertEqual(depth, 0)
         for name in ('showNewView', 'loadEval', 'renderEvalRuns',
-                     'renderEvalFinal', 'renderEvalCases', 'renderEvalScore',
+                     'renderEvalReport', 'renderEvalCases', 'renderEvalScore',
                      'startEval', 'fmtScore', 'verdictWord', 'render'):
             self.assertIn(name, names)
 

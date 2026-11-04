@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-04 — Step 93, fewer questions, unsupported parts, eval auto-continue, compact report (added after the evaluation)
+Agent: drawings with unsupported parts (transistor, MOSFET, op-amp, IC,
+microcontroller, transformer, relay, logic gate) are reported as unsupported
+without questions or estimates; the agent never asks about anything the
+task already states, confirms several unclear values in one colon-led
+question, and asks at most 2 questions per case (request_clarification:
+300 characters, 3rd question refused). Evaluation page: answering a
+question auto-verifies and auto-continues up to 3 rounds like the runner,
+then refreshes Runs/Cases; the turn line reads "turn 7 of 15 in this
+round · 22 in total"; the golden box and wider card are one compact
+"Evaluation report". Wider run wider-20261104-082338-843d057a predates
+these changes: W05 asked about transistor beta instead of reporting
+unsupported, and W04 asked several one-by-one questions. No frozen
+result changed. Final count: 850/850 offline tests pass (16 new).
+
 ## 2026-11-04 — Step 91, wider-scope suite W01–W05, TRY_IT.md, test rename (added after the evaluation)
 New seeds/tasks/wider tasks plus manifest entries and reviewed
 ground_truth/wider answer keys (Abdur Rahman Eshan, 2026-11-04) for 5

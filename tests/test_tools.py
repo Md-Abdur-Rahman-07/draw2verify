@@ -208,13 +208,48 @@ class ToolTests(unittest.TestCase):
     def test_clarification_rejects_long_question(self):
         with self.assertRaises(ToolError) as raised:
             self.dispatch('request_clarification',
-                          {'question': 'What? ' + 'x' * 220,
+                          {'question': 'What? ' + 'x' * 300,
                            'options': ['Yes', 'No']})
         self.assertEqual(raised.exception.code, 'invalid_question')
         self.assertEqual(raised.exception.message,
-                         'Ask ONE short question (max 220 characters) with '
-                         '2-5 short options. Ask the next question after the '
-                         'user answers.')
+                         'Ask ONE short question (max 300 characters) with '
+                         '2-5 short options. A confirmation list may follow a '
+                         'colon. Ask the next question after the user answers.')
+
+    def test_clarification_allows_300_characters(self):
+        result = self.dispatch(
+            'request_clarification',
+            {'question': 'Q?' + 'x' * 298,
+             'options': ['Yes', 'No']})
+        self.assertEqual(result,
+                         {'question_id': 'Q1', 'status': 'needs_input'})
+
+    def test_clarification_allows_confirmation_list(self):
+        result = self.dispatch(
+            'request_clarification',
+            {'question': 'Please confirm what I read: R1 = 1 k\u03a9, '
+                         'C1 = 100 nF?, R2 = 10 k\u03a9?, C2 = 10 nF?',
+             'options': ['All correct',
+                         'Some are wrong (type the right values)']})
+        self.assertEqual(result,
+                         {'question_id': 'Q1', 'status': 'needs_input'})
+
+    def test_third_question_refused(self):
+        for number in (1, 2):
+            result = self.dispatch(
+                'request_clarification',
+                {'question': 'Confirm reading %d?' % number,
+                 'options': ['Yes', 'No']})
+            self.assertEqual(result['question_id'], 'Q%d' % number)
+            progress.answer_clarification(self.case['id'],
+                                          'Q%d' % number, 'Yes')
+        with self.assertRaises(ToolError) as raised:
+            self.dispatch('request_clarification',
+                          {'question': 'One more?',
+                           'options': ['Yes', 'No']})
+        self.assertEqual(raised.exception.code, 'too_many_questions')
+        self.assertIn('Use a stated default and continue',
+                      raised.exception.message)
 
     def test_clarification_rejects_multi_part_question(self):
         with self.assertRaises(ToolError) as raised:

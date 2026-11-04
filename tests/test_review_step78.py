@@ -91,7 +91,7 @@ class LiveStatusTests(Step75Page):
                  'evalLiveText(prog,null)]));')
         self.assertEqual(
             json.loads(_node_probe(probe).splitlines()[0]),
-            ['Case 1 of 1 · D09 · Muse Spark analyzing · turn 3 of 30 · '
+            ['Case 1 of 1 · D09 · Muse Spark analyzing · turn 3 of 30 in this round · '
              'last turn 7,100 tokens in 6.2 s',
              'Case 1 of 1 · D09 · Muse Wonder verifying · '
              'blind image reading',

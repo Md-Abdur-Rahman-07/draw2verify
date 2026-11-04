@@ -353,29 +353,31 @@ class WiderUiTests(Step75Page):
         page = self.page('/evaluation')
         for marker in ('<input type="radio" name="split" value="wider">',
                        'Wider scope',
-                       '5 extra cases (after the evaluation)',
+                       '5 extra cases (LEDs, diode, filter, transistor)',
                        'Wider scope (W01\u2013W05): 5 extra hand-drawn '
-                       'circuits added after the evaluation to try '
-                       'blue/white LEDs, diodes and a two-stage filter; '
-                       'W05 is a transistor and should be reported as '
-                       'unsupported.',
-                       '<article id="eval-wider" hidden>',
-                       'Wider scope result (after the evaluation)',
-                       'id="eval-wider-cards"',
-                       'id="eval-wider-note"'):
+                       'circuits added on 4 Nov, after the frozen '
+                       'held-out test to try blue/white LEDs, diodes and '
+                       'a two-stage filter; W05 is a transistor and '
+                       'should be reported as unsupported.',
+                       '<article id="eval-report" hidden>',
+                       'Evaluation report',
+                       'id="eval-report-a"',
+                       'id="eval-report-b"'):
             self.assertIn(marker, page)
-        self.assertIn('Final held-out result', page)
+        self.assertNotIn('Final held-out result', page)
+        self.assertNotIn('Wider scope result (after the evaluation)', page)
 
     def test_app_js_wider_labels_and_card(self):
         script = self.asset('app.js')
-        for marker in ("r.split==='wider'?'Wider scope \u00b7 after "
-                       "the evaluation'",
-                       "'Wider scope \u00b7 after the evaluation'",
+        for marker in ("r.split==='wider'?'Wider scope \u00b7 extra "
+                       "cases'",
+                       "'Wider scope \u00b7 extra cases'",
                        'function mainWiderRun()',
+                       "r.split==='wider'&&r.frozen!==false&&r.scores",
                        "r.split==='wider'",
-                       'function renderEvalWider()',
-                       'eval-wider-cards',
-                       'guard(()=>renderEvalWider())',
+                       'function renderEvalReport()',
+                       'eval-report-b',
+                       'guard(()=>renderEvalReport())',
                        'if(/^[DEW]\\d{2}$/.test(cid)){'):
             self.assertIn(marker, script)
         self.assertIn('function mainHeldoutRun(){const '

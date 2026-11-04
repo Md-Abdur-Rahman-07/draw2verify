@@ -96,19 +96,19 @@ class FormCompactTests(Step75Page):
 class FinalBoxTests(Step75Page):
     def test_markup_and_golden_style(self):
         page = self.page('/evaluation')
-        self.assertIn('Final held-out result (both runs together)', page)
-        self.assertIn('id="eval-final" hidden', page)
-        self.assertIn('id="eval-final-cards"', page)
-        self.assertIn('id="eval-final-note"', page)
+        self.assertIn('Evaluation report', page)
+        self.assertIn('id="eval-report" hidden', page)
+        self.assertIn('id="eval-report-a"', page)
+        self.assertIn('id="eval-report-b"', page)
         css = _flat(self.asset('style.css'))
-        box = _block(css, '#eval-final {')
+        box = _block(css, '#eval-report {')
         self.assertIn('var(--verify-bg)', box)
         self.assertIn('var(--verify-border)', box)
 
     def test_merge_and_note_markers(self):
         script = self.asset('app.js')
         for marker in ('EVAL_DIMS', 'mergeDims', 'mainHeldoutRun',
-                       'finalRunData', 'renderEvalFinal',
+                       'finalRunData', 'renderEvalReport',
                        'appendScoreCard', "'Main run '",
                        "' stopped because of network/API problems and '",
                        "' run again in '",
