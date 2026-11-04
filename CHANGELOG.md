@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-04 — Step 91, wider-scope suite W01–W05, TRY_IT.md, test rename (added after the evaluation)
+New seeds/tasks/wider tasks plus manifest entries and reviewed
+ground_truth/wider answer keys (Abdur Rahman Eshan, 2026-11-04) for 5
+extra hand-drawn circuits: blue/white LED currents, a diode load, a
+two-stage RC filter, and a transistor stage expected to be reported as
+unsupported. Key numbers were checked with the offline solver before
+writing. The runner accepts --split wider under the same clean-tree
+freeze rule as held-out; the scorer supports the new "unsupported"
+expectation (a verified report with a numerical OUT claim counts as
+wrongly accepted). The Evaluation page offers the Wider scope suite
+with its own result card; docs/TRY_IT.md lists ready-made cases for
+judges. No frozen result changed. FINAL count: 834/834 offline tests pass (19 new).
+
 ## 2026-11-04 — Step 90, blue/white LEDs, diode DC check, Limitations (added after the evaluation)
 No scoring, results, seeds, or examples changed; no network
 calls in tests. New LED_BLUE_GENERIC (about 3.0 V at

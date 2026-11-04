@@ -1,0 +1,123 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "W03",
+  "reviewed_by": "Abdur Rahman Eshan",
+  "reviewed_at": "2026-11-04",
+  "human_approved": true,
+  "status": "reference_prepared",
+  "note": "Prepared with assistant help; numbers for W01-W03 use the same generic LED/diode model parameters as simulation/models.py.",
+  "image_sha256": "688fd9031e04349dcc563c80206617c9fa08725e3bbb6482985ceea791eea0ce",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "VIN",
+      "A"
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "VIN",
+          "A"
+        ],
+        "evidence_ids": [
+          "W03:image"
+        ]
+      },
+      {
+        "id": "D1",
+        "type": "diode",
+        "model": "1N4148",
+        "nodes": [
+          "A",
+          "0"
+        ],
+        "evidence_ids": [
+          "W03:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "A",
+          "0"
+        ],
+        "evidence_ids": [
+          "W03:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "VIN": 5
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "dc",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "V(A) is 0.652 V with the 5 V supply.",
+    "The diode current I(D1) is 4.28 mA and I(R1) is 4.35 mA."
+  ],
+  "required_clarifications": [],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "W03:image",
+      "image": "images/wider/wider_03_diode_load.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [
+    "Goal status: not_applicable; this is a find-the-value task with no target."
+  ],
+  "terminal_labels": {
+    "A": "A"
+  },
+  "reference_results": {
+    "dc": {
+      "node_voltages_v": {
+        "0": 0.0,
+        "VIN": 5.0,
+        "A": 0.652
+      },
+      "resistor_currents_a": {
+        "R1": 0.00435
+      },
+      "current_direction": "from nodes[0] to nodes[1]"
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.03,
+    "current_abs_a": 0.00022,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. dc_voltage_abs_v 0.03 V is the stated +/-0.03 V on V(A); current_abs_a 0.00022 A is the stated +/-5% of I(R1) = 4.35 mA (I(D1) = 4.28 mA is checked through the findings text). Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

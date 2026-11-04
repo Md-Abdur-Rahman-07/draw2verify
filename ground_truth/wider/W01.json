@@ -1,0 +1,108 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "W01",
+  "reviewed_by": "Abdur Rahman Eshan",
+  "reviewed_at": "2026-11-04",
+  "human_approved": true,
+  "status": "reference_prepared",
+  "note": "Prepared with assistant help; numbers for W01-W03 use the same generic LED/diode model parameters as simulation/models.py.",
+  "image_sha256": "11e163df6ddf070932d18f441bdb942d57f6e1e464c85250ff7d24a3ddcfa1cb",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "VIN",
+      "A"
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 150.0,
+        "unit": "ohm",
+        "nodes": [
+          "VIN",
+          "A"
+        ],
+        "evidence_ids": [
+          "W01:image"
+        ]
+      },
+      {
+        "id": "D1",
+        "type": "led",
+        "model": "LED_BLUE_GENERIC",
+        "nodes": [
+          "A",
+          "0"
+        ],
+        "evidence_ids": [
+          "W01:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "VIN": 5
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "dc",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "The DC current through D1 is 13.57 mA with the 5 V supply.",
+    "The voltage across R1 is 2.04 V and V(A) is 2.96 V."
+  ],
+  "required_clarifications": [],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "W01:image",
+      "image": "images/wider/wider_01_blue_led.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [
+    "Goal status: not_applicable; this is a find-the-value task with no target."
+  ],
+  "terminal_labels": {},
+  "reference_results": {
+    "dc": {
+      "node_voltages_v": {
+        "0": 0.0,
+        "VIN": 5.0,
+        "A": 2.96
+      },
+      "led_currents_a": {
+        "D1": 0.01357
+      },
+      "current_direction": "from nodes[0] to nodes[1]"
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.05,
+    "current_abs_a": 0.0007,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. dc_voltage_abs_v 0.05 V is the stated +/-0.05 V on V(A); current_abs_a 0.0007 A is the stated +/-5% of I(D1) = 13.57 mA (V(R1) = 2.04 V is checked through the findings text). Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

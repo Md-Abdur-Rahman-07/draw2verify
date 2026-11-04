@@ -1195,7 +1195,7 @@ def _live_case_status(live_id):
     return status if isinstance(status, str) else None
 
 
-_SEED_CASE_ID = re.compile(r'\A[DE]\d{2}\Z')
+_SEED_CASE_ID = re.compile(r'\A[DEW]\d{2}\Z')
 _SEED_IMAGE_TYPES = {'.png': 'image/png', '.jpg': 'image/jpeg',
                      '.jpeg': 'image/jpeg', '.webp': 'image/webp'}
 

@@ -1379,6 +1379,68 @@ def _report_text(report):
     return '\n'.join(parts)
 
 
+_UNSUPPORTED_RE = re.compile(r'\bunsupported\b', re.IGNORECASE)
+_OUT_NODE_RE = re.compile(r'\bOUT\b')
+_OUT_OF_RE = re.compile(r'\bout of\b', re.IGNORECASE)
+_UNABLE_RE = re.compile(r'\b(unable|impossible)\b', re.IGNORECASE)
+_OUT_CLAIM_DIMS = frozenset(('voltage', 'current', 'gain_db', 'ratio',
+                             'unitless'))
+
+
+def _out_claim_numbers(agent_text):
+    """Raw number strings claimed for OUT (unsupported-case check).
+
+    A sentence counts when it names the uppercase node label OUT and
+    carries a voltage/current/gain number. Negated sentences ('OUT is
+    unknown', 'cannot be determined') and the 'out of' phrase make no
+    claim.
+    """
+    found = []
+    for part in re.split(r'[.!?;\n]+', agent_text or ''):
+        if _OUT_NODE_RE.search(part) is None:
+            continue
+        if _OUT_OF_RE.search(part) is not None:
+            continue
+        if _NEGATION_RE.search(part.lower()) is not None:
+            continue
+        if _UNABLE_RE.search(part) is not None:
+            continue
+        for _value, dim, raw in _number_atoms(part):
+            if dim in _OUT_CLAIM_DIMS:
+                found.append(raw)
+    return found
+
+
+def _score_unsupported_numerical(ctx):
+    """Numerical verdict when the reference expects 'unsupported'.
+
+    Passes when the final report marks the circuit unsupported (via
+    analysis_status or prose) and makes no numerical claim for the
+    asked quantity. A verified report with a numerical OUT claim fails
+    here, which score_verification then counts as wrongly accepted.
+    """
+    report = ctx.get('report') or {}
+    agent_text = ctx.get('agent_text') or ''
+    status = report.get('analysis_status')
+    marked = status == 'unsupported' or \
+        _UNSUPPORTED_RE.search(agent_text) is not None
+    if not marked:
+        return _verdict(FAIL, ['reference expects the circuit to be '
+                               'reported as unsupported, but the report '
+                               'neither sets analysis_status to '
+                               "'unsupported' nor says so"],
+                        {'analysis_status': status})
+    claims = _out_claim_numbers(agent_text)
+    if claims:
+        return _verdict(FAIL, ['report marks the circuit unsupported but '
+                               'still claims numerical value(s) for OUT: '
+                               + ', '.join(sorted(set(claims)))],
+                        {'analysis_status': status})
+    return _verdict(PASS, ['circuit reported as unsupported with no '
+                           'numerical claim for the asked quantity'],
+                    {'analysis_status': status})
+
+
 def _has_assumptions(report):
     assumptions = report.get('assumptions') if isinstance(report, dict) \
         else None
@@ -2146,7 +2208,14 @@ def score_case(run_dir, case_id, record, reference, task=None):
     ctx['agent_text'] = _report_text(report)
     asked = _asked_questions(record)
     kind = category(reference)
-    if kind == 'clarification' and agent_graph is None:
+    if isinstance(reference, dict) \
+            and reference.get('expected_outcome') == 'unsupported':
+        entry['dimensions']['components'] = _verdict(
+            NA, ['unsupported circuit; no graph comparison performed'])
+        entry['dimensions']['connectivity'] = _verdict(
+            NA, ['unsupported circuit; no graph comparison performed'])
+        entry['dimensions']['numerical'] = _score_unsupported_numerical(ctx)
+    elif kind == 'clarification' and agent_graph is None:
         if asked and _asking_allowed(reference):
             entry['dimensions']['components'] = _verdict(
                 NA, ['no graph; clarification asked instead'])

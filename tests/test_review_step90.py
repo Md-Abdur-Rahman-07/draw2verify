@@ -60,9 +60,11 @@ class ReadmeStep90Tests(unittest.TestCase):
                        'cross-checked by the independent solver (added '
                        'after the evaluation)',
                        '## Extra tests after the evaluation (W01–W05)',
-                       'Five new hand-drawn circuits run after the frozen '
-                       'evaluation to try the wider scope; results below '
-                       'are reported as-is, not scored against answer keys.'):
+                       '| Case | What it tries | Expected result |',
+                       '| W01 |', '| W02 |', '| W03 |', '| W04 |', '| W05 |',
+                       'Run them from the Evaluation page: choose Wider scope.',
+                       'Results: see the Evaluation page '
+                       '(Wider scope result).'):
             self.assertIn(marker, readme)
         self.assertNotIn('A second physics check for LED/diode circuits.',
                          readme)

@@ -242,6 +242,46 @@
       "image_sha256": "162e56f56444e7fc52db970b81413a13f9f68f36be3e23d0a22bd392d2792bb0",
       "task": "Check whether OUT meets 3.3 V +/-0.1 V and whether the LED is within rated current. Identify missing device data. Any provisional model results must be clearly conditional.",
       "task_file": "tasks/heldout/E20.json"
+    },
+    {
+      "id": "W01",
+      "split": "wider",
+      "image": "images/wider/wider_01_blue_led.png",
+      "image_sha256": "11e163df6ddf070932d18f441bdb942d57f6e1e464c85250ff7d24a3ddcfa1cb",
+      "task": "With an ideal 5 V supply and a generic blue LED, find the DC current through D1 and the voltage across R1.",
+      "task_file": "tasks/wider/W01.json"
+    },
+    {
+      "id": "W02",
+      "split": "wider",
+      "image": "images/wider/wider_02_white_led.png",
+      "image_sha256": "ab158499146566fae12e1c7ff1ee5d1e29375bc5e0e1ad302abc88309c0c7285",
+      "task": "With an ideal 9 V supply and a generic white LED, the LED current is too low. Change only R1 so the LED current is about 15 mA, and test the change.",
+      "task_file": "tasks/wider/W02.json"
+    },
+    {
+      "id": "W03",
+      "split": "wider",
+      "image": "images/wider/wider_03_diode_load.png",
+      "image_sha256": "688fd9031e04349dcc563c80206617c9fa08725e3bbb6482985ceea791eea0ce",
+      "task": "With an ideal 5 V supply, find the DC voltage at A and the current through the diode D1.",
+      "task_file": "tasks/wider/W03.json"
+    },
+    {
+      "id": "W04",
+      "split": "wider",
+      "image": "images/wider/wider_04_two_stage_rc.png",
+      "image_sha256": "3e84ae6349f5871edb7af4eb2e661df0e436149e344a4e3044879dc2f67125bd",
+      "task": "Plot OUT/VIN from 10 Hz to 100 kHz for an ideal small-signal source. Find the -3 dB frequency and the gain at 10 kHz.",
+      "task_file": "tasks/wider/W04.json"
+    },
+    {
+      "id": "W05",
+      "split": "wider",
+      "image": "images/wider/wider_05_transistor.png",
+      "image_sha256": "dd0bd7b72b90475c8758c998106b2a99778ce8ff7e9b9288b9da0aef474aff6a",
+      "task": "With a 9 V supply, what is the DC voltage at OUT?",
+      "task_file": "tasks/wider/W05.json"
     }
   ]
 }

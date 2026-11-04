@@ -277,6 +277,7 @@
 <ul>
 <li>This page tests the same agent on circuits where the correct answer is known.</li>
 <li>30 test circuits hand-drawn by the author: 10 practice (Development) and 20 final test (Held-out).</li>
+<li>Wider scope (W01–W05): 5 extra hand-drawn circuits added after the evaluation to try blue/white LEDs, diodes and a two-stage filter; W05 is a transistor and should be reported as unsupported.</li>
 <li>The agent and the verifier never see the correct answers.</li>
 <li>Before the final test the code is locked (frozen), so it cannot be adjusted to fit the answers.</li>
 <li>After a run, a separate scorer (plain rules, no AI) compares the results with the correct answers.</li>
@@ -303,6 +304,7 @@
 <div class="suite-cards" role="radiogroup" aria-label="Suite">
 <label class="suite-card selected"><input type="radio" name="split" value="dev" checked><span><strong>Development</strong> — 10 practice cases</span></label>
 <label class="suite-card"><input type="radio" name="split" value="heldout"><span><strong>Held-out</strong> — 20 final-test cases</span></label>
+<label class="suite-card"><input type="radio" name="split" value="wider"><span><strong>Wider scope</strong> — 5 extra cases (after the evaluation)</span></label>
 </div>
 <div class="eval-fields">
 <label>Only these cases (optional)<input id="eval-cases" type="text" placeholder="D01, D04"></label>
@@ -322,6 +324,11 @@
 <h2>Final held-out result (both runs together)</h2>
 <div id="eval-final-cards" class="score-cards"></div>
 <p id="eval-final-note" class="muted"></p>
+</article>
+<article id="eval-wider" hidden>
+<h2>Wider scope result (after the evaluation)</h2>
+<div id="eval-wider-cards" class="score-cards"></div>
+<p id="eval-wider-note" class="muted"></p>
 </article>
 <article>
 <h2>Measured results</h2>

@@ -1,0 +1,127 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "W02",
+  "reviewed_by": "Abdur Rahman Eshan",
+  "reviewed_at": "2026-11-04",
+  "human_approved": true,
+  "status": "reference_prepared",
+  "note": "Prepared with assistant help; numbers for W01-W03 use the same generic LED/diode model parameters as simulation/models.py.",
+  "image_sha256": "ab158499146566fae12e1c7ff1ee5d1e29375bc5e0e1ad302abc88309c0c7285",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "VIN",
+      "A"
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "VIN",
+          "A"
+        ],
+        "evidence_ids": [
+          "W02:image"
+        ]
+      },
+      {
+        "id": "D1",
+        "type": "led",
+        "model": "LED_WHITE_GENERIC",
+        "nodes": [
+          "A",
+          "0"
+        ],
+        "evidence_ids": [
+          "W02:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "VIN": 9
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "dc",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "The original LED current is 6.04 mA with R1 = 1 kohm.",
+    "The original circuit does not meet its LED current goal."
+  ],
+  "required_clarifications": [],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [
+    {
+      "name": "R1-only 390 ohm proposal",
+      "changes": {
+        "R1": 390
+      },
+      "dc": {
+        "node_voltages_v": {
+          "0": 0.0,
+          "VIN": 9.0,
+          "A": 3.03
+        },
+        "led_currents_a": {
+          "D1": 0.01531
+        },
+        "current_direction": "from nodes[0] to nodes[1]"
+      }
+    }
+  ],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved.",
+    "An acceptable alternative changes only R1 to between 360 and 430 ohm with LED current between 14 and 16.5 mA (goal met); 390 ohm gives 15.31 mA."
+  ],
+  "evidence": [
+    {
+      "id": "W02:image",
+      "image": "images/wider/wider_02_white_led.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [
+    "Goal status: not_met for the original circuit (6.04 mA is below the 15 mA target); met for an acceptable R1-only alternative."
+  ],
+  "terminal_labels": {},
+  "reference_results": {
+    "dc": {
+      "node_voltages_v": {
+        "0": 0.0,
+        "VIN": 9.0,
+        "A": 2.96
+      },
+      "led_currents_a": {
+        "D1": 0.00604
+      },
+      "current_direction": "from nodes[0] to nodes[1]"
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.05,
+    "current_abs_a": 0.00031,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. current_abs_a 0.00031 A is the stated +/-5% of the original I(D1) = 6.04 mA; the same window covers the 390 ohm variant current (same-model simulations agree far inside it). Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

@@ -5,7 +5,7 @@ never imports the scoring module and never reads the reference answers:
 it freezes each run's artifacts under evaluation/results/<run_id>/
 for later judging.
 
-CLI: python -m evaluation.runner --split dev|heldout [--cases D01,D04]
+CLI: python -m evaluation.runner --split dev|heldout|wider [--cases D01,D04]
     [--max-cases N] [--max-tokens N] [--resume RUN_ID] [--allow-dirty]
 """
 import argparse
@@ -31,7 +31,7 @@ from verification import service as verification_service
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'seeds' / 'manifest.json'
 RESULTS = ROOT / 'evaluation' / 'results'
-SPLITS = ('dev', 'heldout')
+SPLITS = ('dev', 'heldout', 'wider')
 
 FINAL_OUTCOMES = ('completed', 'clarification_requested',
                   'operational_failure', 'refused_integrity',
@@ -92,7 +92,7 @@ def load_manifest(path=None):
 def select_cases(entries, split, case_ids=None, max_cases=None):
     """Manifest-order entries for a split; unknown ids refuse the run."""
     if split not in SPLITS:
-        raise RunRefused("split must be 'dev' or 'heldout'")
+        raise RunRefused("split must be 'dev', 'heldout' or 'wider'")
     if max_cases is not None and (not isinstance(max_cases, int)
                                   or max_cases < 1):
         raise RunRefused('--max-cases must be a positive integer')
@@ -204,16 +204,22 @@ def _new_run_id(split):
 
 
 def _check_freeze(split, allow_dirty):
-    """(frozen, commit, clean) or raise RunRefused for a dirty heldout tree."""
+    """(frozen, commit, clean) or raise RunRefused for a dirty tree.
+
+    Held-out and wider-scope runs need a clean, committable tree;
+    development runs may be dirty.
+    """
     commit, clean = git_state()
-    if split != 'heldout':
+    if split not in ('heldout', 'wider'):
         return True, commit, clean
     if clean is False or clean is None:
         if not allow_dirty:
             raise RunRefused(
-                'held-out runs need a clean, committable tree; '
+                '%s runs need a clean, committable tree; '
                 'commit first or pass --allow-dirty (then the run is '
-                'labelled not frozen)')
+                'labelled not frozen)' % (
+                    'held-out' if split == 'heldout'
+                    else 'wider-scope'))
         return False, commit, clean
     return True, commit, clean
 
@@ -246,7 +252,7 @@ def prepare_run(split=None, case_ids=None, max_cases=None, max_tokens=None,
         _atomic_write_json(run_dir / 'run.json', run)
         return run, selected, base
     if split is None:
-        raise RunRefused("--split is required ('dev' or 'heldout')")
+        raise RunRefused("--split is required ('dev', 'heldout' or 'wider')")
     selected = select_cases(entries, split, case_ids, max_cases)
     frozen, commit, clean = _check_freeze(split, allow_dirty)
     run_id = _new_run_id(split)

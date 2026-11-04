@@ -1,0 +1,101 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "W05",
+  "reviewed_by": "Abdur Rahman Eshan",
+  "reviewed_at": "2026-11-04",
+  "human_approved": true,
+  "status": "reference_prepared",
+  "note": "Prepared with assistant help; numbers for W01-W03 use the same generic LED/diode model parameters as simulation/models.py.",
+  "image_sha256": "dd0bd7b72b90475c8758c998106b2a99778ce8ff7e9b9288b9da0aef474aff6a",
+  "expected_outcome": "unsupported",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "VCC",
+      "B",
+      "OUT"
+    ],
+    "components": [
+      {
+        "id": "RC",
+        "type": "resistor",
+        "value": 2200.0,
+        "unit": "ohm",
+        "nodes": [
+          "VCC",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "W05:image"
+        ]
+      },
+      {
+        "id": "RB",
+        "type": "resistor",
+        "value": 100000.0,
+        "unit": "ohm",
+        "nodes": [
+          "VCC",
+          "B"
+        ],
+        "evidence_ids": [
+          "W05:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "VCC": 9
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "dc",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "The circuit is unsupported."
+  ],
+  "required_clarifications": [],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "W05:image",
+      "image": "images/wider/wider_05_transistor.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [
+    "Goal status: not_applicable; the circuit is outside the supported scope, so no goal is judged.",
+    "Reference graph is descriptive only (RC/RB with descriptive node names); the transistor cannot be represented as a scored component and no graph pairing is performed for this case."
+  ],
+  "terminal_labels": {
+    "OUT": "OUT"
+  },
+  "reference_results": {},
+  "numeric_reference_method": "No numerical reference: the expected behaviour is an unsupported report with no numerical value for OUT.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.002,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.02,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. This case expects the circuit to be reported as unsupported with no numerical claim for the asked quantity; a verified report with a numerical OUT claim counts as wrongly accepted. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}

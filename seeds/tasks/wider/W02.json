@@ -1,0 +1,4 @@
+{
+  "id": "W02",
+  "task": "With an ideal 9 V supply and a generic white LED, the LED current is too low. Change only R1 so the LED current is about 15 mA, and test the change."
+}

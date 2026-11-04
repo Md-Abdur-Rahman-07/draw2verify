@@ -301,3 +301,11 @@ Blue and white LED models, a Newton-Raphson DC cross-check for
 diode/LED circuits, and a Limitations dialog were added after the
 frozen held-out run. None of them ran during the measurements above,
 and no score, answer key, or result file was changed.
+
+A wider-scope suite (W01–W05) with its own answer keys was added
+after the frozen held-out run: blue/white LED currents, a diode load,
+a two-stage RC filter, and a transistor stage that should be reported
+as unsupported (a verified report with a numerical OUT claim counts
+as wrongly accepted). Wider runs use the same clean-tree freeze rule
+as held-out runs and appear on the Evaluation page under their own
+result card; the frozen numbers above are unchanged.

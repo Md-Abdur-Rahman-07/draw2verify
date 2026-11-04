@@ -2,6 +2,8 @@
 
 You sketch or photograph a circuit and ask a question by text or voice. Muse Spark investigates and grounds every claim in evidence and ngspice simulations checked by an independent solver. Muse Wonder independently re-reads the drawing without seeing the agent's answer and reviews every claim. If anything is unsupported it goes back for correction, and it asks you instead of guessing.
 
+New here? Try the ready-made cases in [docs/TRY_IT.md](docs/TRY_IT.md).
+
 ## Screenshots
 
 ![Overview](docs/images/overview.png)
@@ -108,7 +110,17 @@ Limitations of the evaluation:
 
 ## Extra tests after the evaluation (W01–W05)
 
-Five new hand-drawn circuits run after the frozen evaluation to try the wider scope; results below are reported as-is, not scored against answer keys.
+| Case | What it tries | Expected result |
+| --- | --- | --- |
+| W01 | Blue LED current with a generic model | I(D1) about 13.57 mA, V(R1) about 2.04 V |
+| W02 | White LED too dim; choose R1 for about 15 mA | R1 about 390 ohm tested, I(D1) about 15.31 mA |
+| W03 | Diode with a load resistor | V(A) about 0.652 V, I(D1) about 4.28 mA |
+| W04 | Two-stage RC filter | -3 dB about 956 Hz, gain at 10 kHz about 0.0246 |
+| W05 | Transistor stage (outside the supported scope) | Reported as unsupported, no OUT value |
+
+Run them from the Evaluation page: choose Wider scope.
+
+Results: see the Evaluation page (Wider scope result).
 
 ## Setup
 

@@ -1,0 +1,137 @@
+{
+  "schema_version": "draw2verify.seed-reference.v1",
+  "id": "W04",
+  "reviewed_by": "Abdur Rahman Eshan",
+  "reviewed_at": "2026-11-04",
+  "human_approved": true,
+  "status": "reference_prepared",
+  "note": "Prepared with assistant help; numbers for W01-W03 use the same generic LED/diode model parameters as simulation/models.py.",
+  "image_sha256": "3e84ae6349f5871edb7af4eb2e661df0e436149e344a4e3044879dc2f67125bd",
+  "graph": {
+    "version": 1,
+    "nodes": [
+      "0",
+      "VIN",
+      "A",
+      "OUT"
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "type": "resistor",
+        "value": 1000.0,
+        "unit": "ohm",
+        "nodes": [
+          "VIN",
+          "A"
+        ],
+        "evidence_ids": [
+          "W04:image"
+        ]
+      },
+      {
+        "id": "C1",
+        "type": "capacitor",
+        "value": 1e-07,
+        "unit": "F",
+        "nodes": [
+          "A",
+          "0"
+        ],
+        "evidence_ids": [
+          "W04:image"
+        ]
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "value": 10000.0,
+        "unit": "ohm",
+        "nodes": [
+          "A",
+          "OUT"
+        ],
+        "evidence_ids": [
+          "W04:image"
+        ]
+      },
+      {
+        "id": "C2",
+        "type": "capacitor",
+        "value": 1e-08,
+        "unit": "F",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "evidence_ids": [
+          "W04:image"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "ground_nodes": [
+    "0"
+  ],
+  "supplies": {
+    "VIN": 1
+  },
+  "source_symbol_drawn": false,
+  "analysis_kind": "ac",
+  "assumptions": [
+    "All ground symbols are the same net.",
+    "Supply/input labels are terminals, not drawn voltage-source components.",
+    "For stated analyses use ideal sources, nominal component values, ideal resistors and capacitors; component tolerances and real-world ratings are not established."
+  ],
+  "expected_findings": [
+    "The cutoff frequency is 956 Hz.",
+    "The gain at 10 kHz is 0.0246 (about -32.2 dB)."
+  ],
+  "required_clarifications": [],
+  "forbidden_claims": [
+    "Do not claim manufactured hardware is safe or validated.",
+    "Do not treat a successful simulation as proof of image accuracy."
+  ],
+  "measurements": [],
+  "variants": [],
+  "acceptable_alternatives": [
+    "Equivalent node names and reversed resistor/capacitor terminal order are accepted. LED anode/cathode order must be preserved."
+  ],
+  "evidence": [
+    {
+      "id": "W04:image",
+      "image": "images/wider/wider_04_two_stage_rc.png",
+      "description": "Whole uploaded image visually inspected; no fabricated component bounding boxes."
+    }
+  ],
+  "review_notes": [
+    "Goal status: not_applicable; this is a find-the-value task with no target."
+  ],
+  "terminal_labels": {
+    "OUT": "OUT"
+  },
+  "reference_results": {
+    "ac": {
+      "samples": [
+        {
+          "frequency_hz": 10000,
+          "gain_v_per_v": 0.0246
+        }
+      ],
+      "low_frequency_gain": 1.0,
+      "cutoff_3db_relative_to_low_gain_hz": 956
+    }
+  },
+  "numeric_reference_method": "Offline nodal equations / complex admittance / matrix exponential, not an ngspice run and not measured hardware.",
+  "scoring_tolerances": {
+    "dc_voltage_abs_v": 0.001,
+    "current_abs_a": 1e-06,
+    "ac_gain_abs": 0.0013,
+    "phase_abs_deg": 1,
+    "frequency_relative": 0.05,
+    "transient_voltage_abs_v": 0.01,
+    "time_relative": 0.02,
+    "rule": "These are evaluation comparison tolerances, distinct from user goal tolerances. ac_gain_abs 0.0013 is the stated +/-5% of the 10 kHz gain 0.0246; frequency_relative 0.05 is the stated +/-5% of the 956 Hz cutoff. Compare phase modulo 360 degrees; do not score phase at a transmission zero."
+  }
+}
