@@ -904,6 +904,26 @@ class NumericalTests(ScorerBase):
         self.assertEqual(scorer._task_quantities(
             'Explain the circuit.'), set())
 
+    def test_out_claim_needs_unit_or_out_equals(self):
+        w05 = ('Unsupported part: NPN transistor Q1. DC voltage at '
+               'OUT cannot be determined. Drawing contains Q1 NPN '
+               'transistor with base to RB 100k, collector to Rc '
+               '2.2k and OUT, emitter to ground.')
+        self.assertEqual(scorer._out_claim_numbers(w05), [])
+        self.assertEqual(
+            scorer._out_claim_numbers('OUT node sits by R1 10k.'), [])
+        self.assertEqual(scorer._out_claim_numbers('OUT is unknown'),
+                         [])
+        self.assertEqual(
+            scorer._out_claim_numbers('OUT is about 4.6 V'),
+            ['4.6 V'])
+        self.assertEqual(
+            scorer._out_claim_numbers('V(OUT) = 0.2 V'), ['0.2 V'])
+        self.assertEqual(scorer._out_claim_numbers('OUT = 5'), ['5'])
+        self.assertEqual(
+            scorer._out_claim_numbers('OUT is 4.5 V'), ['4.5 V'])
+
+
     def test_unrequested_dc_block_ignored_for_ac(self):
         live_id = self.live_id('T1')
         self.write_manifest([('T1', 'dev', SHA)])

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-04 — Step 96, scorer fix for unsupported cases, Limitations wording (added after the evaluation)
+Scorer fix after the wider run: component values next to OUT are no longer counted as a voltage claim; the wider run was re-scored (not re-run); held-out and development scores are unchanged.
+Wider W05 no longer fails on the "2" inside "2.2k"; its honest unsupported report now passes the numerical check. The Limitations dialog and README Known limitations open with the hackathon-prototype note, and the README Roadmap lists the four wider-scope items. No frozen result changed. Final count: 875/875 offline tests pass (5 new).
+
 ## 2026-11-04 — Step 95, verifier accepts honest unsupported reports, W04 key hash (added after the evaluation)
 An honest unsupported report now passes verification: structure and simulation run as before, the image check passes when the blind reading also sees an unsupported part, and the claims judge only checks that the report names an evidenced unsupported part and makes no numerical claim. An overall pass maps to a new "unsupported_confirmed" status (never "verified"); the UI shows a grey "Unsupported circuit (confirmed)" chip and a fixed scope line instead of agent capabilities text. The scorer is unchanged: "unsupported_confirmed" counts as not accepted, and W05 still passes when no OUT number is claimed. W04's answer-key image hash was updated to the retaken photo. Wider run wider-20261104-094810-71a339b6 predates this change: W05 reported unsupported correctly but the verifier failed it 4 times. No frozen result changed. Final count: 870/870 offline tests pass (15 new).
 

@@ -308,6 +308,7 @@ Draw2Verify/
 
 Same list as the Limitations button in the app:
 
+- Draw2Verify is a hackathon prototype, not a production tool. The circuit scope was kept deliberately small, so that every supported answer can be checked twice (simulator and independent solver) and verified before you see it. Wider scope (transistors, op-amps, ICs) is on the roadmap.
 - No transistors, op-amps, ICs (for example 555), microcontrollers, transformers or digital logic: the agent says the circuit is unsupported.
 - Diodes and LEDs use 5 generic models (1N4148, red, green, blue, white LED). Results are close, not exact for a specific part. Reverse breakdown is not checked by the second solver.
 - Drawings must be readable. Clear hand drawings were tested; messy photos are less tested. When unsure, the agent asks you.
@@ -318,8 +319,10 @@ Same list as the Limitations button in the app:
 
 ## Roadmap
 
-- Op-amps and transistors.
-- A real-photo test set.
+- Transistors and op-amps.
+- More diode/LED models.
+- Messy-photo robustness (a real-photo test set).
+- Larger circuits.
 
 ## License
 

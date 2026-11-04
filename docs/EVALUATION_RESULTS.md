@@ -322,3 +322,5 @@ wider-20261104-082338-843d057a (where W05 asked about transistor beta
 and W04 asked several one-by-one questions); no score above changed.
 
 Step 95 taught the verifier to accept honest unsupported reports (structure and simulation as before; the image check passes when the blind reading also sees an unsupported part; the claims judge only checks the named part and the absence of numerical claims), mapping an overall pass to a new "unsupported_confirmed" status that the scorer counts as not accepted. Wider run wider-20261104-094810-71a339b6 predates this change: W05 reported unsupported correctly but the verifier failed it 4 times. W04's answer-key image hash was updated to the retaken photo; no score above changed.
+
+Scorer fix after the wider run: component values next to OUT are no longer counted as a voltage claim; the wider run was re-scored (not re-run); held-out and development scores are unchanged.

@@ -10,7 +10,7 @@ Scored cases: 5. Operational failures: 0 []. Not run: 0 []. Integrity refusals: 
 |---|---|---|---|---|---|
 | components | 4/4 (100.0%) | 4/4 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) |
 | connectivity | 4/4 (100.0%) | 4/4 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) |
-| numerical | 4/5 (80.0%) | 4/5 (80.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) |
+| numerical | 5/5 (100.0%) | 5/5 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) |
 | behaviour | 1/2 (50.0%); 3 need review | 1/2 (50.0%); 3 need review | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) |
 | verification | 4/4 (100.0%) | 4/4 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) |
 | recovery | 2/2 (100.0%) | 2/2 (100.0%) | n/a (no applicable cases) | n/a (no applicable cases) | n/a (no applicable cases) |
@@ -65,12 +65,12 @@ components=pass, connectivity=pass, numerical=pass, behaviour=review, verificati
 - recovery: no correction rounds
 
 ### W05 (numerical, completed)
-components=na, connectivity=na, numerical=fail, behaviour=review, verification=na, recovery=na.
+components=na, connectivity=na, numerical=pass, behaviour=review, verification=na, recovery=na.
 - components: unsupported circuit; no graph comparison performed
 - connectivity: unsupported circuit; no graph comparison performed
-- numerical: report marks the circuit unsupported but still claims numerical value(s) for OUT: 2
+- numerical: circuit reported as unsupported with no numerical claim for the asked quantity
 - behaviour: 'The circuit is unsupported.': prose differs (missing: circuit)
 - behaviour: 'Do not treat a successful simulation as proof of image accuracy.': isolated keywords only; needs human review
-- verification: verifier did not accept a wrong result
+- verification: verifier did not accept; the metric counts acceptances only
 - recovery: no correction rounds
 

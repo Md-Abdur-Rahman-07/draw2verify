@@ -1391,12 +1391,16 @@ def _out_claim_numbers(agent_text):
     """Raw number strings claimed for OUT (unsupported-case check).
 
     A sentence counts when it names the uppercase node label OUT and
-    carries a voltage/current/gain number. Negated sentences ('OUT is
-    unknown', 'cannot be determined') and the 'out of' phrase make no
-    claim.
+    gives OUT an explicit value: a number with a voltage, current or
+    gain unit (V, mV, kV, A, mA, uA, dB) or an "OUT = N" / "OUT is N"
+    / "V(OUT) N" construction. Component values (k, M, ohm, F, H) and
+    part names (R1, Q1, 1N4148) never count. Negated sentences ('OUT
+    is unknown', 'cannot be determined') and the 'out of' phrase make
+    no claim.
     """
     found = []
-    for part in re.split(r'[.!?;\n]+', agent_text or ''):
+    for part in re.split(r'(?<!\d)[.!?;\n]+|[.!?;\n]+(?!\d)',
+                          agent_text or ''):
         if _OUT_NODE_RE.search(part) is None:
             continue
         if _OUT_OF_RE.search(part) is not None:
@@ -1406,8 +1410,16 @@ def _out_claim_numbers(agent_text):
         if _UNABLE_RE.search(part) is not None:
             continue
         for _value, dim, raw in _number_atoms(part):
-            if dim in _OUT_CLAIM_DIMS:
+            if dim in ('voltage', 'current', 'gain_db'):
                 found.append(raw)
+        for match in re.finditer(
+                r'(?:\bOUT\s*(?:=|[iI][sS]\b)|V\(\s*OUT\s*\))'
+                r'\s*=?\s*(?:about\s+|approximately\s+|around\s+)?'
+                r'[+-]?(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)', part):
+            rest = part[match.end(1):]
+            if re.match(r'\s*[A-Za-z\xb5\u03bc\u03a9]', rest):
+                continue
+            found.append(match.group(1))
     return found
 
 

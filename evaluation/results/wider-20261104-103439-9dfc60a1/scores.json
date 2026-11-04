@@ -488,9 +488,9 @@
             "analysis_status": "unsupported"
           },
           "reasons": [
-            "report marks the circuit unsupported but still claims numerical value(s) for OUT: 2"
+            "circuit reported as unsupported with no numerical claim for the asked quantity"
           ],
-          "verdict": "fail"
+          "verdict": "pass"
         },
         "recovery": {
           "details": {
@@ -508,7 +508,7 @@
             "wrongly_accepted": false
           },
           "reasons": [
-            "verifier did not accept a wrong result"
+            "verifier did not accept; the metric counts acceptances only"
           ],
           "verdict": "na"
         }
@@ -670,9 +670,9 @@
           "review": 0
         },
         "numerical": {
-          "fail": 1,
+          "fail": 0,
           "na": 0,
-          "pass": 4,
+          "pass": 5,
           "review": 0
         },
         "recovery": {
@@ -719,9 +719,9 @@
       "review": 0
     },
     "numerical": {
-      "fail": 1,
+      "fail": 0,
       "na": 0,
-      "pass": 4,
+      "pass": 5,
       "review": 0
     },
     "recovery": {
