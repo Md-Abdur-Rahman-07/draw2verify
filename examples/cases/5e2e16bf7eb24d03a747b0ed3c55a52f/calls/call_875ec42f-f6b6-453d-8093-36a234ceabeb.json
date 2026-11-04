@@ -1,0 +1,93 @@
+{
+  "ok": true,
+  "result": {
+    "sim_id": "3605ee30fbe2a05b",
+    "graph_version": 1,
+    "graph_sha256": "66b59126639961bcb24f352907aa3da474c18267503285a6c0e746d9c4350e4f",
+    "analysis": {
+      "type": "op",
+      "probes": [
+        "OUT",
+        "VIN"
+      ]
+    },
+    "ngspice_version": "** ngspice-47 : Circuit level simulation program",
+    "status": "completed",
+    "reason": null,
+    "measurements": {
+      "V(OUT)": {
+        "value": 4.0,
+        "unit": "V"
+      },
+      "V(VIN)": {
+        "value": 12.0,
+        "unit": "V"
+      },
+      "I(R1)": {
+        "value": 0.0008,
+        "unit": "A"
+      },
+      "I(R2)": {
+        "value": 0.0004,
+        "unit": "A"
+      },
+      "I(RL)": {
+        "value": 0.0004,
+        "unit": "A"
+      },
+      "I(C1)": {
+        "value": 0.0,
+        "unit": "A"
+      }
+    },
+    "independent_check": {
+      "status": "compared",
+      "detail": "op",
+      "agree": true,
+      "rel_tol": 0.001,
+      "abs_tol": 1e-09,
+      "probes": {
+        "V(OUT)": {
+          "agree": true,
+          "ngspice": 4.0,
+          "physics": 3.999999986666667
+        },
+        "V(VIN)": {
+          "agree": true,
+          "ngspice": 12.0,
+          "physics": 12.0
+        },
+        "I(R1)": {
+          "agree": true,
+          "ngspice": 0.0008,
+          "physics": 0.0008000000013333332
+        },
+        "I(R2)": {
+          "agree": true,
+          "ngspice": 0.0004,
+          "physics": 0.0003999999986666667
+        },
+        "I(RL)": {
+          "agree": true,
+          "ngspice": 0.0004,
+          "physics": 0.0003999999986666667
+        }
+      }
+    },
+    "assumptions": [
+      {
+        "source": "assumption:A_VSUP",
+        "text": "No voltage-source symbol is drawn; only a +12 V terminal label is shown. VSUP 12 V DC is added for simulation to represent the 12 V supply stated in the task."
+      }
+    ],
+    "artifacts": {
+      "netlist": "netlist.cir",
+      "log": "ngspice.log",
+      "raw": "output.raw",
+      "samples": "samples.json"
+    },
+    "log_excerpt": "Note: No compatibility mode selected!\nCircuit: draw2verify simulation\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\nUsing SPARSE 1.3 as Direct Linear Solver\nNo. of Data Rows : 1\nASCII raw file \"output.raw\"\nngspice-47 done",
+    "created_at": "2026-11-03T07:02:49.332815+00:00",
+    "reused": false
+  }
+}

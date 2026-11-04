@@ -23,8 +23,7 @@
 <button type="button" data-f="attention" aria-pressed="false">Needs attention</button>
 <button type="button" data-f="notstarted" aria-pressed="false">Not started</button>
 </div>
-<label class="demo-toggle"><input type="checkbox" id="show-demos"> Show demo cases</label>
-<label class="demo-toggle"><input type="checkbox" id="show-eval-cases"> Show evaluation cases</label>
+<label class="history-toggle"><input type="checkbox" id="show-eval-cases"> Show evaluation cases</label>
 <div id="history"></div>
 </aside>
 <div class="content">
@@ -63,6 +62,7 @@
 <section id="case-view" aria-label="Open case" hidden>
 <article class="case-header">
 <div class="row"><h2 id="case-title">Circuit analysis</h2><span id="status" class="chip status-big">– Not started</span></div>
+<p id="example-note" class="muted" hidden></p>
 <div class="case-head">
 <button id="original" class="photo" type="button" aria-label="Circuit photograph: activate to view larger">No photograph yet</button>
 <div>
@@ -383,8 +383,7 @@
 <div class="how-step"><span class="how-num" aria-hidden="true">5</span><div><strong>Choose and download</strong><p>Pick the original or a tested proposal in Downloads and get the schematic PDF, parts list and simulation package.</p></div></div>
 </div>
 <p class="how-note">Verified means supported by evidence and simulation, not a hardware test.</p>
-<p><button type="button" id="demo" class="linklike">See a sample walkthrough (no AI used)</button></p>
-<p class="muted">The demo is a synthetic walkthrough labelled DEMO. It runs no models and reads no photo.</p>
+<p><button type="button" id="open-example" class="linklike">Open an example case</button></p>
 <p><button type="button" id="how-analysis-close" class="primary">Close</button></p>
 </dialog>
 <footer>Draw2Verify · saved locally · simulation assumptions and evidence must accompany conclusions</footer>

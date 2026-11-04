@@ -184,7 +184,7 @@ The model ids (Muse Spark 1.3, Muse Wonder 1.0, Muse Voice Transcribe 1.0) are a
 
 Then open http://127.0.0.1:5000.
 
-### Try it in 2 minutes
+### Try it in 2 minutes (needs an API key)
 
 1. Click New analysis and upload `seeds/images/dev/dev_01_loaded_divider.png`.
 2. Paste the task: "With an ideal 12 V supply, explain why OUT is not 6 V at DC. Propose an R1-only change to obtain 6 V, retaining both loads and the capacitor."
@@ -193,7 +193,7 @@ Then open http://127.0.0.1:5000.
 ### No API key? You can still look around
 
 - Evaluation page: all saved runs and scores load from `evaluation/results`.
-- "How it works" → "See a sample walkthrough (no AI used)".
+- Open the two example cases in the sidebar (real saved runs: D01 verified with a tested proposal; D09 asked a question, was corrected once, then verified). All tabs and downloads work.
 - Offline tests (no network; a guard blocks any API call):
 
 ```powershell

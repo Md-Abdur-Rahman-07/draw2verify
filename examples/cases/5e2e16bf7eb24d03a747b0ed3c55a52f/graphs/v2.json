@@ -1,0 +1,124 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "VSUP"
+      ],
+      "id": "A_VSUP",
+      "text": "No voltage-source symbol is drawn; only a +12 V terminal label is shown. VSUP 12 V DC is added for simulation to represent the 12 V supply stated in the task."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "VSUP",
+      "model": null,
+      "nodes": [
+        "VIN",
+        "GND"
+      ],
+      "notes": "12 V supply for simulation; only terminal label drawn",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 12
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "VIN",
+        "OUT"
+      ],
+      "notes": "drawn 10 kΩ",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 5000
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E3"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "drawn 10 kΩ shunt",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E3"
+      ],
+      "id": "RL",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "drawn 10 kΩ load",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E3"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "OUT",
+        "GND"
+      ],
+      "notes": "drawn 100 nF",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-07
+    }
+  ],
+  "created_by": "alternative",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "VIN",
+      "labels": [
+        "+12 V"
+      ]
+    },
+    {
+      "id": "OUT",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "Change R1 from 10k to 5k to get 6V out with RL 10k and C1 100nF unchanged",
+  "parent_version": 1,
+  "uncertainties": [],
+  "version": 2
+}

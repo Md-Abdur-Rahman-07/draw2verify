@@ -1,4 +1,4 @@
-import io, tempfile, unittest
+import io, os, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 from PIL import Image
@@ -8,19 +8,11 @@ from agent_kit.tools.registry import dispatch
 class ScaffoldTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.p=patch.object(progress,'RUNS',Path(self.tmp.name));self.p.start()
+        self.e=patch.dict(os.environ,{'MODEL_API_KEY':'test-key-123','AGENT_CIRCUIT_CHECK':'false'});self.e.start()
         self.client=app.test_client();self.h={'X-Draw2Verify':'local-ui'}
-    def tearDown(self): self.p.stop();self.tmp.cleanup()
+    def tearDown(self): self.e.stop();self.p.stop();self.tmp.cleanup()
     def post(self,url,**kw): return self.client.post(url,headers=self.h,**kw)
-    def test_demo_feedback_and_selection(self):
-        c=self.post('/api/demo',json={}).json;root='/api/cases/'+c['id']
-        self.assertEqual(self.post(root+'/investigate',json={}).json['status'],'draft_ready')
-        self.assertEqual(self.post(root+'/verify',json={}).json['status'],'verification_failed')
-        self.post(root+'/continue',json={})
-        c=self.post(root+'/verify',json={}).json
-        self.assertEqual(c['verification']['status'],'DEMO_PASS')
-        self.assertEqual(self.post(root+'/select',json={'selected':'proposal'}).json['selected'],'proposal')
-        self.assertEqual(progress.load(c['id'])['mode'],'demo')
-    def test_live_never_uses_demo(self):
+    def test_live_investigate_starts_job(self):
         from ui import jobs
         previous=jobs.set_executor(jobs.SynchronousExecutor())
         self.addCleanup(jobs.set_executor, previous)
@@ -41,7 +33,7 @@ class ScaffoldTests(unittest.TestCase):
     def test_invalid_upload(self):
         self.assertEqual(self.post('/api/cases',data={'image':(io.BytesIO(b'not image'),'a.png')}).status_code,400)
     def test_mutation_header_required(self):
-        self.assertEqual(self.client.post('/api/demo',json={}).status_code,403)
+        self.assertEqual(self.client.post('/api/cases',json={}).status_code,403)
     def test_path_and_tool_allowlists(self):
         with self.assertRaises(ValueError):progress.directory('../escape')
         with self.assertRaises(ValueError):dispatch('shell',{}, {})

@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-11-04 — Step 87, judge-proof setup: env-independent tests, no-key message, real examples
+No app-logic change to agent, verifier, simulation or
+evaluation runner/scorer; no network calls in tests. (1)
+Tests no longer depend on the user's .env: the circuit-
+check runner test runs under patched env (plus a variant
+with the flag set), and every suite that drives live
+routes sets a fake MODEL_API_KEY. (2) Without a key,
+live routes return 400 no_api_key with a friendly message
+shown in the existing error lines (no case is created,
+no failed case); a ConfigError inside a job pauses with
+reason "config" instead of "unexpected error". (3) The
+synthetic demo is gone (ui/demo.py, /api/demo, checkbox,
+walkthrough link, DEMO labels); shipped example cases
+(D01, D09) install into runtime on start, show an
+EXAMPLE chip, are read-only (400 example_read_only) with
+working tabs/plots/downloads, and open from the How
+dialog; examples carry no secrets (scanned by test).
+(4) The address bar tracks the open case (/?open=<id>)
+and resets on New analysis. 789/789 offline tests pass
+(22 new, 2 removed).
+
 ## 2026-11-04 — Step 86, judging cleanup: notes removed, Muse Code highlight, setup guide
 Docs cleanup + README + preflight message text only; app
 behaviour, agent, verifier, simulation, evaluation,

@@ -1,0 +1,15 @@
+Draw2Verify simulation
+VSUP VIN 0 DC 12.0
+R1 VIN OUT 5000.0
+R2 OUT 0 10000.0
+RL OUT 0 10000.0
+C1 OUT 0 1e-07
+.control
+set numdgt=15
+save v(OUT) v(VIN) @C1[i]
+op
+set filetype=ascii
+write output.raw
+quit
+.endc
+.end

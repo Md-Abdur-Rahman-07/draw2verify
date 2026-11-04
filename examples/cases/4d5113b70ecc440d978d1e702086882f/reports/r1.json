@@ -1,0 +1,85 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Ideal 5 V source added for +5 V label to ground (AUXS)",
+    "OUT unloaded and AUX open/floating; AUX does not affect OUT because center crossing is open per user answer (AOPEN)",
+    "Resistors ideal (AGEN)"
+  ],
+  "created_at": "2026-11-03T18:59:04.950238+00:00",
+  "evidence_sha256": {
+    "E1": "391a1ffc85bd7e1156cbc3bf11fcf4ef96f05bff819069e51f075d73e205df28",
+    "E2": "a0e8e07e935cc203efa6005eca584528f48c768bff4978ea6101466e50ef5add",
+    "E3": "2cf540f072ee5ed3dc95c1c7b4836d8986598acda73d9d6e3cf7ecb5f7bcfd1b",
+    "E4": "f0e49b08982e91518503a1f2217e5574abad9e23c741fd8505641fbd2b6570ea",
+    "E5": "86f594e8ceff86e88a9af579703cea3e56a5223ec61918d81ea2344dc961f1c6"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Circuit has R1 10k (+5V side), R2 10k (GND side), R3 1k (AUX to B), R4 4.7k (B to GND), plus +5V terminal, two GND symbols, AUX/B/OUT terminals",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "Center crossing of vertical R1-R2 wire and horizontal R3-B wire is not connected; OUT node is only the R1/R2 divider midpoint",
+      "evidence_ids": [
+        "E2",
+        "E4"
+      ],
+      "id": "F2",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C3",
+        "C4"
+      ],
+      "claim": "OUT is independent of AUX: OUT = 5 V * 10k/(10k+10k) = 2.5 V unloaded",
+      "evidence_ids": [
+        "E4",
+        "E5"
+      ],
+      "id": "F3",
+      "kind": "calculated",
+      "sim_ids": [
+        "a72052b607fcc40b"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Simulation operating point gives V(OUT)=2.5 V, I(R1)=I(R2)=0.25 mA; separate AUX/R3/R4 branch carries 0 A with AUX open",
+      "evidence_ids": [
+        "E5"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "a72052b607fcc40b"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_met",
+    "graph_version": 1,
+    "sim_ids": [
+      "a72052b607fcc40b"
+    ]
+  },
+  "summary": "OUT is the unloaded 10k/10k divider from +5V: 2.5 V, independent of AUX because the center crossing is open per user clarification.",
+  "unresolved": []
+}

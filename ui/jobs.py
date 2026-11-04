@@ -2,7 +2,7 @@
 
 One worker thread per app process runs agent.loop.run_agent / resume_run so
 Flask requests only start a job and return at once. The worker never touches
-demo cases. The executor is injectable so tests can run jobs synchronously.
+non-live cases. The executor is injectable so tests can run jobs synchronously.
 """
 import logging
 import threading
@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from agent import loop as agent_loop
 from agent_kit import progress
+from agent_kit.errors import ConfigError
 from verification import service as verification_service
 
 log = logging.getLogger(__name__)
@@ -72,7 +73,7 @@ def any_active():
 
 
 def _run_job(case_id, func, *args):
-    """Execute one agent run; never raises, never touches demo cases."""
+    """Execute one agent run; never raises, never touches non-live cases."""
     try:
         case = progress.load(case_id)
     except Exception as exc:
@@ -84,6 +85,19 @@ def _run_job(case_id, func, *args):
         return None
     try:
         return func(*args)
+    except ConfigError as exc:
+        log.error('agent job paused for case %s: settings problem (%s)',
+                  case_id, exc)
+        try:
+            case = progress.load(case_id)
+        except Exception as load_exc:
+            log.error('agent job for %s: cannot reload case (%s: %s)',
+                      case_id, type(load_exc).__name__, load_exc)
+            return None
+        case['status'] = 'paused'
+        case['pause_reason'] = 'config'
+        progress.save(case)
+        return None
     except Exception as exc:
         # Type + message only; error paths never carry keys or request bodies.
         log.error('agent job failed for case %s: %s: %s',
@@ -142,7 +156,7 @@ def start_verify(case_id):
 def recover_interrupted():
     """Pause live cases stuck in 'running' (the process stopped mid-run).
 
-    Called once at app start; resume works from there. Demo cases are
+    Called once at app start; resume works from there. Non-live cases are
     never touched. Returns the recovered case IDs.
     """
     recovered = []

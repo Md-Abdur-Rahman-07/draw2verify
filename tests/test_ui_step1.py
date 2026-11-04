@@ -53,7 +53,8 @@ class OneClickStartTests(unittest.TestCase):
         self.addCleanup(runs.stop)
         env = patch.dict(os.environ, {'MAX_AGENT_TURNS': '30',
                                       'MAX_RESUME_TURNS': '15',
-                                      'AGENT_CIRCUIT_CHECK': 'false'})
+                                      'AGENT_CIRCUIT_CHECK': 'false',
+                                      'MODEL_API_KEY': 'test-key-123'})
         env.start()
         self.addCleanup(env.stop)
         self.fake = FakeModel([])
@@ -130,10 +131,10 @@ class Step1PageTests(unittest.TestCase):
             page = response.text
         for marker in ('id="dropzone"', 'id="preview"', 'id="file-name"',
                        'id="working-line"', 'id="usage-summary"',
-                       'Model usage for this case', 'id="show-demos"',
+                       'Model usage for this case', 'id="show-eval-cases"',
                        'id="sidebar"', 'role="tablist"',
                        'Download selected design', 'id="dl-all"',
-                       'id="tab-technical"', 'Show demo cases'):
+                       'id="tab-technical"', 'Show evaluation cases'):
             self.assertIn(marker, page)
 
     def test_neutral_theme_tokens_served(self):
@@ -155,7 +156,7 @@ class Step1PageTests(unittest.TestCase):
             script = response.text
         for marker in (' · turn ', 'tokens in ', 'last turn',
                        'turn ', ' of ', 'a.step', 'model-calls',
-                       'usage_by_model', 'show-demos'):
+                       'usage_by_model', 'show-eval-cases'):
             self.assertIn(marker, script)
 
 

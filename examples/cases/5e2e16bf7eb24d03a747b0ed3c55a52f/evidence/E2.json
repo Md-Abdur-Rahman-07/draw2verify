@@ -1,0 +1,10 @@
+{
+  "confidence": "high",
+  "created_at": "2026-11-03T07:02:06.827825+00:00",
+  "id": "E2",
+  "kind": "image_reading",
+  "observation": "+12 V terminal connects to R1 left lead; R1 labeled 10 kΩ",
+  "region": null,
+  "source_image": "original",
+  "uncertainty": null
+}

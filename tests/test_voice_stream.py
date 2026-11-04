@@ -377,7 +377,8 @@ class OriginTests(unittest.TestCase):
             headers['Origin'] = origin
         with app.test_request_context('/api/transcribe/stream',
                                       base_url=base_url, headers=headers):
-            with patch.dict(os.environ, {'TRANSCRIBE_MODEL': ''}):
+            with patch.dict(os.environ, {'TRANSCRIBE_MODEL': '',
+                                         'MODEL_API_KEY': 'test-key-123'}):
                 handle_voice_stream(browser)
         return browser
 

@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "result": {
+    "evidence_id": "E2",
+    "observation": "A vertical wire segment crosses a horizontal wire segment near the center; that wire crossing has no junction dot, only faint overlap darkening. Lower in the crop the vertical wire meets a short horizontal wire at a solid black filled dot, which connects to an open-circle terminal with the text 'OUT' at the right edge, slightly cropped. No B label or B dot is visible in this crop, so no visual comparison to B can be made. The central crossing mark is visibly fainter/smaller than the solid dot at the lower OUT junction.",
+    "confidence": "high",
+    "uncertainty": "B is outside this crop; central overlap has slight blur that could be mistaken for a mark but is not a solid dot like the lower junction.",
+    "region": [
+      0.4,
+      0.35,
+      0.65,
+      0.6
+    ],
+    "reused": false
+  }
+}

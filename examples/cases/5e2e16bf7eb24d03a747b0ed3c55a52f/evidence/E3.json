@@ -1,0 +1,10 @@
+{
+  "confidence": "high",
+  "created_at": "2026-11-03T07:02:17.573346+00:00",
+  "id": "E3",
+  "kind": "image_reading",
+  "observation": "R1 right lead connects to OUT node common wire; OUT branches: R2 10 kΩ to ground, RL 10 kΩ to ground, C1 100 nF to ground",
+  "region": null,
+  "source_image": "original",
+  "uncertainty": null
+}

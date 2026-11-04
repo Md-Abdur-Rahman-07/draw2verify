@@ -1,0 +1,797 @@
+{
+  "id": "4d5113b70ecc440d978d1e702086882f",
+  "mode": "live",
+  "scenario": "proposal",
+  "task": "Read the circuit and determine OUT. Ask me about any unclear connection or missing input required for a final numerical answer.",
+  "status": "verified",
+  "created_at": "2026-11-03T18:56:29.765787+00:00",
+  "events": [],
+  "checklist": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C1",
+      "note": "E1 reads R1 10k, R2 10k, R3 1k, R4 4.7k, +5V, GND, AUX/B/OUT",
+      "question": "What are component values and supply/labels?",
+      "status": "supported"
+    },
+    {
+      "evidence_ids": [
+        "E2",
+        "E4"
+      ],
+      "id": "C2",
+      "note": "User E4 decides: center crossing not connected; E2 shows no solid dot",
+      "question": "Is the center crossing a connected junction?",
+      "status": "supported"
+    },
+    {
+      "evidence_ids": [
+        "E4"
+      ],
+      "id": "C3",
+      "note": "Per E4 topology OUT is R1/R2 only, so AUX level does not affect OUT; no further input needed",
+      "question": "What voltage drives AUX, and is OUT loaded?",
+      "status": "supported"
+    },
+    {
+      "evidence_ids": [
+        "E5"
+      ],
+      "id": "C4",
+      "note": "2.5V divider result matches sim S a72052b",
+      "question": "Determine OUT voltage (or expression in AUX)?",
+      "status": "supported"
+    }
+  ],
+  "findings": [
+    "Circuit has R1 10k (+5V side), R2 10k (GND side), R3 1k (AUX to B), R4 4.7k (B to GND), plus +5V terminal, two GND symbols, AUX/B/OUT terminals",
+    "Center crossing of vertical R1-R2 wire and horizontal R3-B wire is not connected; OUT node is only the R1/R2 divider midpoint",
+    "OUT is independent of AUX: OUT = 5 V * 10k/(10k+10k) = 2.5 V unloaded",
+    "Simulation operating point gives V(OUT)=2.5 V, I(R1)=I(R2)=0.25 mA; separate AUX/R3/R4 branch carries 0 A with AUX open"
+  ],
+  "verification": {
+    "id": "v2",
+    "report_id": "r2",
+    "overall": "passed",
+    "graph_version": 1,
+    "stale": false,
+    "created_at": "2026-11-04T04:33:26.100977+00:00",
+    "goal_summary": {
+      "analysis_status": "complete",
+      "original": {
+        "graph_version": 1,
+        "goal_status": "not_applicable"
+      },
+      "alternatives": []
+    },
+    "checks": [
+      {
+        "check_id": "structure",
+        "status": "pass",
+        "issues": [],
+        "notes": []
+      },
+      {
+        "check_id": "simulation",
+        "status": "pass",
+        "issues": [],
+        "notes": []
+      },
+      {
+        "check_id": "checklist",
+        "status": "pass",
+        "issues": [],
+        "notes": [
+          "Task coverage is judged by verify_claims."
+        ]
+      },
+      {
+        "check_id": "image",
+        "status": "pass",
+        "issues": [],
+        "notes": [
+          "Blind reading reused from verification/blind_reading.json.",
+          "Blind reading agrees with the reported original graph (agreement, not proof)."
+        ]
+      },
+      {
+        "check_id": "claims",
+        "status": "pass",
+        "issues": [],
+        "notes": []
+      }
+    ]
+  },
+  "versions": [
+    1
+  ],
+  "selected": {
+    "kind": "original",
+    "alternative_id": null,
+    "graph_version": null
+  },
+  "revision": 0,
+  "correction_count": 1,
+  "pending_question": null,
+  "current_version": 1,
+  "stale_versions": [],
+  "question_counter": 1,
+  "updated_at": "2026-11-04T04:33:26.113256+00:00",
+  "image_name": "dev_09_unclear_crossing.png",
+  "evaluation": {
+    "run_id": "dev-20261103-185629-930f3d36",
+    "case_id": "D09",
+    "split": "dev"
+  },
+  "pause_reason": null,
+  "budget": {
+    "segment": 3,
+    "limit": 15,
+    "used": 1
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "tool": "set_checklist",
+      "call_id": "call_1619ada6-ca49-4db2-b81d-385a0bef8f94",
+      "ok": true,
+      "usage": {
+        "input_tokens": 7748,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 990,
+        "output_tokens_details": {
+          "reasoning_tokens": 709
+        },
+        "total_tokens": 8738
+      },
+      "request_id": "62156b8c-b3cd-4bd2-94ed-aaf7c2e766b3",
+      "duration_s": 11.784663399972487,
+      "model": "muse-spark-1.3",
+      "input_items": 5,
+      "trimmed": false,
+      "output_retry": false
+    },
+    {
+      "turn": 2,
+      "tool": "inspect_image",
+      "call_id": "call_61158b34-7bef-481b-9151-9778ed9572c9",
+      "ok": true,
+      "usage": {
+        "input_tokens": 8271,
+        "input_tokens_details": {
+          "cached_tokens": 7665
+        },
+        "output_tokens": 90,
+        "output_tokens_details": {
+          "reasoning_tokens": 4
+        },
+        "total_tokens": 8361
+      },
+      "request_id": "10ee198c-c6ff-4ebc-a57d-f4881691cfde",
+      "duration_s": 6.989888500014786,
+      "model": "muse-spark-1.3",
+      "input_items": 8,
+      "trimmed": false,
+      "output_retry": false
+    },
+    {
+      "turn": 3,
+      "tool": "inspect_image",
+      "call_id": "call_b2c09c62-e04f-40e3-8a72-e6261882fb16",
+      "ok": true,
+      "usage": {
+        "input_tokens": 8687,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 140,
+        "output_tokens_details": {
+          "reasoning_tokens": 25
+        },
+        "total_tokens": 8827
+      },
+      "request_id": "6208b653-c418-401b-b44c-e4393a715135",
+      "duration_s": 7.646511800005101,
+      "model": "muse-spark-1.3",
+      "input_items": 11,
+      "trimmed": false,
+      "output_retry": false
+    },
+    {
+      "turn": 4,
+      "tool": "request_clarification",
+      "call_id": "call_92abf750-51ee-470f-8349-f4821a1f9264",
+      "ok": true,
+      "usage": {
+        "input_tokens": 9024,
+        "input_tokens_details": {
+          "cached_tokens": 8177
+        },
+        "output_tokens": 373,
+        "output_tokens_details": {
+          "reasoning_tokens": 199
+        },
+        "total_tokens": 9397
+      },
+      "request_id": "df5a426f-8db2-40e7-87a6-91aa42f82582",
+      "duration_s": 8.443057600001339,
+      "model": "muse-spark-1.3",
+      "input_items": 15,
+      "trimmed": false,
+      "output_retry": false
+    },
+    {
+      "turn": 5,
+      "tool": "record_evidence",
+      "call_id": "call_843f05a7-7a4f-4ab6-af7c-4e24f53612fd",
+      "ok": true,
+      "usage": {
+        "input_tokens": 9276,
+        "input_tokens_details": {
+          "cached_tokens": 8561
+        },
+        "output_tokens": 1192,
+        "output_tokens_details": {
+          "reasoning_tokens": 1044
+        },
+        "total_tokens": 10468
+      },
+      "request_id": "c885f817-66c7-43ff-a6af-67d57f3f238d",
+      "duration_s": 13.466272499994375,
+      "model": "muse-spark-1.3",
+      "input_items": 20,
+      "trimmed": false,
+      "output_retry": false
+    },
+    {
+      "turn": 6,
+      "tool": "set_checklist",
+      "call_id": "call_501d45b7-9a91-463e-a73d-2bf6b788f6cf",
+      "ok": true,
+      "usage": {
+        "input_tokens": 9508,
+        "input_tokens_details": {
+          "cached_tokens": 8945
+        },
+        "output_tokens": 1067,
+        "output_tokens_details": {
+          "reasoning_tokens": 768
+        },
+        "total_tokens": 10575
+      },
+      "request_id": "cb6d7d58-c5a1-4193-b097-cf8de418f1e2",
+      "duration_s": 18.971027000050526,
+      "model": "muse-spark-1.3",
+      "input_items": 23,
+      "trimmed": false,
+      "output_retry": false
+    },
+    {
+      "turn": 7,
+      "tool": "update_graph",
+      "call_id": "call_5ac2ba7f-1793-41a7-8645-24b746558ea2",
+      "ok": true,
+      "usage": {
+        "input_tokens": 10094,
+        "input_tokens_details": {
+          "cached_tokens": 9201
+        },
+        "output_tokens": 1139,
+        "output_tokens_details": {
+          "reasoning_tokens": 408
+        },
+        "total_tokens": 11233
+      },
+      "request_id": "2df4dab4-ad78-4bfc-94d6-b4aa821fd92d",
+      "duration_s": 10.889751799986698,
+      "model": "muse-spark-1.3",
+      "input_items": 26,
+      "trimmed": false,
+      "output_retry": false
+    },
+    {
+      "turn": 8,
+      "tool": "run_simulation",
+      "call_id": "call_e82be4b2-f5b7-4347-a7a6-311f2075df51",
+      "ok": true,
+      "usage": {
+        "input_tokens": 10883,
+        "input_tokens_details": {
+          "cached_tokens": 9457
+        },
+        "output_tokens": 130,
+        "output_tokens_details": {
+          "reasoning_tokens": 38
+        },
+        "total_tokens": 11013
+      },
+      "request_id": "0e6eb7eb-aa44-46ba-a545-582cde1571a6",
+      "duration_s": 8.002523600007407,
+      "model": "muse-spark-1.3",
+      "input_items": 29,
+      "trimmed": false,
+      "output_retry": false
+    },
+    {
+      "turn": 9,
+      "tool": "record_evidence",
+      "call_id": "call_5ca2aa93-dae9-4ea5-a782-7b9953b8a04e",
+      "ok": true,
+      "usage": {
+        "input_tokens": 11860,
+        "input_tokens_details": {
+          "cached_tokens": 9969
+        },
+        "output_tokens": 139,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 11999
+      },
+      "request_id": "5f6080ca-933f-4dff-bdfa-d23e61fcdcd9",
+      "duration_s": 5.163914100034162,
+      "model": "muse-spark-1.3",
+      "input_items": 32,
+      "trimmed": false,
+      "output_retry": false
+    },
+    {
+      "turn": 10,
+      "tool": "set_checklist",
+      "call_id": "call_394abd5b-6fbd-474d-bedb-83fb6a66a943",
+      "ok": true,
+      "usage": {
+        "input_tokens": 12083,
+        "input_tokens_details": {
+          "cached_tokens": 11761
+        },
+        "output_tokens": 304,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 12387
+      },
+      "request_id": "33cb7140-518e-444e-8306-6cecf29cfac0",
+      "duration_s": 8.671204600017518,
+      "model": "muse-spark-1.3",
+      "input_items": 35,
+      "trimmed": false,
+      "output_retry": false
+    },
+    {
+      "turn": 11,
+      "tool": "submit_report",
+      "call_id": "call_561d8af8-7ed1-4beb-9756-8cb978de1c4a",
+      "ok": true,
+      "usage": {
+        "input_tokens": 12679,
+        "input_tokens_details": {
+          "cached_tokens": 10865
+        },
+        "output_tokens": 556,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 13235
+      },
+      "request_id": "63701ba5-611f-4df5-bac2-7e2e835ddab8",
+      "duration_s": 9.247704399982467,
+      "model": "muse-spark-1.3",
+      "input_items": 38,
+      "trimmed": false,
+      "output_retry": false
+    },
+    {
+      "turn": 12,
+      "tool": "submit_report",
+      "call_id": "call_cf727030-3178-4211-b649-1fa993503fd7",
+      "ok": true,
+      "usage": {
+        "input_tokens": 13350,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 848,
+        "output_tokens_details": {
+          "reasoning_tokens": 267
+        },
+        "total_tokens": 14198
+      },
+      "request_id": "6aefcc67-e791-4c17-afe2-9f3810c91f8b",
+      "duration_s": 11.608936800039373,
+      "model": "muse-spark-1.3",
+      "input_items": 43,
+      "trimmed": false,
+      "output_retry": false
+    }
+  ],
+  "activity": null,
+  "usage_total": {
+    "input_tokens": 138800,
+    "output_tokens": 13646,
+    "total_tokens": 152446,
+    "cached_input_tokens": 84601,
+    "turns": 17,
+    "duration_s": 192.3187923001242
+  },
+  "usage_by_model": {
+    "muse-spark-1.3": {
+      "calls": 14,
+      "input_tokens": 126145,
+      "output_tokens": 10418,
+      "total_tokens": 136563,
+      "cached_input_tokens": 84601,
+      "duration_s": 154.55471690010745
+    },
+    "muse-wonder-1.0": {
+      "calls": 3,
+      "input_tokens": 12655,
+      "output_tokens": 3228,
+      "total_tokens": 15883,
+      "cached_input_tokens": 0,
+      "duration_s": 37.764075400016736
+    }
+  },
+  "model_calls": [
+    {
+      "n": 1,
+      "model": "muse-spark-1.3",
+      "purpose": "set_checklist",
+      "usage": {
+        "input_tokens": 7748,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 990,
+        "output_tokens_details": {
+          "reasoning_tokens": 709
+        },
+        "total_tokens": 8738
+      },
+      "cached_input_tokens": 0,
+      "duration_s": 11.784663399972487,
+      "request_id": "62156b8c-b3cd-4bd2-94ed-aaf7c2e766b3",
+      "created_at": "2026-11-03T18:56:41.794917+00:00"
+    },
+    {
+      "n": 2,
+      "model": "muse-spark-1.3",
+      "purpose": "inspect_image reading",
+      "usage": {
+        "input_tokens": 2071,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1836,
+        "output_tokens_details": {
+          "reasoning_tokens": 1559
+        },
+        "total_tokens": 3907
+      },
+      "cached_input_tokens": 0,
+      "duration_s": 16.11913820001064,
+      "request_id": "65e8c329-023f-4eeb-909a-dce9a7bc83d7",
+      "created_at": "2026-11-03T18:57:05.145729+00:00"
+    },
+    {
+      "n": 3,
+      "model": "muse-spark-1.3",
+      "purpose": "inspect_image",
+      "usage": {
+        "input_tokens": 8271,
+        "input_tokens_details": {
+          "cached_tokens": 7665
+        },
+        "output_tokens": 90,
+        "output_tokens_details": {
+          "reasoning_tokens": 4
+        },
+        "total_tokens": 8361
+      },
+      "cached_input_tokens": 7665,
+      "duration_s": 6.989888500014786,
+      "request_id": "10ee198c-c6ff-4ebc-a57d-f4881691cfde",
+      "created_at": "2026-11-03T18:57:05.167320+00:00"
+    },
+    {
+      "n": 4,
+      "model": "muse-spark-1.3",
+      "purpose": "inspect_image reading",
+      "usage": {
+        "input_tokens": 611,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1614,
+        "output_tokens_details": {
+          "reasoning_tokens": 1450
+        },
+        "total_tokens": 2225
+      },
+      "cached_input_tokens": 0,
+      "duration_s": 17.550122599990573,
+      "request_id": "1df106a4-3e07-4755-8b1f-fe97cbddf07d",
+      "created_at": "2026-11-03T18:57:30.514437+00:00"
+    },
+    {
+      "n": 5,
+      "model": "muse-spark-1.3",
+      "purpose": "inspect_image",
+      "usage": {
+        "input_tokens": 8687,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 140,
+        "output_tokens_details": {
+          "reasoning_tokens": 25
+        },
+        "total_tokens": 8827
+      },
+      "cached_input_tokens": 0,
+      "duration_s": 7.646511800005101,
+      "request_id": "6208b653-c418-401b-b44c-e4393a715135",
+      "created_at": "2026-11-03T18:57:30.534678+00:00"
+    },
+    {
+      "n": 6,
+      "model": "muse-spark-1.3",
+      "purpose": "request_clarification",
+      "usage": {
+        "input_tokens": 9024,
+        "input_tokens_details": {
+          "cached_tokens": 8177
+        },
+        "output_tokens": 373,
+        "output_tokens_details": {
+          "reasoning_tokens": 199
+        },
+        "total_tokens": 9397
+      },
+      "cached_input_tokens": 8177,
+      "duration_s": 8.443057600001339,
+      "request_id": "df5a426f-8db2-40e7-87a6-91aa42f82582",
+      "created_at": "2026-11-03T18:57:39.018233+00:00"
+    },
+    {
+      "n": 7,
+      "model": "muse-spark-1.3",
+      "purpose": "record_evidence",
+      "usage": {
+        "input_tokens": 9276,
+        "input_tokens_details": {
+          "cached_tokens": 8561
+        },
+        "output_tokens": 1192,
+        "output_tokens_details": {
+          "reasoning_tokens": 1044
+        },
+        "total_tokens": 10468
+      },
+      "cached_input_tokens": 8561,
+      "duration_s": 13.466272499994375,
+      "request_id": "c885f817-66c7-43ff-a6af-67d57f3f238d",
+      "created_at": "2026-11-03T18:58:03.715652+00:00"
+    },
+    {
+      "n": 8,
+      "model": "muse-spark-1.3",
+      "purpose": "set_checklist",
+      "usage": {
+        "input_tokens": 9508,
+        "input_tokens_details": {
+          "cached_tokens": 8945
+        },
+        "output_tokens": 1067,
+        "output_tokens_details": {
+          "reasoning_tokens": 768
+        },
+        "total_tokens": 10575
+      },
+      "cached_input_tokens": 8945,
+      "duration_s": 18.971027000050526,
+      "request_id": "cb6d7d58-c5a1-4193-b097-cf8de418f1e2",
+      "created_at": "2026-11-03T18:58:22.723697+00:00"
+    },
+    {
+      "n": 9,
+      "model": "muse-spark-1.3",
+      "purpose": "update_graph",
+      "usage": {
+        "input_tokens": 10094,
+        "input_tokens_details": {
+          "cached_tokens": 9201
+        },
+        "output_tokens": 1139,
+        "output_tokens_details": {
+          "reasoning_tokens": 408
+        },
+        "total_tokens": 11233
+      },
+      "cached_input_tokens": 9201,
+      "duration_s": 10.889751799986698,
+      "request_id": "2df4dab4-ad78-4bfc-94d6-b4aa821fd92d",
+      "created_at": "2026-11-03T18:58:33.654814+00:00"
+    },
+    {
+      "n": 10,
+      "model": "muse-spark-1.3",
+      "purpose": "run_simulation",
+      "usage": {
+        "input_tokens": 10883,
+        "input_tokens_details": {
+          "cached_tokens": 9457
+        },
+        "output_tokens": 130,
+        "output_tokens_details": {
+          "reasoning_tokens": 38
+        },
+        "total_tokens": 11013
+      },
+      "cached_input_tokens": 9457,
+      "duration_s": 8.002523600007407,
+      "request_id": "0e6eb7eb-aa44-46ba-a545-582cde1571a6",
+      "created_at": "2026-11-03T18:58:41.749669+00:00"
+    },
+    {
+      "n": 11,
+      "model": "muse-spark-1.3",
+      "purpose": "record_evidence",
+      "usage": {
+        "input_tokens": 11860,
+        "input_tokens_details": {
+          "cached_tokens": 9969
+        },
+        "output_tokens": 139,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 11999
+      },
+      "cached_input_tokens": 9969,
+      "duration_s": 5.163914100034162,
+      "request_id": "5f6080ca-933f-4dff-bdfa-d23e61fcdcd9",
+      "created_at": "2026-11-03T18:58:46.941231+00:00"
+    },
+    {
+      "n": 12,
+      "model": "muse-spark-1.3",
+      "purpose": "set_checklist",
+      "usage": {
+        "input_tokens": 12083,
+        "input_tokens_details": {
+          "cached_tokens": 11761
+        },
+        "output_tokens": 304,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 12387
+      },
+      "cached_input_tokens": 11761,
+      "duration_s": 8.671204600017518,
+      "request_id": "33cb7140-518e-444e-8306-6cecf29cfac0",
+      "created_at": "2026-11-03T18:58:55.649014+00:00"
+    },
+    {
+      "n": 13,
+      "model": "muse-spark-1.3",
+      "purpose": "submit_report",
+      "usage": {
+        "input_tokens": 12679,
+        "input_tokens_details": {
+          "cached_tokens": 10865
+        },
+        "output_tokens": 556,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 13235
+      },
+      "cached_input_tokens": 10865,
+      "duration_s": 9.247704399982467,
+      "request_id": "63701ba5-611f-4df5-bac2-7e2e835ddab8",
+      "created_at": "2026-11-03T18:59:04.969648+00:00"
+    },
+    {
+      "n": 14,
+      "model": "muse-wonder-1.0",
+      "purpose": "blind image reading",
+      "usage": {
+        "input_tokens": 2128,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1409,
+        "output_tokens_details": {
+          "reasoning_tokens": 1137
+        },
+        "total_tokens": 3537
+      },
+      "cached_input_tokens": 0,
+      "duration_s": 15.105146300047636,
+      "request_id": "9669de94-dcaa-4987-9127-ab887a4bda1e",
+      "created_at": "2026-11-03T18:59:41.145894+00:00"
+    },
+    {
+      "n": 15,
+      "model": "muse-wonder-1.0",
+      "purpose": "claims review",
+      "usage": {
+        "input_tokens": 5263,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1040,
+        "output_tokens_details": {
+          "reasoning_tokens": 719
+        },
+        "total_tokens": 6303
+      },
+      "cached_input_tokens": 0,
+      "duration_s": 11.921887499978766,
+      "request_id": "e3577ded-4ae0-41b3-be1a-c732cdb303b3",
+      "created_at": "2026-11-03T18:59:41.145914+00:00"
+    },
+    {
+      "n": 16,
+      "model": "muse-spark-1.3",
+      "purpose": "submit_report",
+      "usage": {
+        "input_tokens": 13350,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 848,
+        "output_tokens_details": {
+          "reasoning_tokens": 267
+        },
+        "total_tokens": 14198
+      },
+      "cached_input_tokens": 0,
+      "duration_s": 11.608936800039373,
+      "request_id": "6aefcc67-e791-4c17-afe2-9f3810c91f8b",
+      "created_at": "2026-11-04T04:32:35.397338+00:00"
+    },
+    {
+      "n": 17,
+      "model": "muse-wonder-1.0",
+      "purpose": "claims review",
+      "usage": {
+        "input_tokens": 5264,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 779,
+        "output_tokens_details": {
+          "reasoning_tokens": 463
+        },
+        "total_tokens": 6043
+      },
+      "cached_input_tokens": 0,
+      "duration_s": 10.737041599990334,
+      "request_id": "61d3d5a0-90a6-4bc5-8ecc-e4d1c93e28ae",
+      "created_at": "2026-11-04T04:33:26.113174+00:00"
+    }
+  ],
+  "last_answer": null,
+  "simulations": [
+    {
+      "sim_id": "a72052b607fcc40b",
+      "graph_version": 1,
+      "type": "op",
+      "status": "completed",
+      "stale": false
+    }
+  ],
+  "report": {
+    "id": "r2",
+    "path": "reports/r2.json",
+    "graph_version": 1,
+    "analysis_status": "complete"
+  }
+}

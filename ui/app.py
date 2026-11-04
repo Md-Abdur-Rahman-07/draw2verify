@@ -1,5 +1,5 @@
 """Local scaffold UI. Live agent runs execute in a background worker."""
-import io, json, math, re, subprocess, sys, time, wave, zipfile
+import io, json, math, re, shutil, subprocess, sys, time, wave, zipfile
 from threading import RLock
 from urllib.parse import urlsplit
 from flask_sock import Sock
@@ -15,14 +15,69 @@ from verification import graph_compare
 from agent.loop import verification_feedback
 from evaluation import runner as eval_runner
 from exports import package as export_package, parts_csv, schematic_pdf, sim_zip
-from ui.demo import transition
 from ui.jobs import start_investigate, start_resume, start_verify, recover_interrupted, is_active, any_active, get_executor, JobConflict
 app = Flask(__name__, template_folder='templates', static_folder='static')
 sock = Sock(app)
 app.config['MAX_CONTENT_LENGTH'] = 12 * 1024 * 1024
 LOCK = RLock()
+
+EXAMPLES_DIR = settings.ROOT / 'examples' / 'cases'
+EXAMPLE_SEED = {
+    '5e2e16bf7eb24d03a747b0ed3c55a52f': 'D01',
+    '4d5113b70ecc440d978d1e702086882f': 'D09',
+}
+_NO_API_KEY_MESSAGE = ('Live analysis needs a Meta Model API key. '
+                       'Add MODEL_API_KEY to .env and restart the app. '
+                       'You can still open the example cases and the '
+                       'Evaluation page.')
+
+
+def _api_key_configured():
+    try:
+        settings.api_key()
+    except ConfigError:
+        return False
+    return True
+
+
+def _require_api_key():
+    if _api_key_configured():
+        return None
+    return jsonify(error='no_api_key',
+                   message=_NO_API_KEY_MESSAGE), 400
+
+
+def install_examples():
+    """Copy shipped example cases into runtime once; mark them examples.
+
+    Only the runtime copy is ever written; examples/ itself is never
+    modified. Returns the installed case ids.
+    """
+    if not EXAMPLES_DIR.is_dir():
+        return []
+    installed = []
+    for folder in sorted(EXAMPLES_DIR.iterdir()):
+        if not folder.is_dir() or not (folder / 'case.json').is_file():
+            continue
+        if not re.fullmatch(r'[a-f0-9]{32}', folder.name):
+            continue
+        target = directory(folder.name)
+        try:
+            if not target.is_dir():
+                shutil.copytree(folder, target)
+            case = load(folder.name)
+            if case.get('example') is not True:
+                case['example'] = True
+                save(case)
+            installed.append(folder.name)
+        except (OSError, ValueError):
+            continue
+    return installed
+
+
 recover_interrupted()
 transcriptions.prune_stale()
+install_examples()
 
 @app.before_request
 def local_only():
@@ -49,7 +104,14 @@ def large(error): return jsonify(error='Upload too large; maximum request is 12 
 @app.get('/evaluation')
 def index(): return render_template('index.html')
 @app.get('/api/cases')
-def cases(): return jsonify(list_cases())
+def cases():
+    rows = list_cases()
+    for row in rows:
+        seed = EXAMPLE_SEED.get(row.get('id'))
+        if seed is not None:
+            row['example'] = True
+            row['example_seed'] = seed
+    return jsonify(rows)
 
 def _transcription_ids(raw):
     if raw is None or raw == '':
@@ -66,6 +128,10 @@ def _transcription_ids(raw):
 @app.post('/api/cases')
 def new_case():
     task = request.form.get('task','').strip()[:10000]
+    if request.form.get('start') == '1' and task:
+        refused = _require_api_key()
+        if refused:
+            return refused
     upload = request.files.get('image')
     if not upload: raise ValueError('Choose a circuit image')
     raw = upload.read(10*1024*1024+1)
@@ -86,16 +152,14 @@ def new_case():
             start_investigate(c['id'])
         return jsonify(public_case(load(c['id']))), 202
     return jsonify(c),201
-@app.post('/api/demo')
-def demo():
-    c=create('Explain why the loaded divider misses 2.5 V and test an alternative.',mode='demo')
-    return jsonify(c),201
 @app.get('/api/cases/<case_id>')
 def get_case(case_id): return jsonify(public_case(load(case_id)))
 @app.delete('/api/cases/<case_id>')
 def remove_case(case_id):
     with LOCK:
         c = load(case_id)
+        if c.get('example') is True:
+            return jsonify(error='example_read_only'), 400
         if is_active(case_id) or c.get('status') == 'running':
             raise JobConflict('cannot delete a case while a job is running')
         delete_case(case_id)
@@ -427,6 +491,10 @@ def _backfill_usage_books(case_id, public):
 def public_case(case):
     """Case JSON safe for the browser: no file paths, no conversation, no image data."""
     public = dict(case)
+    seed = EXAMPLE_SEED.get(case.get('id'))
+    if seed is not None:
+        public['example'] = True
+        public['example_seed'] = seed
     public['job_active'] = is_active(case['id'])
     public['verification_history'] = _verification_history(case['id'])
     _backfill_usage_books(case['id'], public)
@@ -813,6 +881,11 @@ def answer(case_id):
     with LOCK:
         data = request.get_json(silent=True) or {}
         c = load(case_id)
+        if c.get('example') is True:
+            return jsonify(error='example_read_only'), 400
+        refused = _require_api_key()
+        if refused:
+            return refused
         if c['mode'] != 'live': raise ValueError('Answers apply to live cases only')
         result = answer_clarification(case_id, data.get('question_id'), data.get('answer'))
         start_resume(case_id)
@@ -862,9 +935,6 @@ def act(case_id,action):
         c=load(case_id)
         if action=='select':
             choice=(request.get_json() or {}).get('selected')
-            if c['mode']=='demo':
-                if choice not in c['versions']: raise ValueError('Version not available')
-                c['selected']=choice; return jsonify(public_case(save(c)))
             report=c.get('report')
             if not isinstance(report, dict):
                 raise ValueError('Select after a report exists')
@@ -881,8 +951,12 @@ def act(case_id,action):
                            'graph_version':found[0].get('graph_version')}
             return jsonify(public_case(save(c)))
         if action not in ('investigate','verify','continue'): abort(404)
+        if c.get('example') is True:
+            return jsonify(error='example_read_only'), 400
+        refused = _require_api_key()
+        if refused:
+            return refused
         if not c['task']: raise ValueError('Describe what you want to learn or change first')
-        if c['mode']=='demo': return jsonify(transition(c,action))
         if action=='verify':
             if c['status'] not in ('draft_ready','needs_human_review') \
                     or not isinstance(c.get('report'), dict):
@@ -919,6 +993,9 @@ def act(case_id,action):
         return jsonify(public_case(load(case_id))),202
 @app.post('/api/transcribe')
 def transcribe():
+    refused = _require_api_key()
+    if refused:
+        return refused
     upload = request.files.get('audio')
     if not upload:
         raise ValueError('Choose an audio file')
@@ -986,6 +1063,17 @@ def _stream_origin_ok():
 def handle_voice_stream(ws):
     """Run one realtime session; factored out so tests can pass a fake socket."""
     if not _stream_origin_ok():
+        try:
+            ws.close()
+        except Exception:
+            pass
+        return
+    if not _api_key_configured():
+        try:
+            ws.send(json.dumps({'type': 'error', 'code': 'no_api_key',
+                                'message': _NO_API_KEY_MESSAGE}))
+        except Exception:
+            pass
         try:
             ws.close()
         except Exception:
@@ -1187,6 +1275,9 @@ def _score_path(run_id):
 @app.post('/api/evaluation/run')
 def run_evaluation():
     with LOCK:
+        refused = _require_api_key()
+        if refused:
+            return refused
         data = request.get_json(silent=True) or {}
         if not isinstance(data, dict):
             raise ValueError('Run options must be a JSON object')

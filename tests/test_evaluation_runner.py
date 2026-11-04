@@ -568,6 +568,9 @@ class EvalUiTests(RunnerBase):
         self.jobs = jobs
         self.client = app.test_client()
         self.headers = {'X-Draw2Verify': 'local-ui'}
+        env = patch.dict(os.environ, {'MODEL_API_KEY': 'test-key-123'})
+        env.start()
+        self.addCleanup(env.stop)
         previous = jobs.set_executor(jobs.SynchronousExecutor())
         self.addCleanup(jobs.set_executor, previous)
 
@@ -691,7 +694,7 @@ class RunnerStopTests(RunnerBase):
         self.assertEqual([kind for kind, *_ in self.calls],
                          ['analyze', 'verify'])
 
-    def test_runner_disables_circuit_check(self):
+    def _circuit_probe(self, env_value):
         seen = {}
         state = {'reports': 0, 'verifies': 0}
 
@@ -702,14 +705,29 @@ class RunnerStopTests(RunnerBase):
         run = self.prepare(case_ids=['T01'])
         _version, entries, base = runner.load_manifest(self.manifest)
         entry = [item for item in entries if item['id'] == 'T01'][0]
-        with patch('agent.loop.run_agent', side_effect=analyze):
-            with patch('verification.service.verify_case',
-                       side_effect=RuntimeError('no verify here')):
-                runner.run_case(entry, base,
-                                self.results / run['run_id'],
-                                run['run_id'], 'dev')
-        self.assertEqual(seen.get('check'), 'false')
-        self.assertNotIn('AGENT_CIRCUIT_CHECK', os.environ)
+        with patch.dict(os.environ):
+            if env_value is None:
+                os.environ.pop('AGENT_CIRCUIT_CHECK', None)
+            else:
+                os.environ['AGENT_CIRCUIT_CHECK'] = env_value
+            with patch('agent.loop.run_agent', side_effect=analyze):
+                with patch('verification.service.verify_case',
+                           side_effect=RuntimeError('no verify here')):
+                    runner.run_case(entry, base,
+                                    self.results / run['run_id'],
+                                    run['run_id'], 'dev')
+            after = os.environ.get('AGENT_CIRCUIT_CHECK')
+        return seen.get('check'), after
+
+    def test_runner_disables_circuit_check(self):
+        during, after = self._circuit_probe(None)
+        self.assertEqual(during, 'false')
+        self.assertIsNone(after)
+
+    def test_runner_disables_circuit_check_when_set(self):
+        during, after = self._circuit_probe('true')
+        self.assertEqual(during, 'false')
+        self.assertEqual(after, 'true')
 
 
 if __name__ == '__main__':

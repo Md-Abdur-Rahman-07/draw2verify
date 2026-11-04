@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "result": {
+    "checklist": [
+      {
+        "evidence_ids": [],
+        "id": "C1",
+        "note": "Confirm 12V source label and input connection to R1",
+        "question": "What is the supply voltage and how is it connected?",
+        "status": "open"
+      },
+      {
+        "evidence_ids": [],
+        "id": "C2",
+        "note": "Confirm R1 drawn value",
+        "question": "What is the drawn value of R1?",
+        "status": "open"
+      },
+      {
+        "evidence_ids": [],
+        "id": "C3",
+        "note": "Confirm shunt branches at OUT node",
+        "question": "What components are connected from OUT to ground and their values?",
+        "status": "open"
+      },
+      {
+        "evidence_ids": [],
+        "id": "C4",
+        "note": "Compute/simulate original DC output",
+        "question": "What is the original DC voltage at OUT with load?",
+        "status": "open"
+      },
+      {
+        "evidence_ids": [],
+        "id": "C5",
+        "note": "Propose R1 for 6V keeping RL and C1 unchanged",
+        "question": "What R1 value gives 6V out without changing RL and C1?",
+        "status": "open"
+      }
+    ]
+  }
+}

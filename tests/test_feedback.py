@@ -5,6 +5,7 @@ network. run_simulation is stubbed for test_alternative wiring tests.
 """
 import copy
 import json
+import os
 import unittest
 from unittest.mock import patch
 
@@ -199,6 +200,10 @@ class AlternativeToolTests(VerifyCase):
 class FeedbackCase(ModelCase):
     def setUp(self):
         super().setUp()
+        env = patch.dict(os.environ, {'MODEL_API_KEY': 'test-key-123',
+                                      'AGENT_CIRCUIT_CHECK': 'false'})
+        env.start()
+        self.addCleanup(env.stop)
         previous = jobs.set_executor(jobs.SynchronousExecutor())
         self.addCleanup(jobs.set_executor, previous)
         self.client = app.test_client()

@@ -1,0 +1,53 @@
+{
+  "ok": true,
+  "result": {
+    "alternative_version": 2,
+    "base_sim_id": "5224806366d4d4d9",
+    "alternative_sim_id": "52f8c6f3c232685d",
+    "comparison": {
+      "I(C1)": {
+        "base": 0.0,
+        "alternative": 0.0,
+        "unit": "A"
+      },
+      "I(R1)": {
+        "base": 0.0008,
+        "alternative": 0.0012,
+        "unit": "A"
+      },
+      "I(R2)": {
+        "base": 0.0004,
+        "alternative": 0.0006000000000000001,
+        "unit": "A"
+      },
+      "I(RL)": {
+        "base": 0.0004,
+        "alternative": 0.0006000000000000001,
+        "unit": "A"
+      },
+      "V(OUT)": {
+        "base": 4.0,
+        "alternative": 6.000000000000001,
+        "unit": "V"
+      }
+    },
+    "blockers": {
+      "base": [],
+      "alternative": []
+    },
+    "assumptions": {
+      "base": [
+        {
+          "source": "assumption:A_VSUP",
+          "text": "No voltage-source symbol is drawn; only a +12 V terminal label is shown. VSUP 12 V DC is added for simulation to represent the 12 V supply stated in the task."
+        }
+      ],
+      "alternative": [
+        {
+          "source": "assumption:A_VSUP",
+          "text": "No voltage-source symbol is drawn; only a +12 V terminal label is shown. VSUP 12 V DC is added for simulation to represent the 12 V supply stated in the task."
+        }
+      ]
+    }
+  }
+}

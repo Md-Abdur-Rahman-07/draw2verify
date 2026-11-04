@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "result": {
+    "evidence_id": "E1",
+    "observation": "Hand-drawn schematic shows: top open-circle terminal labeled '+5 V' with vertical wire down to zigzag resistor labeled 'R1 10 k\u03a9'; vertical wire continues down through central intersection to a solid black junction dot then to zigzag resistor labeled 'R2 10 k\u03a9' then down to ground symbol. Left open-circle terminal labeled 'AUX' with wire to horizontal zigzag resistor labeled 'R3 1 k\u03a9', then horizontal wire to the right to a solid black junction dot at point labeled 'B'. From B dot, vertical wire down to zigzag resistor labeled 'R4 4.7 k\u03a9' then down to ground symbol. Open-circle terminal labeled 'OUT' with short horizontal wire left to the solid black junction dot on the vertical R1-R2 wire located below the central crossing and above R2. Central crossing of vertical R1-R2 wire and horizontal R3-B wire shows intersecting lines with a small mark at the intersection, much smaller/fainter than the large solid black dots at 'B' and at the 'OUT' junction.",
+    "confidence": "medium",
+    "uncertainty": "central intersection mark is small and less distinct than the explicit large junction dots at B and OUT, so whether it is an intentional junction dot is ambiguous from this image",
+    "region": null,
+    "reused": false
+  }
+}

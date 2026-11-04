@@ -1,0 +1,15 @@
+Draw2Verify simulation
+R1 N5V NOUT 10000.0
+R2 NOUT 0 10000.0
+R3 NAUX NB 1000.0
+R4 NB 0 4700.0
+VSUP N5V 0 DC 5.0
+.control
+set numdgt=15
+save v(NOUT) v(NB) v(NAUX) v(N5V)
+op
+set filetype=ascii
+write output.raw
+quit
+.endc
+.end

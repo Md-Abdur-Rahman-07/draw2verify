@@ -98,11 +98,11 @@ class DeleteCaseTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             progress.delete_case('1' * 32)
 
-    def test_delete_demo_case_allowed(self):
-        demo = progress.create('demo task', mode='demo')
-        response = self.delete(demo['id'])
+    def test_delete_non_live_case_allowed(self):
+        other = progress.create('other task', mode='demo')
+        response = self.delete(other['id'])
         self.assertEqual(response.status_code, 204)
-        self.assertFalse(progress.directory(demo['id']).exists())
+        self.assertFalse(progress.directory(other['id']).exists())
 
 
 class DashboardPageTests(unittest.TestCase):
@@ -170,13 +170,14 @@ class DashboardPageTests(unittest.TestCase):
             self.assertIn(marker, page)
         self.assertNotIn('id="how-evaluation"', page)
 
-    def test_demo_reachable_only_from_dialog(self):
+    def test_example_reachable_only_from_dialog(self):
         page = self.page()
-        self.assertIn('See a sample walkthrough (no AI used)', page)
-        self.assertIn('id="demo"', page)
-        self.assertNotIn('Open labelled UI demo', page)
+        self.assertIn('Open an example case', page)
+        self.assertIn('id="open-example"', page)
+        self.assertNotIn('See a sample walkthrough', page)
+        self.assertNotIn('id="demo"', page)
         self.assertLess(page.index('id="how-analysis"'),
-                        page.index('id="demo"'))
+                        page.index('id="open-example"'))
 
     def test_filters_and_chips_in_page(self):
         page = self.page()

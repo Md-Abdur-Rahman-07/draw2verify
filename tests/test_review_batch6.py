@@ -42,7 +42,7 @@ class DialogCardTests(Batch6Page):
         self.assertIn(
             '<p class="how-note">Verified means supported by evidence '
             'and simulation, not a hardware test.</p>', body)
-        self.assertIn('id="demo"', body)
+        self.assertIn('id="open-example"', body)
         self.assertIn('id="how-analysis-close" class="primary"', body)
 
     def test_evaluation_side_panel_replaces_dialog(self):

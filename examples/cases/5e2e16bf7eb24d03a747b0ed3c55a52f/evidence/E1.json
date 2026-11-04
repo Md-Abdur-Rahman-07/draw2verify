@@ -1,0 +1,18 @@
+{
+  "confidence": "high",
+  "created_at": "2026-11-03T07:02:00.337126+00:00",
+  "crop_sha256": "d4ab25e16c80fd97dbf3a1c1c77dbbc21f6902ea32b3e7450ab45ff11b494416",
+  "crop_size": [
+    1536,
+    1024
+  ],
+  "id": "E1",
+  "kind": "image_reading",
+  "observation": "Hand-drawn circuit in blue ink. Left side: open circle terminal labeled '+12 V'. Horizontal wire from terminal to left lead of resistor R1 labeled 'R1' above and '10 kΩ' below. Right lead of R1 connects to a horizontal wire with three junction dots. Above first dot is label 'OUT'. From first dot, vertical wire down through resistor R2 labeled 'R2' to right and '10 kΩ' below that, then to ground symbol. From second dot, vertical wire down through resistor RL labeled 'RL' to right and '10 kΩ' below that, then to separate ground symbol. From third dot at right end, vertical wire down through capacitor C1 labeled 'C1' to right and '100 nF' below that, then to separate ground symbol. All text is readable. All wire intersections on the top horizontal line have solid junction dots; no wire crossing without a dot is visible.",
+  "question": "Describe all components, labels, values, and connections seen in this circuit image.",
+  "reader_model": "muse-spark-1.3",
+  "region": null,
+  "request_id": "94796711-1ffd-4d3e-93ca-ed1ed8b4c451",
+  "source_image": "original",
+  "uncertainty": null
+}

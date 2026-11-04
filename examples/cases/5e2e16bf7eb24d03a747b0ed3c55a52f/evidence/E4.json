@@ -1,0 +1,10 @@
+{
+  "confidence": "high",
+  "created_at": "2026-11-03T07:03:09.015389+00:00",
+  "id": "E4",
+  "kind": "calculation_note",
+  "observation": "Equivalent shunt R2||RL = 10k||10k = 5k. Original Vout = 12*5k/(10k+5k) = 4V. For 6V: 6 = 12*5k/(R1+5k) -> R1+5k = 10k -> R1 = 5kΩ. C1 is open at DC so unchanged.",
+  "region": null,
+  "source_image": "original",
+  "uncertainty": null
+}

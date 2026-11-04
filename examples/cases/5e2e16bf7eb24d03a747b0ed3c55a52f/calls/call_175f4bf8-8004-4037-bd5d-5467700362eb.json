@@ -1,0 +1,51 @@
+{
+  "ok": true,
+  "result": {
+    "checklist": [
+      {
+        "evidence_ids": [
+          "E1",
+          "E2"
+        ],
+        "id": "C1",
+        "note": "12V terminal to R1 confirmed",
+        "question": "What is the supply voltage and how is it connected?",
+        "status": "supported"
+      },
+      {
+        "evidence_ids": [
+          "E1",
+          "E2"
+        ],
+        "id": "C2",
+        "note": "R1 10k drawn",
+        "question": "What is the drawn value of R1?",
+        "status": "supported"
+      },
+      {
+        "evidence_ids": [
+          "E1",
+          "E3"
+        ],
+        "id": "C3",
+        "note": "OUT has R2 10k, RL 10k, C1 100nF all to ground",
+        "question": "What components are connected from OUT to ground and their values?",
+        "status": "supported"
+      },
+      {
+        "evidence_ids": [],
+        "id": "C4",
+        "note": "Need simulation of original Vout",
+        "question": "What is the original DC voltage at OUT with load?",
+        "status": "open"
+      },
+      {
+        "evidence_ids": [],
+        "id": "C5",
+        "note": "Need simulation of alternative R1",
+        "question": "What R1 value gives 6V out without changing RL and C1?",
+        "status": "open"
+      }
+    ]
+  }
+}

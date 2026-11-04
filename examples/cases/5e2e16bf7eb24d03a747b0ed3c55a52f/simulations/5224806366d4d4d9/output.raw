@@ -1,0 +1,16 @@
+Title: draw2verify simulation
+Date: Tue Nov  3 13:03:14  2026
+Command: ngspice-47, Build Aug 11 2026   13:55:25
+Plotname: Operating Point
+Flags: real
+No. Variables: 3
+No. Points: 1
+Variables:
+	0	v(out)	voltage
+	1	i(@c1[i])	current
+	2	v(vin)	voltage
+Values:
+ 0	4.000000000000000e+00
+	0.000000000000000e+00
+	1.200000000000000e+01
+

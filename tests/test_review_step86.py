@@ -115,7 +115,10 @@ class ReadmeCleanupTests(unittest.TestCase):
                        '### Try it in 2 minutes',
                        'seeds/images/dev/dev_01_loaded_divider.png',
                        '### No API key? You can still look around',
-                       'See a sample walkthrough (no AI used)',
+                       'Open the two example cases in the sidebar',
+                       'D01 verified with a tested proposal',
+                       'D09 asked a question, was corrected once, then '
+                       'verified',
                        '-m unittest discover -s tests -v',
                        '### Troubleshooting',
                        'ngspice_con.exe, not ngspice.exe',

@@ -551,6 +551,9 @@ class VerificationTests(VerifyCase):
     def test_verify_route_returns_202_and_job_completes(self):
         from ui import jobs
         from ui.app import app
+        env = patch.dict(os.environ, {'MODEL_API_KEY': 'test-key-123'})
+        env.start()
+        self.addCleanup(env.stop)
         previous = jobs.set_executor(jobs.SynchronousExecutor())
         self.addCleanup(jobs.set_executor, previous)
         self.setup_clean_draft()
@@ -627,7 +630,8 @@ def judge_all_supported():
 class ModelCase(VerifyCase):
     def setUp(self):
         super().setUp()
-        env = patch.dict(os.environ, {'VERIFIER_MODEL': 'fake-model'})
+        env = patch.dict(os.environ, {'VERIFIER_MODEL': 'fake-model',
+                                      'MODEL_API_KEY': 'test-key-123'})
         env.start()
         self.addCleanup(env.stop)
         Image.new('RGB', (64, 48), 'white').save(

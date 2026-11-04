@@ -48,7 +48,8 @@ class JobsCase(unittest.TestCase):
         self.addCleanup(runs.stop)
         env = patch.dict(os.environ, {'MAX_AGENT_TURNS': '30',
                                       'MAX_RESUME_TURNS': '15',
-                                      'AGENT_CIRCUIT_CHECK': 'false'})
+                                      'AGENT_CIRCUIT_CHECK': 'false',
+                                      'MODEL_API_KEY': 'test-key-123'})
         env.start()
         self.addCleanup(env.stop)
         self.fake = FakeModel([])
@@ -385,18 +386,9 @@ class CaseViewTests(JobsCase):
         self.assertEqual(summary['label'], 'draft: not independently verified')
         self.assertEqual(summary['findings'][0]['evidence_ids'], ['E1'])
 
-    def test_demo_flow_unchanged_and_live_uses_202(self):
-        demo = self.post('/api/demo', json={})
-        self.assertEqual(demo.status_code, 201)
-        root = '/api/cases/%s' % demo.json['id']
-        investigated = self.post(root + '/investigate', json={})
-        self.assertEqual(investigated.status_code, 200)
-        self.assertEqual(investigated.json['status'], 'draft_ready')
-        self.assertIn('DEMO', investigated.json['findings'][0])
-        case, _ctx = self.make_live_case()
-        self.fake.script = full_script()
-        live = self.post('/api/cases/%s/investigate' % case['id'], json={})
-        self.assertEqual(live.status_code, 202)
+    def test_demo_route_is_gone(self):
+        response = self.post('/api/demo', json={})
+        self.assertEqual(response.status_code, 404)
 
     def test_upload_pages_still_work(self):
         buffer = io.BytesIO()

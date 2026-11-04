@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "result": {
+    "checklist": [
+      {
+        "evidence_ids": [],
+        "id": "C1",
+        "note": "Read R1,R2,R3,R4, +5V, GND, AUX, B, OUT labels and values",
+        "question": "What are component values and supply/labels?",
+        "status": "open"
+      },
+      {
+        "evidence_ids": [],
+        "id": "C2",
+        "note": "Central R1/R2 vertical vs R3/B horizontal crossing: dot or not?",
+        "question": "Is the center crossing a connected junction?",
+        "status": "open"
+      },
+      {
+        "evidence_ids": [],
+        "id": "C3",
+        "note": "AUX drive level needed for numerical OUT",
+        "question": "What voltage drives AUX, and is OUT loaded?",
+        "status": "open"
+      },
+      {
+        "evidence_ids": [],
+        "id": "C4",
+        "note": "OUT expected as function or fixed value depending on connectivity",
+        "question": "Determine OUT voltage (or expression in AUX)?",
+        "status": "open"
+      }
+    ]
+  }
+}

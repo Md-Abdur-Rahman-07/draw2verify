@@ -1,0 +1,47 @@
+{
+  "analysis": "op",
+  "data": {
+    "I(C1)": {
+      "unit": "A",
+      "values": [
+        0.0
+      ]
+    },
+    "I(R1)": {
+      "unit": "A",
+      "values": [
+        0.0008
+      ]
+    },
+    "I(R2)": {
+      "unit": "A",
+      "values": [
+        0.0004
+      ]
+    },
+    "I(RL)": {
+      "unit": "A",
+      "values": [
+        0.0004
+      ]
+    },
+    "V(OUT)": {
+      "unit": "V",
+      "values": [
+        4.0
+      ]
+    },
+    "V(VIN)": {
+      "unit": "V",
+      "values": [
+        12.0
+      ]
+    }
+  },
+  "scale": {
+    "name": "v(out)",
+    "values": [
+      4.0
+    ]
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "changes": null,
+  "checks": [
+    {
+      "check_id": "structure",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "simulation",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "checklist",
+      "issues": [],
+      "notes": [
+        "Task coverage is judged by verify_claims."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "image",
+      "issues": [],
+      "model_call": {
+        "duration_s": 10.137282600044273,
+        "model": "muse-wonder-1.0",
+        "request_id": "e31481cf-5a3d-435f-bdb2-f06d3bc1a75d",
+        "reused": false,
+        "usage": {
+          "input_tokens": 2128,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 799,
+          "output_tokens_details": {
+            "reasoning_tokens": 572
+          },
+          "total_tokens": 2927
+        }
+      },
+      "notes": [
+        "Blind reading agrees with the reported original graph (agreement, not proof)."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "claims",
+      "issues": [],
+      "model_call": {
+        "duration_s": 13.010947300004773,
+        "model": "muse-wonder-1.0",
+        "request_id": "0485d561-9b85-4620-9b3c-c2b9ef3ba8b1",
+        "reused": false,
+        "usage": {
+          "input_tokens": 6140,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 846,
+          "output_tokens_details": {
+            "reasoning_tokens": 503
+          },
+          "total_tokens": 6986
+        }
+      },
+      "notes": [],
+      "status": "pass"
+    }
+  ],
+  "created_at": "2026-11-03T07:36:59.512746+00:00",
+  "goal_summary": {
+    "alternatives": [
+      {
+        "goal_status": "met",
+        "graph_version": 2,
+        "id": "A1"
+      }
+    ],
+    "analysis_status": "complete",
+    "original": {
+      "goal_status": "not_met",
+      "graph_version": 1
+    }
+  },
+  "id": "v1",
+  "model_calls": [
+    {
+      "check_id": "image",
+      "duration_s": 10.137282600044273,
+      "model": "muse-wonder-1.0",
+      "request_id": "e31481cf-5a3d-435f-bdb2-f06d3bc1a75d",
+      "reused": false,
+      "usage": {
+        "input_tokens": 2128,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 799,
+        "output_tokens_details": {
+          "reasoning_tokens": 572
+        },
+        "total_tokens": 2927
+      }
+    },
+    {
+      "check_id": "claims",
+      "duration_s": 13.010947300004773,
+      "model": "muse-wonder-1.0",
+      "request_id": "0485d561-9b85-4620-9b3c-c2b9ef3ba8b1",
+      "reused": false,
+      "usage": {
+        "input_tokens": 6140,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 846,
+        "output_tokens_details": {
+          "reasoning_tokens": 503
+        },
+        "total_tokens": 6986
+      }
+    }
+  ],
+  "overall": "passed",
+  "previous_verification_id": null,
+  "report_id": "r1",
+  "snapshot": {
+    "evidence": {
+      "E1": "69a18c2938644c016a62a4430729413503bff54548c47f0d50d7c7dd4ba607b1",
+      "E2": "8d4de45dc06cb455201f917592693f974e89a013b0441d01bfb89ffc73e1d597",
+      "E3": "9c5cb5a5ab6d3696067afc12b6f2f6b2a465ae04a3da3ed6c3835280701eb90d",
+      "E4": "d76864eaf53d23681881b9bac04a34659d458136b0560fb22c4cdef30001fcc9"
+    },
+    "graphs": {
+      "1": "66b59126639961bcb24f352907aa3da474c18267503285a6c0e746d9c4350e4f",
+      "2": "72634dac34c0435a1b72939eaed74fa4f5fee7cdd97facec1a8040d58ef9ea66"
+    },
+    "report": {
+      "id": "r1",
+      "sha256": "b39eafa75f2c465c7b9194bdf3015c8c327b90b1bae958013f632d828b80bb32"
+    },
+    "sims": {
+      "3605ee30fbe2a05b": "9ce2413e413719d1bf946a4f87fd4d68f1ea4546bc105e1f5de6e0458dceebe0",
+      "52f8c6f3c232685d": "9024f2b3ffc4cd29bd4090068f97be33ac26e6e127121ccb08c2f9817de66de3"
+    }
+  },
+  "snapshot_changed": false,
+  "snapshot_changes": []
+}

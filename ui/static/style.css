@@ -924,7 +924,7 @@ button.busy {
   border-color: var(--primary-bg);
 }
 
-.demo-toggle {
+.history-toggle {
   font-size: 14px;
   margin: 8px 0;
 }

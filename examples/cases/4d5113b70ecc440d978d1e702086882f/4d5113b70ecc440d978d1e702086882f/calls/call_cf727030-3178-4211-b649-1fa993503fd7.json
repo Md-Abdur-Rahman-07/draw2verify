@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "result": {
+    "report_id": "r2",
+    "path": "reports/r2.json",
+    "status": "draft_ready"
+  }
+}

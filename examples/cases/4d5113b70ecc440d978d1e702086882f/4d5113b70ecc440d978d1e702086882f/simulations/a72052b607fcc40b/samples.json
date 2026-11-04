@@ -1,0 +1,59 @@
+{
+  "analysis": "op",
+  "data": {
+    "I(R1)": {
+      "unit": "A",
+      "values": [
+        0.00025
+      ]
+    },
+    "I(R2)": {
+      "unit": "A",
+      "values": [
+        0.00025
+      ]
+    },
+    "I(R3)": {
+      "unit": "A",
+      "values": [
+        0.0
+      ]
+    },
+    "I(R4)": {
+      "unit": "A",
+      "values": [
+        0.0
+      ]
+    },
+    "V(N5V)": {
+      "unit": "V",
+      "values": [
+        5.0
+      ]
+    },
+    "V(NAUX)": {
+      "unit": "V",
+      "values": [
+        0.0
+      ]
+    },
+    "V(NB)": {
+      "unit": "V",
+      "values": [
+        0.0
+      ]
+    },
+    "V(NOUT)": {
+      "unit": "V",
+      "values": [
+        2.5
+      ]
+    }
+  },
+  "scale": {
+    "name": "v(nout)",
+    "values": [
+      2.5
+    ]
+  }
+}
