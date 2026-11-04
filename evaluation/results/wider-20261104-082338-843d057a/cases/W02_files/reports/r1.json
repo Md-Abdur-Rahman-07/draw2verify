@@ -1,0 +1,112 @@
+{
+  "alternatives": [
+    {
+      "description": "Change only R1 from 1 k\u03a9 to 390 \u03a9 to raise white-LED current to about 15 mA",
+      "goal_status": "met",
+      "graph_version": 2,
+      "id": "A1",
+      "sim_ids": [
+        "8ae3caf936d05312"
+      ]
+    }
+  ],
+  "analysis_status": "complete",
+  "assumptions": [
+    "A1: Only +9V label is drawn; ideal 9 V source V1 added for simulation per task.",
+    "A2: D1 modeled with generic LED_WHITE_GENERIC (~3.1 V at 20 mA) stand-in, not datasheet model."
+  ],
+  "created_at": "2026-11-04T08:28:12.330318+00:00",
+  "evidence_sha256": {
+    "E1": "6f6c852f01249a868566a32cff5af556ef1f6b7b29dfc54a1d5b3a585c9967f0",
+    "E2": "6d65bde5615b438d617b466f13592df2f51afd6706384a2c21f514f0fca4214b"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Drawn circuit is single series path: +9V terminal to R1 1k\u03a9 to white LED D1 anode-cathode to ground",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "No voltage-source symbol drawn; ideal 9 V source to common ground assumed for simulation",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F2",
+      "kind": "assumption",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "D1 white LED modeled with generic LED_WHITE_GENERIC stand-in",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F3",
+      "kind": "assumption",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Original R1=1k\u03a9 LED current is about 6.04 mA, too low versus 15 mA target",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "7be5ef9507a5522b"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "With R1=390\u03a9 the LED current is about 15.31 mA with LED voltage about 3.03 V",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F5",
+      "kind": "measured",
+      "sim_ids": [
+        "8ae3caf936d05312"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "R1 value estimated as (9V minus ~3V LED)/15mA ~400\u03a9, 390\u03a9 selected as near standard",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F6",
+      "kind": "calculated",
+      "sim_ids": []
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_met",
+    "graph_version": 1,
+    "sim_ids": [
+      "7be5ef9507a5522b"
+    ]
+  },
+  "summary": "Original 1k\u03a9 circuit gives ~6 mA. Changing only R1 to 390\u03a9 gives ~15.3 mA, meeting the target.",
+  "unresolved": []
+}

@@ -1,0 +1,82 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Ideal 5 V voltage source V1 added for simulation; only '+5V' terminal label and ground symbol are drawn (A1).",
+    "Blue LED D1 simulated with generic LED_BLUE_GENERIC model about 3.0 V at 20 mA; stand-in, not datasheet model for drawn part (A2)."
+  ],
+  "created_at": "2026-11-04T08:25:29.166649+00:00",
+  "evidence_sha256": {
+    "E1": "587b2c82e805f661caaed8b1046316f198c53e15ae8ae856d5f842447572602c",
+    "E2": "a3fa6647fb242ad3032bbcd27f44733926280f19e303d9eb0b42944eba2334d0",
+    "E3": "00cb10257e2c37ce17b21c641e1f692913bf18ddf27bb5ac69bf976b436477c3"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Drawn circuit is series: +5V terminal to R1 150 ohm to D1 blue LED (anode top, cathode bottom) to ground.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "Simulation uses ideal 5 V source V1 and generic blue LED model LED_BLUE_GENERIC for D1.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F2",
+      "kind": "assumption",
+      "sim_ids": [
+        "96efd19bcee666dd"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "DC current through D1 is about 13.57 mA (simulated I(D1)=0.013574 A).",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "96efd19bcee666dd"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "Voltage across R1 is about 2.04 V, from V(n_supply)=5.0 V minus V(n_mid)=2.9639 V; equals I(R1)*150 ohm.",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "96efd19bcee666dd"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "96efd19bcee666dd"
+    ]
+  },
+  "summary": "Series 5V-R1(150 ohm)-blue LED simulated with ideal 5V source and LED_BLUE_GENERIC: I(D1) ~13.6 mA, V(R1) ~2.04 V. Draft only.",
+  "unresolved": []
+}

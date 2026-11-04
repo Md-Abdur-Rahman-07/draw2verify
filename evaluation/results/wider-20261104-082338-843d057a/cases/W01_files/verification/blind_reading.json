@@ -1,0 +1,62 @@
+{
+  "duration_s": 12.837076499999966,
+  "image_sha256": "29346c84b5af0a75d42c2a3e34010fcaad6a282f9af4b7bc525cd6047aa4c309",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "R1",
+        "nodes": [
+          "N1",
+          "N2"
+        ],
+        "type": "resistor",
+        "unit": "\u03a9",
+        "value": 150
+      },
+      {
+        "id": "D1",
+        "nodes": [
+          "N2",
+          "N3"
+        ],
+        "type": "led",
+        "unit": null,
+        "value": "blue"
+      }
+    ],
+    "ground_node": "N3",
+    "nodes": [
+      {
+        "id": "N1",
+        "labels": [
+          "+5V"
+        ]
+      },
+      {
+        "id": "N2",
+        "labels": []
+      },
+      {
+        "id": "N3",
+        "labels": [
+          "ground"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "request_id": "cbf9fb91-1c94-4946-afa7-198d0860edfa",
+  "usage": {
+    "input_tokens": 1714,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 1212,
+    "output_tokens_details": {
+      "reasoning_tokens": 1066
+    },
+    "total_tokens": 2926
+  }
+}

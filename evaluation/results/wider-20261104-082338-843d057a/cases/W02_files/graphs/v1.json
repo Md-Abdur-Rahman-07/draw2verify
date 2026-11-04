@@ -1,0 +1,90 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A1",
+      "text": "No voltage-source symbol is drawn; only a +9V label is drawn. An ideal 9V voltage source V1 from N_SUP to GND is added for simulation per user task (ideal 9V supply)."
+    },
+    {
+      "component_ids": [
+        "D1"
+      ],
+      "id": "A2",
+      "text": "D1 is drawn as white LED. Generic white LED model LED_WHITE_GENERIC (about 3.1V at 20mA) is used as stand-in; not a datasheet model for the drawn part."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "N_SUP",
+        "N_MID"
+      ],
+      "notes": "Drawn zigzag resistor labeled R1 1kΩ between +9V terminal and LED anode",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "D1",
+      "model": "LED_WHITE_GENERIC",
+      "nodes": [
+        "N_MID",
+        "GND"
+      ],
+      "notes": "Drawn LED symbol (triangle above bar with emission arrows) labeled D1 white LED; anode top, cathode to ground",
+      "origin": "drawn",
+      "type": "led",
+      "unit": "",
+      "value": null
+    },
+    {
+      "evidence_ids": [],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "N_SUP",
+        "GND"
+      ],
+      "notes": "Undrawn ideal 9V supply added for simulation; positive to N_SUP",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 9.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "N_SUP",
+      "labels": [
+        "+9V"
+      ]
+    },
+    {
+      "id": "N_MID",
+      "labels": []
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "Series path: V1+ (N_SUP) -> R1 -> N_MID -> D1 anode to cathode -> GND -> V1-. Single loop.",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

@@ -1,0 +1,93 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A1",
+      "text": "Ideal 5 V voltage source added for simulation; only '+5V' terminal label and ground symbol are drawn. User task specifies ideal 5 V supply."
+    },
+    {
+      "component_ids": [
+        "D1"
+      ],
+      "id": "A2",
+      "text": "Blue LED simulated with generic LED_BLUE_GENERIC (about 3.0 V at 20 mA); a stand-in, not a datasheet model for the drawn part."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "n_supply",
+        "n_gnd"
+      ],
+      "notes": "Added ideal 5V source from +5V label to ground per task.",
+      "origin": "user_supplied",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 5
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "n_supply",
+        "n_mid"
+      ],
+      "notes": "Drawn 150 ohm resistor.",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 150
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "D1",
+      "model": "LED_BLUE_GENERIC",
+      "nodes": [
+        "n_mid",
+        "n_gnd"
+      ],
+      "notes": "Drawn blue diode with LED symbol; triangle (anode) on top to R1, bar (cathode) below to ground.",
+      "origin": "drawn",
+      "type": "led",
+      "unit": "",
+      "value": null
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "n_gnd",
+  "nodes": [
+    {
+      "id": "n_supply",
+      "labels": [
+        "+5V"
+      ]
+    },
+    {
+      "id": "n_mid",
+      "labels": []
+    },
+    {
+      "id": "n_gnd",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "Series circuit: V1 (+5V) -> R1 150 ohm -> D1 blue LED -> GND.",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}
