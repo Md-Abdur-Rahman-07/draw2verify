@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-04 — Step 95, verifier accepts honest unsupported reports, W04 key hash (added after the evaluation)
+An honest unsupported report now passes verification: structure and simulation run as before, the image check passes when the blind reading also sees an unsupported part, and the claims judge only checks that the report names an evidenced unsupported part and makes no numerical claim. An overall pass maps to a new "unsupported_confirmed" status (never "verified"); the UI shows a grey "Unsupported circuit (confirmed)" chip and a fixed scope line instead of agent capabilities text. The scorer is unchanged: "unsupported_confirmed" counts as not accepted, and W05 still passes when no OUT number is claimed. W04's answer-key image hash was updated to the retaken photo. Wider run wider-20261104-094810-71a339b6 predates this change: W05 reported unsupported correctly but the verifier failed it 4 times. No frozen result changed. Final count: 870/870 offline tests pass (15 new).
+
 ## 2026-11-04 — Step 94, evaluation polish, W04 photo retaken (added after the evaluation)
 W04's photo was retaken on 4 Nov because the first photo was too unclear (R1 was misread); the circuit and values are unchanged.
 Suite option shortened to "Wider scope — 5 extra cases"; the Evaluation

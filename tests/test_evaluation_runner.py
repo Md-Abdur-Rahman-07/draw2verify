@@ -88,10 +88,16 @@ class RunnerBase(unittest.TestCase):
                                     'report_id': report_id,
                                     'overall': overall}
             state['verifies'] += 1
-            case['status'] = {'passed': 'verified',
-                              'failed': 'verification_failed',
-                              'inconclusive':
-                              'verification_inconclusive'}[overall]
+            if overall == 'unsupported':
+                overall = 'passed'
+                case['verification']['overall'] = overall
+                case['status'] = 'unsupported_confirmed'
+            else:
+                case['status'] = {
+                    'passed': 'verified',
+                    'failed': 'verification_failed',
+                    'inconclusive':
+                    'verification_inconclusive'}[overall]
             return progress.save(case)
 
         def feedback(live_id):
@@ -254,6 +260,24 @@ class PipelineTests(RunnerBase):
         self.assertEqual(
             [kind for kind, *_ in self.calls], ['analyze', 'verify'])
         self.assertEqual(self.run_json(run['run_id'])['tokens_used'], 100)
+
+    def test_unsupported_confirmed_completes_case(self):
+        self.fake_agent({'analyze': ['draft'],
+                         'verify': ['unsupported']})
+        run = self.prepare(case_ids=['T01'])
+        out = runner.run_prepared(run['run_id'], self.results,
+                                  self.manifest)
+        self.assertEqual(out['status'], 'finished')
+        record = self.case_record(run['run_id'], 'T01')
+        self.assertEqual(record['outcome'], 'completed')
+        self.assertEqual(record['final_status'],
+                         'unsupported_confirmed')
+        self.assertEqual(record['first_verification'], 'passed')
+        self.assertEqual(record['final_verification'], 'passed')
+        self.assertEqual(record['correction_rounds'], 0)
+        self.assertEqual(
+            [kind for kind, *_ in self.calls], ['analyze', 'verify'])
+
 
     def test_fail_then_recover_order_and_rounds(self):
         self.fake_agent({'analyze': ['draft', 'draft'],

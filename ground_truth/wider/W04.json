@@ -6,7 +6,7 @@
   "human_approved": true,
   "status": "reference_prepared",
   "note": "Prepared with assistant help; numbers for W01-W03 use the same generic LED/diode model parameters as simulation/models.py.",
-  "image_sha256": "3e84ae6349f5871edb7af4eb2e661df0e436149e344a4e3044879dc2f67125bd",
+  "image_sha256": "117a455bad832e278c8f0fc2731d09668cf7159a632712d97418d7daff40559b",
   "graph": {
     "version": 1,
     "nodes": [

@@ -414,8 +414,10 @@ class ReportWordingTests(ImprovementsCase):
     def test_overview_summary_caption(self):
         script = self.asset('app.js')
         self.assertIn('SUMMARY_NOTE', script)
-        self.assertIn("$('step-analysis-report-note').textContent=r?"
-                      'SUMMARY_NOTE', script)
+        # Step 95: unsupported cases show a fixed scope line here.
+        self.assertIn("$('step-analysis-report-note').textContent=!r?"
+                      "'':(c.status==='unsupported_confirmed'?"
+                      'SUPPORTED_SCOPE_LINE:SUMMARY_NOTE)', script)
         self.assertIn('id="step-analysis-report-note"', self.page())
 
     def test_summary_caption_and_unchanged_summary(self):

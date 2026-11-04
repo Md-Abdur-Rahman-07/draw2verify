@@ -70,9 +70,11 @@ class AgentInstructionTests(unittest.TestCase):
                        'Record evidence of the part',
                        'analysis_status "unsupported"',
                        'no numerical findings',
-                       'names the unsupported part',
-                       'what Draw2Verify can analyse instead'):
+                       'names the unsupported part only'):
             self.assertIn(marker, text)
+        # Step 95: capabilities wording moved to a fixed UI line.
+        self.assertNotIn('what Draw2Verify can analyse instead', text)
+        self.assertNotIn('Draw2Verify supports resistor', text)
         self.assertLess(text.index('outside the supported types'),
                         text.index('## How to work'))
 

@@ -1296,5 +1296,139 @@ class VerifyStopTests(VerifyCase):
             progress.load(self.case['id']).get('stop_requested'))
 
 
+def transistor_reading():
+    """Blind reading with an NPN transistor (3 nodes)."""
+    reading = divider_reading()
+    reading['components'].append(
+        {'id': 'Q1', 'type': 'transistor', 'value': None, 'unit': None,
+         'nodes': ['vin', 'out', 'gnd']})
+    return reading
+
+
+def unsupported_report():
+    return {
+        'summary': 'Q1 is an NPN transistor and is not analysed.',
+        'analysis_status': 'unsupported',
+        'original': {'graph_version': 1, 'goal_status': 'not_applicable',
+                     'sim_ids': []},
+        'alternatives': [],
+        'findings': [
+            {'id': 'F1',
+             'claim': 'Q1 is an NPN transistor and is not analysed.',
+             'kind': 'observed', 'evidence_ids': ['E1'], 'sim_ids': [],
+             'checklist_ids': ['C1']}],
+        'assumptions': [],
+        'unresolved': [],
+    }
+
+
+def judge_unsupported_supported():
+    return {
+        'findings': [{'finding_id': 'F1', 'verdict': 'supported',
+                      'reason': 'E1 shows the transistor.'}],
+        'goal_status': {'original': 'agree', 'alternatives': []},
+        'task_coverage': {'addressed': True, 'missing': []},
+        'overclaims': []}
+
+
+class UnsupportedDraftCase(ModelCase):
+    """An honest unsupported draft: one transistor observation, no numbers."""
+
+    def setup_unsupported_draft(self):
+        registry.dispatch('record_evidence', self.ctx,
+                          {'evidence': evidence_obs(
+                              'Q1 is an NPN transistor')})
+        registry.dispatch('set_checklist', self.ctx, {'items': [
+            {'id': 'C1', 'question': 'What is OUT?',
+             'status': 'unresolved', 'evidence_ids': ['E1'],
+             'note': ''}]})
+        registry.dispatch('update_graph', self.ctx,
+                          {'graph': divider_graph()})
+        return registry.dispatch('submit_report', self.ctx,
+                                 {'report': unsupported_report()})
+
+    def unsupported_record(self):
+        self.setup_unsupported_draft()
+        record = json.loads((self.ctx.case_dir / 'reports' / 'r1.json')
+                            .read_text(encoding='utf-8'))
+        return record, progress.load(self.case['id'])
+
+
+class UnsupportedImageTests(UnsupportedDraftCase):
+    def test_blind_transistor_passes(self):
+        record, case = self.unsupported_record()
+        self.fake.script = [self.reading_response(
+            transistor_reading())]
+        result = verify_image.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'pass')
+        self.assertFalse(result['issues'])
+        self.assertIn('unsupported part seen: Q1 (transistor)',
+                      ' '.join(result['notes']))
+
+    def test_blind_without_part_fails(self):
+        record, case = self.unsupported_record()
+        self.fake.script = [self.reading_response(divider_reading())]
+        result = verify_image.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'fail')
+        self.assertIn('may be wrong',
+                      result['issues'][0]['message'])
+
+    def test_supported_types_never_match(self):
+        for ctype in ('resistor', 'capacitor', 'inductor',
+                      'voltage_source', 'current_source', 'diode',
+                      'led'):
+            reading = {'components': [{'id': 'X1', 'type': ctype,
+                                        'value': None, 'unit': None,
+                                        'nodes': ['a', 'b']}]}
+            self.assertEqual(verify_image._unsupported_parts(reading),
+                             [], ctype)
+
+
+class UnsupportedClaimsTests(UnsupportedDraftCase):
+    def test_unsupported_uses_short_instructions(self):
+        record, case = self.unsupported_record()
+        self.fake.script = [self.judge_response(
+            judge_unsupported_supported())]
+        result = verify_claims.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'pass')
+        self.assertEqual(self.fake.calls[0]['instructions'],
+                         verify_claims.UNSUPPORTED_JUDGE_INSTRUCTIONS)
+
+    def test_normal_report_keeps_judge_instructions(self):
+        record, case = self.draft_record()
+        self.fake.script = [self.judge_response(
+            judge_all_supported())]
+        result = verify_claims.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'pass')
+        self.assertEqual(self.fake.calls[0]['instructions'],
+                         verify_claims.CLAIMS_JUDGE_INSTRUCTIONS)
+
+
+class UnsupportedFlowTests(UnsupportedDraftCase):
+    def test_honest_unsupported_confirms(self):
+        record, case = self.unsupported_record()
+        self.assertEqual(record['analysis_status'], 'unsupported')
+        self.assertEqual(case['status'], 'draft_ready')
+        self.fake.script = [self.reading_response(
+            transistor_reading()),
+            self.judge_response(judge_unsupported_supported())]
+        out = verification_service.verify_case(self.case['id'])
+        self.assertEqual(out['verification']['overall'], 'passed')
+        self.assertEqual(out['status'], 'unsupported_confirmed')
+        self.assertEqual(self.check_statuses(out), {
+            'structure': 'pass', 'simulation': 'pass',
+            'checklist': 'pass', 'image': 'pass',
+            'claims': 'pass'})
+
+    def test_blind_disagreement_fails_overall(self):
+        self.unsupported_record()
+        self.fake.script = [self.reading_response(divider_reading()),
+                            self.judge_response(
+                                judge_unsupported_supported())]
+        out = verification_service.verify_case(self.case['id'])
+        self.assertEqual(out['verification']['overall'], 'failed')
+        self.assertEqual(out['status'], 'verification_failed')
+
+
 if __name__ == '__main__':
     unittest.main()

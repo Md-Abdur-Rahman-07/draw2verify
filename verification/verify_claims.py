@@ -43,6 +43,28 @@ CLAIMS_JUDGE_INSTRUCTIONS = (
     'similar) as unsupported.'
 )
 
+UNSUPPORTED_JUDGE_INSTRUCTIONS = (
+    'This draft report declines the analysis as unsupported '
+    '(analysis_status "unsupported"). Judge it ONLY by these two '
+    'rules: (a) the report names an unsupported part (transistor, '
+    'MOSFET, op-amp, IC, microcontroller, transformer, relay, logic '
+    'gate or similar) that is backed by the cited evidence; (b) the '
+    'report makes no numerical claim for the asked quantity. Do NOT '
+    'require numbers, simulations or goal progress: '
+    'task_coverage.addressed is true when (a) and (b) hold. '
+    'goal_status.original "not_applicable" is correct: assess '
+    '"agree". General sentences about what the product supports '
+    'are product information, not claims: never list them under '
+    'overclaims. Flag a numerical value for the asked quantity, or '
+    'safety or hardware-readiness claims, as overclaims. Observed '
+    'findings need cited readings, as usual. Return ONLY one JSON '
+    'object: {"findings": [{"finding_id", "verdict": '
+    '"supported"|"unsupported"|"uncertain", "reason"}], '
+    '"goal_status": {"original": "agree"|"disagree"|"uncertain", '
+    '"alternatives": [{"id", "assessment": '
+    '"agree"|"disagree"|"uncertain"}]}, "task_coverage": '
+    '{"addressed": bool, "missing": [text]}, "overclaims": [text]}.'
+)
 
 def _cited_ids(report, case):
     original = report.get('original')
@@ -269,17 +291,21 @@ def run(ctx, report, case):
         bundle['image_note'] = 'original.png is missing'
         content[0]['text'] = 'Judge this draft:\n' + json.dumps(
             bundle, indent=2, sort_keys=True, default=str)
+    if report.get('analysis_status') == 'unsupported':
+        instructions = UNSUPPORTED_JUDGE_INSTRUCTIONS
+    else:
+        instructions = CLAIMS_JUDGE_INSTRUCTIONS
     try:
         try:
             response = client.respond(
-                role='verifier', instructions=CLAIMS_JUDGE_INSTRUCTIONS,
+                role='verifier', instructions=instructions,
                 messages=[{'role': 'user', 'content': content}],
                 reasoning_effort='medium', max_output_tokens=4096)
         except ModelResponseError as exc:
             if 'max_output_tokens' not in str(exc):
                 raise
             response = client.respond(
-                role='verifier', instructions=CLAIMS_JUDGE_INSTRUCTIONS,
+                role='verifier', instructions=instructions,
                 messages=[{'role': 'user', 'content': content}],
                 reasoning_effort='medium', max_output_tokens=8192)
     except (ConfigError, ModelServiceError, ModelResponseError) as exc:

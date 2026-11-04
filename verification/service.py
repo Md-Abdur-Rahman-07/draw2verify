@@ -454,7 +454,11 @@ def verify_case(case_id: str) -> dict:
                     'notes': list(result.get('notes') or [])}
                    for result in results],
     }
-    case['status'] = OVERALL_STATUS[overall]
+    if overall == 'passed' \
+            and report.get('analysis_status') == 'unsupported':
+        case['status'] = 'unsupported_confirmed'
+    else:
+        case['status'] = OVERALL_STATUS[overall]
     case['activity'] = None
     for result in results:
         model_call = result.get('model_call')

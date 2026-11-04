@@ -5,6 +5,7 @@ the task, report, graphs, evidence, checklist or feedback.
 """
 import hashlib
 import json
+import re
 
 from agent_kit import client, settings
 from agent_kit.errors import (
@@ -17,6 +18,52 @@ from verification import graph_compare
 from verification.common import Issues, load_json, sha256_of
 
 CHECK_ID = 'image'
+
+_UNSUPPORTED_TYPE_WORDS = ('transistor', 'mosfet', 'jfet', 'fet',
+                           'bjt', 'npn', 'pnp', 'opamp',
+                           'comparator', 'microcontroller', 'mcu',
+                           'transformer', 'relay', 'logicgate',
+                           'gate', 'ic', 'chip', 'timer', '555')
+
+
+def _unsupported_parts(reading):
+    """Labels of blind-reading entries naming an unsupported part."""
+    found = []
+    for entry in reading.get('components') or []:
+        if not isinstance(entry, dict):
+            continue
+        text = re.sub(r'[^a-z0-9]', '',
+                      str(entry.get('type') or '').lower())
+        if not text:
+            continue
+        if any(word in text for word in _UNSUPPORTED_TYPE_WORDS):
+            label = entry.get('id')
+            if not isinstance(label, str):
+                label = entry.get('type')
+            found.append('%s (%s)' % (label, entry.get('type')))
+    return found
+
+
+def _unsupported_image_result(issues, notes, model_call, reading):
+    """Image verdict for a report that declines as unsupported."""
+    seen = _unsupported_parts(reading)
+    if seen:
+        notes = list(notes) + [
+            'unsupported part seen: ' + ', '.join(sorted(seen)),
+            'Blind reading agrees the circuit is out of scope '
+            '(agreement, not proof).']
+        return {'check_id': CHECK_ID, 'status': 'pass',
+                'issues': issues.items, 'notes': notes,
+                'model_call': model_call}
+    issues.add('error', CHECK_ID,
+               'Blind reading shows no unsupported part; the '
+               '"unsupported" claim may be wrong.', (),
+               'Inspect the image: if a supported circuit is drawn, '
+               'analyse it; if an unsupported part is drawn, record '
+               'evidence of it.')
+    return {'check_id': CHECK_ID, 'status': 'fail',
+            'issues': issues.items, 'notes': list(notes),
+            'model_call': model_call}
 
 BLIND_READER_INSTRUCTIONS = (
     'Read the drawn circuit in this image. Report every drawn component, '
@@ -194,6 +241,9 @@ def run(ctx, report, case):
         _write_cache(ctx, image_sha, response.model, instructions_sha,
                      reading, response)
         notes = []
+    if report.get('analysis_status') == 'unsupported':
+        return _unsupported_image_result(issues, notes, model_call,
+                                         reading)
     result = graph_compare.compare(graph, reading, _user_answered(ctx, graph))
     if result['search_exceeded']:
         return _inconclusive(

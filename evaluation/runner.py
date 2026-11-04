@@ -530,7 +530,7 @@ def _pipeline(live_id, case, record, fail, emit):
             if record['first_verification'] is None:
                 record['first_verification'] = _verification_overall(case)
             status = case.get('status')
-            if status == 'verified':
+            if status in ('verified', 'unsupported_confirmed'):
                 return 'completed'
             if status not in ('verification_failed',
                               'verification_inconclusive'):
