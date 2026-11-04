@@ -1,0 +1,104 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A1",
+      "text": "Ideal 5 V supply connected between 5V terminal and ground per task 'With an ideal 5 V supply'; supply symbol not drawn, added as user-supplied source."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "VCC",
+        "A"
+      ],
+      "notes": "R1 1k from 5V to A",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "A",
+        "GND"
+      ],
+      "notes": "R2 10k from A to ground",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000.0
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "D1",
+      "model": "1N4148",
+      "nodes": [
+        "A",
+        "GND"
+      ],
+      "notes": "anode at A, cathode at ground",
+      "origin": "drawn",
+      "type": "diode",
+      "unit": "",
+      "value": null
+    },
+    {
+      "evidence_ids": [],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "VCC",
+        "GND"
+      ],
+      "notes": "ideal 5V supply",
+      "origin": "user_supplied",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 5.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "VCC",
+      "labels": [
+        "5V"
+      ]
+    },
+    {
+      "id": "A",
+      "labels": [
+        "A"
+      ]
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "v1: R1 1k VCC-A, R2 10k A-GND, D1 anode A cathode GND, 5V source VCC-GND",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

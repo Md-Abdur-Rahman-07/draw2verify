@@ -1,0 +1,88 @@
+{
+  "duration_s": 21.6024991000304,
+  "image_sha256": "33e8b194dd4cfc554aae7f67de6b1c61878adc650c343af2de1e5086c813476e",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "R1",
+        "nodes": [
+          "VIN_NODE",
+          "A_NODE"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 1
+      },
+      {
+        "id": "R2",
+        "nodes": [
+          "A_NODE",
+          "OUT_NODE"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 10
+      },
+      {
+        "id": "C1",
+        "nodes": [
+          "A_NODE",
+          "GND_NODE"
+        ],
+        "type": "capacitor",
+        "unit": "nF",
+        "value": 100
+      },
+      {
+        "id": "C2",
+        "nodes": [
+          "OUT_NODE",
+          "GND_NODE"
+        ],
+        "type": "capacitor",
+        "unit": "nF",
+        "value": 10
+      }
+    ],
+    "ground_node": "GND_NODE",
+    "nodes": [
+      {
+        "id": "VIN_NODE",
+        "labels": [
+          "VIN"
+        ]
+      },
+      {
+        "id": "A_NODE",
+        "labels": [
+          "A"
+        ]
+      },
+      {
+        "id": "OUT_NODE",
+        "labels": [
+          "OUT"
+        ]
+      },
+      {
+        "id": "GND_NODE",
+        "labels": []
+      }
+    ],
+    "uncertainties": []
+  },
+  "request_id": "d9ad686e-3833-49c9-b7e1-a565c0454003",
+  "usage": {
+    "input_tokens": 2232,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 661,
+    "output_tokens_details": {
+      "reasoning_tokens": 417
+    },
+    "total_tokens": 2893
+  }
+}

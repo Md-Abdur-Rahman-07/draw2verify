@@ -1,0 +1,141 @@
+{
+  "changes": null,
+  "checks": [
+    {
+      "check_id": "structure",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "simulation",
+      "issues": [],
+      "notes": [],
+      "status": "pass"
+    },
+    {
+      "check_id": "checklist",
+      "issues": [],
+      "notes": [
+        "Task coverage is judged by verify_claims."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "image",
+      "issues": [],
+      "model_call": {
+        "duration_s": 17.055323600012343,
+        "model": "muse-wonder-1.0",
+        "request_id": "975eccb0-58aa-41c8-84a6-7d535255e4d7",
+        "reused": false,
+        "usage": {
+          "input_tokens": 1714,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1440,
+          "output_tokens_details": {
+            "reasoning_tokens": 1182
+          },
+          "total_tokens": 3154
+        }
+      },
+      "notes": [
+        "unsupported part seen: Q1 (npn_transistor)",
+        "Blind reading agrees the circuit is out of scope (agreement, not proof)."
+      ],
+      "status": "pass"
+    },
+    {
+      "check_id": "claims",
+      "issues": [],
+      "model_call": {
+        "duration_s": 5.3245877000154,
+        "model": "muse-wonder-1.0",
+        "request_id": "865fcf74-8bea-4ade-adc1-fd7805095868",
+        "reused": false,
+        "usage": {
+          "input_tokens": 2859,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 575,
+          "output_tokens_details": {
+            "reasoning_tokens": 466
+          },
+          "total_tokens": 3434
+        }
+      },
+      "notes": [],
+      "status": "pass"
+    }
+  ],
+  "created_at": "2026-11-04T10:46:19.156485+00:00",
+  "goal_summary": {
+    "alternatives": [],
+    "analysis_status": "unsupported",
+    "original": {
+      "goal_status": "not_applicable",
+      "graph_version": 1
+    }
+  },
+  "id": "v1",
+  "model_calls": [
+    {
+      "check_id": "image",
+      "duration_s": 17.055323600012343,
+      "model": "muse-wonder-1.0",
+      "request_id": "975eccb0-58aa-41c8-84a6-7d535255e4d7",
+      "reused": false,
+      "usage": {
+        "input_tokens": 1714,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 1440,
+        "output_tokens_details": {
+          "reasoning_tokens": 1182
+        },
+        "total_tokens": 3154
+      }
+    },
+    {
+      "check_id": "claims",
+      "duration_s": 5.3245877000154,
+      "model": "muse-wonder-1.0",
+      "request_id": "865fcf74-8bea-4ade-adc1-fd7805095868",
+      "reused": false,
+      "usage": {
+        "input_tokens": 2859,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 575,
+        "output_tokens_details": {
+          "reasoning_tokens": 466
+        },
+        "total_tokens": 3434
+      }
+    }
+  ],
+  "overall": "passed",
+  "previous_verification_id": null,
+  "report_id": "r1",
+  "snapshot": {
+    "evidence": {
+      "E1": "234cb3b87aa69c1899b59fbee2a2078d885d3b56a8702ba5b6a15408d8de733e",
+      "E2": "26b00fe0dcff04366a8d5219e3c15acc3ae68b78eeff8c2247597d45261b7c2b"
+    },
+    "graphs": {
+      "1": "aedae778e09649f9720718b85c94240715ae5e437cdbf351192dd3c5216a39de"
+    },
+    "report": {
+      "id": "r1",
+      "sha256": "be24df0df9d96eeb29ffe0d4b6e8db393041bfe9d91891a2dfceea52b4d7d8df"
+    },
+    "sims": {}
+  },
+  "snapshot_changed": false,
+  "snapshot_changes": []
+}

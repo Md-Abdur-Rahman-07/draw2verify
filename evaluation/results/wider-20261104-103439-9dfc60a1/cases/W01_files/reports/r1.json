@@ -1,0 +1,72 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Ideal 5 V supply added for +5V label (A_SUP)",
+    "D1 modeled with generic LED_BLUE_GENERIC stand-in, not datasheet model (A_LED)"
+  ],
+  "created_at": "2026-11-04T10:35:52.901049+00:00",
+  "evidence_sha256": {
+    "E1": "2dc3b8c527d25f0e4a1d70689160f2684d9850e458ec034e2ef1fe03e1870790",
+    "E2": "9e7dcb63cdd0bdc71e072a8f2e24c5743bd171ca908bcd77ade71b6a60c3c506",
+    "E3": "c7de206a5f96c7d29df78f55188e4d4a6675f8bd64cc03276fc91026ce8ce54b",
+    "E4": "ded94417e2587b15b286b39f9e903f829d3ef75887e8f9ef71653f4be04ce47d"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "claim": "Drawn circuit is series: +5V to R1 150 ohm to blue LED D1 anode, cathode to ground.",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "DC current through D1 is about 13.6 mA (13.57 mA simulated).",
+      "evidence_ids": [
+        "E4"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "38797bb6e48a5e4a"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Voltage across R1 is about 2.04 V (2.036 V simulated, top + to D1 anode). LED forward voltage about 2.96 V.",
+      "evidence_ids": [
+        "E4"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "38797bb6e48a5e4a"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "38797bb6e48a5e4a"
+    ]
+  },
+  "summary": "Series 5V - 150 ohm - blue LED: D1 current ~13.6 mA, R1 voltage ~2.04 V with generic blue-LED model.",
+  "unresolved": []
+}

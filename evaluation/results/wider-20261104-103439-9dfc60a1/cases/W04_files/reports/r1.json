@@ -1,0 +1,96 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Ideal 1 V AC small-signal source V1 added between VIN and GND as stimulus (assumption A1, graph v1); VIN label alone is not a drawn source.",
+    "Magnitude OUT/VIN equals |V(OUT)| since |V(VIN)|=1 V across band."
+  ],
+  "created_at": "2026-11-04T10:44:16.418405+00:00",
+  "evidence_sha256": {
+    "E1": "07b296260d456af1c342e8a032b5135f1ae28437bb84e3ac82a53b0e95cb146f",
+    "E2": "8c7e62c1428eef1aa64844bf983908b5b8e915f8977c0395d9810b9997b4b866",
+    "E3": "dd3fddf6d47c3294b2c376cc0e987ed01c2d2a8e23b4d6da7da1f5c7fd9b2480"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Drawn circuit is two-stage RC low-pass: VIN-R1-A-R2-OUT with C1 A-to-GND and C2 OUT-to-GND.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "Drawn values: R1=1 k\u03a9, R2=10 k\u03a9, C1=100 nF, C2=10 nF.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F2",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "AC sweep 10 Hz to 100 kHz (graph v1): |OUT/VIN| ~0.99995 (~0 dB) at 10 Hz falling to ~0.000253 (~-71.9 dB) at 100 kHz; low-pass shape.",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "37fbb02c27e50e60"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "-3 dB frequency ~956 Hz (where magnitude falls to 0.707 of passband).",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "37fbb02c27e50e60"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C5"
+      ],
+      "claim": "Gain at 10 kHz: magnitude ~0.0248, i.e. ~-32.1 dB.",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F5",
+      "kind": "measured",
+      "sim_ids": [
+        "d3b11f29250c1b80"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "37fbb02c27e50e60",
+      "d3b11f29250c1b80"
+    ]
+  },
+  "summary": "Two-stage RC low-pass (1k/100nF + 10k/10nF) simulated with ideal 1 V source: passband ~0 dB, -3 dB at ~956 Hz, gain at 10 kHz ~0.0248 (-32.1 dB), falling to ~-72 dB at 100 kHz.",
+  "unresolved": []
+}

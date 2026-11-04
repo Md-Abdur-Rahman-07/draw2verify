@@ -1,0 +1,82 @@
+{
+  "duration_s": 17.055323600012343,
+  "image_sha256": "ab4c220c60ebf81476a05960954941ad2a45d5002748b0c7b5351245e956fead",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "RB",
+        "nodes": [
+          "node_supply",
+          "node_base"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 100
+      },
+      {
+        "id": "Rc",
+        "nodes": [
+          "node_supply",
+          "node_collector"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 2.2
+      },
+      {
+        "id": "Q1",
+        "nodes": [
+          "node_base",
+          "node_collector",
+          "node_ground"
+        ],
+        "type": "npn_transistor",
+        "unit": null,
+        "value": "NPN"
+      }
+    ],
+    "ground_node": "node_ground",
+    "nodes": [
+      {
+        "id": "node_supply",
+        "labels": [
+          "+9V"
+        ]
+      },
+      {
+        "id": "node_base",
+        "labels": []
+      },
+      {
+        "id": "node_collector",
+        "labels": [
+          "OUT"
+        ]
+      },
+      {
+        "id": "node_ground",
+        "labels": [
+          "GND"
+        ]
+      }
+    ],
+    "uncertainties": [
+      "For Q1, nodes are listed in order [base, collector, emitter].",
+      "The subscript letter in the handwritten 'Rc' label is ambiguous and could resemble 'Re'; it is recorded as 'Rc'."
+    ]
+  },
+  "request_id": "975eccb0-58aa-41c8-84a6-7d535255e4d7",
+  "usage": {
+    "input_tokens": 1714,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 1440,
+    "output_tokens_details": {
+      "reasoning_tokens": 1182
+    },
+    "total_tokens": 3154
+  }
+}

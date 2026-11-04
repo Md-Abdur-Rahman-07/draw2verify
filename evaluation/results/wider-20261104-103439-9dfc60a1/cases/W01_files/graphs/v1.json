@@ -1,0 +1,94 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A_SUP",
+      "text": "Ideal 5 V supply added for +5V label: V1 5 V between +5V node and ground. User task states ideal 5 V supply."
+    },
+    {
+      "component_ids": [
+        "D1"
+      ],
+      "id": "A_LED",
+      "text": "D1 blue LED symbol modeled with generic LED_BLUE_GENERIC (about 3.0 V at 20 mA); stand-in, not datasheet model of drawn part."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "n_plus5",
+        "gnd"
+      ],
+      "notes": "Added ideal 5V source for +5V label",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 5
+    },
+    {
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "n_plus5",
+        "n_anode"
+      ],
+      "notes": "150 ohm drawn",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 150
+    },
+    {
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "D1",
+      "model": "LED_BLUE_GENERIC",
+      "nodes": [
+        "n_anode",
+        "gnd"
+      ],
+      "notes": "Blue LED, anode to R1, cathode to ground",
+      "origin": "drawn",
+      "type": "led",
+      "unit": "",
+      "value": null
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "gnd",
+  "nodes": [
+    {
+      "id": "n_plus5",
+      "labels": [
+        "+5V"
+      ]
+    },
+    {
+      "id": "n_anode",
+      "labels": [
+        "D1 anode"
+      ]
+    },
+    {
+      "id": "gnd",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "Series LED circuit v1",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

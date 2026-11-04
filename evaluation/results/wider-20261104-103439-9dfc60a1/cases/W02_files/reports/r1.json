@@ -1,0 +1,94 @@
+{
+  "alternatives": [
+    {
+      "description": "Change only R1 from 1k to 390 ohm to raise LED current to about 15 mA",
+      "goal_status": "met",
+      "graph_version": 2,
+      "id": "A1",
+      "sim_ids": [
+        "76a54e796aae5724"
+      ]
+    }
+  ],
+  "analysis_status": "complete",
+  "assumptions": [
+    "+9V label is not a drawn source symbol; ideal 9V source added for simulation per task statement",
+    "White LED modeled with generic LED_WHITE_GENERIC model as stand-in, not datasheet model of drawn part"
+  ],
+  "created_at": "2026-11-04T10:38:32.182582+00:00",
+  "evidence_sha256": {
+    "E1": "b2b202b17d24dcb7610dcf73ea7a375f40e5ccb41407220d73addb61dc0b87d7",
+    "E2": "ad8a4159990f7c2e2f07019da3946130136e0b40078a4fe039c2ea8139fa79e6",
+    "E3": "d878a5d5d3c242c5d075c6352ce6c618478d9adcd2ba1491b0cd22b858a5065a"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Drawn circuit is a single series loop: supply terminal to R1 1k to white LED D1 anode, LED cathode to ground",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "Original circuit with R1 1k gives LED current about 6.0 mA, which is too low versus 15 mA target, LED voltage about 2.96 V",
+      "evidence_ids": [
+        "E1",
+        "E3"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "2d03f42924f0d957"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "Changing only R1 to 390 ohm gives LED current about 15.3 mA with LED voltage about 3.03 V, meeting about-15mA target",
+      "evidence_ids": [
+        "E2",
+        "E3"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "76a54e796aae5724"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "Change tested by same OP comparison of v1 vs alternative v2: only R1 changed, current rose from 6.04 mA to 15.31 mA",
+      "evidence_ids": [
+        "E3"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "2d03f42924f0d957",
+        "76a54e796aae5724"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_met",
+    "graph_version": 1,
+    "sim_ids": [
+      "2d03f42924f0d957"
+    ]
+  },
+  "summary": "Original 1k circuit gives only about 6 mA. Changing only R1 to 390 ohm raises white LED current to about 15.3 mA, meeting the target.",
+  "unresolved": []
+}

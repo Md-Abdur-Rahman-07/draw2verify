@@ -1,0 +1,39 @@
+{
+  "alternatives": [],
+  "analysis_status": "unsupported",
+  "assumptions": [],
+  "created_at": "2026-11-04T10:45:56.693754+00:00",
+  "evidence_sha256": {
+    "E1": "234cb3b87aa69c1899b59fbee2a2078d885d3b56a8702ba5b6a15408d8de733e",
+    "E2": "26b00fe0dcff04366a8d5219e3c15acc3ae68b78eeff8c2247597d45261b7c2b"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "Drawing contains Q1 NPN transistor with base to RB 100k, collector to Rc 2.2k and OUT, emitter to ground; transistor is unsupported for simulation.",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": []
+  },
+  "summary": "Unsupported part: NPN transistor Q1. DC voltage at OUT cannot be determined.",
+  "unresolved": [
+    {
+      "checklist_id": "C1",
+      "text": "DC voltage at OUT cannot be computed because Q1 NPN transistor is unsupported."
+    }
+  ]
+}

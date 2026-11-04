@@ -1,0 +1,85 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A1",
+      "text": "+9V label is not a drawn source symbol; V1 9V ideal supply added for simulation per task with ideal 9V supply. LED D1 uses LED_WHITE_GENERIC generic model as stand-in."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "D1",
+      "model": "LED_WHITE_GENERIC",
+      "nodes": [
+        "n_mid",
+        "gnd"
+      ],
+      "notes": "drawn white LED",
+      "origin": "drawn",
+      "type": "led",
+      "unit": "",
+      "value": null
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "n_plus",
+        "n_mid"
+      ],
+      "notes": "drawn 1k",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 390.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "n_plus",
+        "gnd"
+      ],
+      "notes": "added ideal 9V supply for simulation",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 9.0
+    }
+  ],
+  "created_by": "alternative",
+  "ground_node": "gnd",
+  "nodes": [
+    {
+      "id": "gnd",
+      "labels": [
+        "GND"
+      ]
+    },
+    {
+      "id": "n_mid",
+      "labels": []
+    },
+    {
+      "id": "n_plus",
+      "labels": [
+        "+9V"
+      ]
+    }
+  ],
+  "note": "Change only R1 from 1k to 390 ohm to raise white LED current to about 15 mA",
+  "parent_version": 1,
+  "uncertainties": [],
+  "version": 2
+}

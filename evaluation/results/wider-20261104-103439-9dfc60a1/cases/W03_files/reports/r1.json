@@ -1,0 +1,71 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Ideal 5 V source added between VCC and GND per task (assumption A1 in graph v1).",
+    "D1 simulated with generic 1N4148-like silicon diode model, not manufacturer datasheet model."
+  ],
+  "created_at": "2026-11-04T10:41:10.196615+00:00",
+  "evidence_sha256": {
+    "E1": "392ec2de2a6110985757e055ff7b987dd89eeef7d03ef38cd73660ebc21460c3",
+    "E2": "d414757c1cdac73b48418271256ba582a7bbc1b528748b5dcca90aead3886f6c"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "DC voltage at node A is ~0.653 V (ground reference)",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F1",
+      "kind": "measured",
+      "sim_ids": [
+        "f1f8c13e2844974f"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "DC current through D1 is ~4.28 mA forward from anode (A) to cathode (ground); R1 current ~4.35 mA, R2 current ~0.065 mA",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "f1f8c13e2844974f"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "claim": "Topology: 5V via R1 1k to A; A via R2 10k to ground and via D1 (anode at A, cathode at ground) to ground",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "F3",
+      "kind": "observed",
+      "sim_ids": []
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "f1f8c13e2844974f"
+    ]
+  },
+  "summary": "With ideal 5V supply, node A is diode-clamped to ~0.65V and D1 carries ~4.28mA forward. R1 drops remainder (~4.35mA), R2 carries only ~0.065mA.",
+  "unresolved": []
+}

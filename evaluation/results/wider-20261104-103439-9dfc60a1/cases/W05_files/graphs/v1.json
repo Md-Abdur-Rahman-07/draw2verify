@@ -1,0 +1,78 @@
+{
+  "assumptions": [],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "RB",
+      "model": null,
+      "nodes": [
+        "VCC",
+        "BASE"
+      ],
+      "notes": "RB 100k drawn left vertical",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 100000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "RC",
+      "model": null,
+      "nodes": [
+        "VCC",
+        "OUT"
+      ],
+      "notes": "Rc 2.2k drawn middle vertical",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 2200.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "GND",
+  "nodes": [
+    {
+      "id": "VCC",
+      "labels": [
+        "+9V"
+      ]
+    },
+    {
+      "id": "OUT",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "BASE",
+      "labels": []
+    },
+    {
+      "id": "GND",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "Partial graph: Q1 NPN transistor not modeled (unsupported). Only resistors captured.",
+  "parent_version": null,
+  "uncertainties": [
+    {
+      "blocks_simulation": true,
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "id": "U1",
+      "text": "Q1 NPN transistor present (base to RB, collector to Rc/OUT, emitter to GND) cannot be modeled with supported types; simulation blocked."
+    }
+  ],
+  "version": 1
+}
