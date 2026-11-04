@@ -56,7 +56,7 @@ Before the first agent turn, one small reader call checks that the upload is a c
 
 ## Built during the hackathon
 
-First commit 29 Oct 2026. At the start of the event the workflow design and a starter scaffold (folder layout, handbook and empty interfaces) were prepared with another AI assistant. All features were then built during the hackathon with Muse Code, 31 Oct - 2 Nov 2026:
+First commit 29 Oct 2026. At the start of the event the workflow design and a starter scaffold (folder layout, handbook and empty interfaces) were prepared with another AI assistant. All features were then built during the hackathon with Muse Code, 31 Oct - 4 Nov 2026:
 
 - 31 Oct: Meta API adapter and tools
 - 31 Oct: agentic loop
@@ -64,12 +64,24 @@ First commit 29 Oct 2026. At the start of the event the workflow design and a st
 - 31 Oct: feedback and tested alternatives
 - 1 Nov: UI and real-time voice
 - 1-2 Nov: exports and evaluation
+- 3-4 Nov: UI polish, evaluation page, reader cut-off fix and simpler questions (added after the evaluation)
 
-See [handbook/STATUS.md](handbook/STATUS.md) and [CHANGELOG.md](CHANGELOG.md) for the full build log.
+See CHANGELOG.md for the dated build log.
 
 The Meta API request formats (text, image, tool calls and voice) were taken from Meta's API dashboard examples and documentation, and confirmed with small live probe calls.
 
 The Git author display name was corrected to the author's real name on 2 Nov 2026 (same email, dates and content).
+
+## How Muse Code was used
+
+Meta's Muse Code coding agent wrote the code in this repository. I designed the workflow and the verification rules, split the work into small numbered prompts (milestones, then more than 80 focused steps), and reviewed every step with the test suite and screenshots before committing.
+
+- One prompt per change, each with explicit rules (no network calls in tests, never read the answer keys, never let runtime tools touch ground_truth/, text-only DOM updates).
+- Muse Code ran the full offline test suite after every step; a network guard makes any test that tries to call the API fail.
+- Fixes found after the frozen evaluation are labelled "added after the evaluation", so measured results stay honest.
+- Git history: 68 commits from 29 Oct to 4 Nov 2026; the offline suite has more than 700 tests.
+
+Meta models in the product itself: Muse Spark (agent and reader), Muse Wonder (blind second reading and claims judge), Muse Voice (speech to text).
 
 ## Evaluation summary
 
@@ -94,49 +106,109 @@ Limitations of the evaluation:
 
 ## Setup
 
-You need Python 3.12 and ngspice. The test suite is offline.
+### What you need
 
-### Windows (PowerShell)
+| What | Why |
+|---|---|
+| Python 3.12 or newer | Runs the app and the tests |
+| Git | Gets the code |
+| ngspice (circuit simulator) | Runs the simulations |
+| a Meta Model API key | Only for live analysis; not needed to look around or run the tests |
+
+### 1. Get the code
 
 ```powershell
-cd path\to\Draw2Verify
+git clone https://github.com/Md-Abdur-Rahman-07/draw2verify.git
+cd draw2verify
+```
+
+### 2. Install Python packages
+
+Windows (PowerShell):
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Install ngspice: download the Spice64 zip, extract it to `C:\Spice64`, and set `NGSPICE_PATH=C:\Spice64\bin\ngspice_con.exe` in your `.env` file (next step).
-
-```powershell
-Copy-Item .env.example .env
-# Edit .env: fill in MODEL_API_KEY, the model ids, and NGSPICE_PATH.
-.\.venv\Scripts\python.exe scripts/preflight.py
-.\.venv\Scripts\python.exe app.py
-```
-
-### macOS / Linux
+macOS / Linux:
 
 ```bash
-cd path/to/Draw2Verify
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-Install ngspice: on macOS `brew install ngspice`; on Linux `sudo apt install ngspice`. Put the binary path in `NGSPICE_PATH` in your `.env` file.
+### 3. Install ngspice
+
+- Windows: download the latest Windows 64-bit zip from the official ngspice download page (ngspice.sourceforge.io/download.html) and extract it to `C:\Spice64`. The program path is `C:\Spice64\bin\ngspice_con.exe`.
+- macOS: `brew install ngspice`. Linux: `sudo apt install ngspice`. Find the program path with `which ngspice`.
+
+### 4. Add your settings
+
+```powershell
+Copy-Item .env.example .env
+```
 
 ```bash
 cp .env.example .env
-# Edit .env: fill in MODEL_API_KEY, the model ids, and NGSPICE_PATH.
+```
+
+Open `.env` and fill in only two lines:
+
+```text
+MODEL_API_KEY=<your Meta Model API key>
+NGSPICE_PATH=<path from step 3>
+```
+
+The model ids (Muse Spark 1.3, Muse Wonder 1.0, Muse Voice Transcribe 1.0) are already filled in; all other settings have safe defaults. Never commit `.env`, `.venv`, or `runtime/`.
+
+### 5. Check and start
+
+```powershell
+.\.venv\Scripts\python.exe scripts/preflight.py
+```
+
+```bash
 .venv/bin/python scripts/preflight.py
+```
+
+`preflight.py` checks your settings without sending any requests. It should end with "Ready for live analysis". Then start the app:
+
+```powershell
+.\.venv\Scripts\python.exe app.py
+```
+
+```bash
 .venv/bin/python app.py
 ```
 
-Then open http://127.0.0.1:5000. `preflight.py` checks your settings without sending any requests. Never commit `.env`, `.venv`, or `runtime/`.
+Then open http://127.0.0.1:5000.
 
-Tests (offline, no network calls):
+### Try it in 2 minutes
+
+1. Click New analysis and upload `seeds/images/dev/dev_01_loaded_divider.png`.
+2. Paste the task: "With an ideal 12 V supply, explain why OUT is not 6 V at DC. Propose an R1-only change to obtain 6 V, retaining both loads and the capacitor."
+3. Analyze circuit → wait for the draft → Verify result → choose a design in Downloads.
+
+### No API key? You can still look around
+
+- Evaluation page: all saved runs and scores load from `evaluation/results`.
+- "How it works" → "See a sample walkthrough (no AI used)".
+- Offline tests (no network; a guard blocks any API call):
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| "ngspice: not found" | Check NGSPICE_PATH (Windows: ngspice_con.exe, not ngspice.exe). |
+| Port 5000 already in use | Stop the earlier Draw2Verify window (Ctrl+C) or close the other app. |
+| "MODEL_API_KEY not configured" | The key line in .env is empty or .env is not in the project folder. |
+| Analysis pauses with "model service problem" | Internet/API issue; press Continue with feedback to resume. |
+| python not found (Windows) | Install Python from python.org and tick "Add python.exe to PATH". |
 
 ## Running the evaluation
 
@@ -186,8 +258,7 @@ Draw2Verify/
   seeds/                    Test images, tasks, manifest (no answer keys)
   ground_truth/             Offline answer keys (scorer only, after runs)
   seed_docs/                Dataset notes and the scoring contract
-  docs/                     Evaluation results + demo script
-  handbook/                 Build guides, contracts, status log
+  docs/                     Evaluation results, data contracts, images
   schemas/                  Circuit graph schema
   tests/                    Offline test suite
   scripts/                  Preflight check + opt-in live probe

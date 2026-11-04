@@ -23,6 +23,14 @@ def _show(label, func, secret=False):
         print(f'{label}: configured ({value})')
 
 
+def _present(func):
+    try:
+        func()
+    except ConfigError:
+        return False
+    return True
+
+
 def main():
     print('Project:', settings.ROOT)
     _show('MODEL_API_KEY', settings.api_key, secret=True)
@@ -38,7 +46,23 @@ def main():
         _show(name, lambda name=name, default=default: settings.limit(name, default))
     path = os.getenv('NGSPICE_PATH', '')
     print('ngspice:', 'found' if shutil.which(path or 'ngspice') else 'not found')
-    print('Live backend: model adapter only (milestone 3, step 1); no request was sent.')
+    print('No request was sent. If every line above says '
+          'configured/found, start the app with: python app.py')
+    missing = []
+    if not _present(settings.api_key):
+        missing.append('MODEL_API_KEY')
+    if not _present(settings.base_url):
+        missing.append('META_API_BASE_URL')
+    for key in settings.MODEL_KEYS:
+        role = key[:-len('_MODEL')].lower()
+        if not _present(lambda role=role: settings.model(role)):
+            missing.append(key)
+    if not shutil.which(path or 'ngspice'):
+        missing.append('ngspice')
+    if missing:
+        print('Not ready yet: missing ' + ', '.join(missing))
+    else:
+        print('Ready for live analysis')
 
 
 if __name__ == '__main__':

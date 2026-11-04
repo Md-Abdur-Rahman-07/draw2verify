@@ -132,15 +132,6 @@ class Step84MarkersTests(Step75Page):
             self.assertIn(marker, readme)
         self.assertTrue((ROOT / 'docs/images/correction.png').is_file())
 
-    def test_demo_script_beat(self):
-        demo = (ROOT / 'docs/DEMO_SCRIPT.md').read_text(encoding='utf-8')
-        for marker in ('Optional 15-second beat',
-                       'Correction history',
-                       'Continue with feedback',
-                       'failed',
-                       'passed'):
-            self.assertIn(marker, demo)
-
 
 class PlainWordingTests(Step75Page):
     @unittest.skipUnless(HAS_NODE, 'node is required')

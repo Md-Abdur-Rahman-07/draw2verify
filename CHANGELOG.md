@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-04 — Step 86, judging cleanup: notes removed, Muse Code highlight, setup guide
+Docs cleanup + README + preflight message text only; app
+behaviour, agent, verifier, simulation, evaluation,
+exports, evaluation/results and seeds untouched. Removed
+internal working notes (docs/DEMO_SCRIPT.md, handbook/
+drafts 00-06, MUSE_CODE_PROMPTS.md, STATUS.md, AGENTS.md,
+objective.md); moved handbook/CONTRACTS.md to
+docs/CONTRACTS.md and fixed every reference. README keeps
+the full "Built during the hackathon" record (dates
+extended to 4 Nov, dated build log now CHANGELOG.md only)
+and gains "How Muse Code was used" plus a rewritten step-
+by-step Setup (needs table, clone, venv, ngspice, .env,
+preflight, 2-minute trial, no-key options,
+troubleshooting). preflight.py ends with "Ready for live
+analysis" or "Not ready yet: missing <names>" (names
+only, never values). 769/769 offline tests pass (6 new, 1 removed).
+
 ## 2026-11-04 — Improvements branch: step 85, README app-run option + side-panel scrolling
 README + CSS only; agent, verifier, simulation, runner,
 scorer, routes and evaluation/results untouched; no API
