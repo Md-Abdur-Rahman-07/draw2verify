@@ -22,39 +22,40 @@ FIX_LINE = ('Scorer fix after the wider run: component values next to '
             'was re-scored (not re-run); held-out and development scores '
             'are unchanged.')
 
-# scores.json/scores.md bytes before the Step 96 fix; re-scoring the
-# held-out and development runs must reproduce them exactly.
+# LF-normalised scores.json/scores.md hashes from before the Step 96
+# fix; re-scoring the held-out and development runs must reproduce
+# them exactly (line endings may differ per checkout).
 FROZEN_SCORES = {
     'dev-20261101-151649-18004fb2': {
-        'scores.json': '7985065a43a53ed9e93de7d5b11d23004b613de'
-                       '2e55fcc26fc7dd64739f9c846',
-        'scores.md': '556753c07ce91ae0384c9980a42d4dd2cdd135b5e4dfc'
-                     '894588f9a7194171736'},
+        'scores.json': '356fc0573416e015fcfb2dbb246130bbc93f190797dd'
+                       '784f1460db3a680add1d',
+        'scores.md': 'd7e27bf708e6fcdcb5ed9cc98d1e37bd226aebb585e608'
+                     'cac02e27e74676fc7a'},
     'dev-20261101-161446-c33a5266': {
-        'scores.json': 'de4041da21678cab1328aa796d0c7f20c63e2722a61a'
-                       '0dfdcd63bec9b0857408',
-        'scores.md': '25179bf0ea5ac6a780d0ee4ff4d26f3408840532d36d'
-                     '2d6371575f502a0d4b1a'},
+        'scores.json': 'c47d0691c9cf975e1cf8f554f380b0a61a43a786cafe'
+                       '2e6a93e2d4006296acb6',
+        'scores.md': '3628ea3dbca4af448a497f9da9954560993fd637aaef01'
+                     '773b2cb0bc31c5ef2b'},
     'dev-20261101-173150-423cde74': {
-        'scores.json': 'bb0fe50cf195879ee6ad6cbb2133679bd5105e2c40864'
-                       'eae0a0e84abb5a511da',
-        'scores.md': '852ebf355bdf03abf815146e0a6ab7184c0e7da2955f309'
-                     '442346d7639742435'},
+        'scores.json': 'bc284957ed61708687e6c17b6ae11c6def79f141ce10'
+                       '37e43b4f47251766cfa7',
+        'scores.md': '7d315daebbae830db8eb48e978c0fd45e81f08d7fae8f1'
+                     '742a9ff47d95b29d37'},
     'dev-20261103-185629-930f3d36': {
-        'scores.json': '05869a16f4b58225191ebdf13b0e11ad8798b5734935f'
-                       '9a39d7600b8b31260a4',
-        'scores.md': '4ed09b8f7c23fe4bbcf6a722a0c27df376554edb729095'
-                     '4651c2d2bfb7d21662'},
+        'scores.json': 'dab0065de95f221f36588883e1918bb41d52871c5d689'
+                       '9d64669d8be9dd63447',
+        'scores.md': '68bee3c78a2411614d8eac76317ef7b316150481376e62'
+                     'f4692cb39e265aa3cd'},
     'heldout-20261102-064246-103d4017': {
-        'scores.json': '6fd19611ed83a647b1aecfbe874f3aa97b7341d9f5739'
-                       'e5330a9c20b2034ddca',
-        'scores.md': 'd22c27a60298fbb4f7c48425c7395046d7a0862ca29a659'
-                     'aad15a838598ba6f8'},
+        'scores.json': '8a718874ac2f562b56426d64e1e768f0420cbc156241'
+                       'b427796c9ab1f5b3b181',
+        'scores.md': '5da418e8fa16f31aeff7a0347a569d525d06ae026b010b'
+                     '1266ccdc2181063b1d'},
     'heldout-20261102-075851-51a96165': {
-        'scores.json': '9b1d2845af4e007723ce2b76e25b09c4b4f37e9aca526'
-                       'e4c31ed7e766d71094f',
-        'scores.md': '1305898493284a581f1767d5edb625ba7e5508276771d411'
-                     'cda13442fa80b3bc'},
+        'scores.json': 'd3e0eb55a9488f494f051bac2cbfcfa067c17cff1128e'
+                       '367b7b73d09a92105fc',
+        'scores.md': '041a35436aadb5ed8e2015220a6eab270f7967f49c5d1b'
+                     '1d577837cc45a8633c'},
 }
 
 
@@ -65,8 +66,9 @@ class FrozenScoresTests(unittest.TestCase):
         for run_id, files in sorted(FROZEN_SCORES.items()):
             for name, want in sorted(files.items()):
                 blob = (results / run_id / name).read_bytes()
-                self.assertEqual(hashlib.sha256(blob).hexdigest(), want,
-                                 '%s %s' % (run_id, name))
+                digest = hashlib.sha256(
+                    blob.replace(b'\r\n', b'\n')).hexdigest()
+                self.assertEqual(digest, want, '%s %s' % (run_id, name))
 
 
 class LimitationsWordingTests(unittest.TestCase):
