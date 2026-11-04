@@ -19,7 +19,8 @@ Still UNCONFIRMED: response status/incomplete_details handling beyond the
 
 Model IDs always come from settings.model(role). Never log the API key, the
 Authorization header, or base64 image data; error text never includes the
-request body.
+request body. Every call prints one console line (model, role, tokens,
+duration, request id); failures print the error type only.
 """
 import base64
 import json
@@ -289,13 +290,67 @@ def _call_record(*, role, model, http_status, request_id, usage, attempts, start
     }
 
 
+def _display_name(model_id):
+    """Friendly name mirroring the UI friendlyModel (prefix match)."""
+    text = model_id if isinstance(model_id, str) else ''
+    if text.startswith('muse-spark'):
+        return 'Muse Spark'
+    if text.startswith('muse-wonder'):
+        return 'Muse Wonder'
+    if text.startswith('muse-voice'):
+        return 'Muse Voice'
+    return text or 'Meta model'
+
+
+def _total_tokens(usage):
+    """Total tokens when known: total_tokens, else input+output."""
+    if not isinstance(usage, dict):
+        return None
+    total = usage.get('total_tokens')
+    if isinstance(total, bool):
+        return None
+    if isinstance(total, (int, float)):
+        return int(total)
+    inputs = usage.get('input_tokens')
+    outputs = usage.get('output_tokens')
+    if (isinstance(inputs, (int, float))
+            and isinstance(outputs, (int, float))
+            and not isinstance(inputs, bool)
+            and not isinstance(outputs, bool)):
+        return int(inputs + outputs)
+    return None
+
+
+def _emit_success(*, role, model_id, usage, duration_s, request_id):
+    """One console line per model call (safe fields only)."""
+    parts = ['[Meta API]', '%s (%s)' % (_display_name(model_id), model_id),
+             '·', str(role)]
+    total = _total_tokens(usage)
+    if total is not None:
+        parts += ['·', '%s tokens' % f'{total:,}']
+    parts += ['·', '%.1f s' % duration_s]
+    if request_id:
+        parts += ['·', 'request %s' % request_id]
+    print(' '.join(parts), flush=True)
+
+
+def _emit_failure(record, error_type):
+    """One console line per failed model call (type only, no body)."""
+    print('[Meta API] %s · %s · failed: %s'
+          % (_display_name(record.get('model')), record.get('role'),
+             error_type),
+          flush=True)
+
+
 def _fail_service(message, *, status_code, retryable, record):
+    _emit_failure(record, 'ModelServiceError')
     error = ModelServiceError(message, status_code=status_code, retryable=retryable)
     error.record = record
     raise error
 
 
 def _fail_response(message, *, record):
+    _emit_failure(record, 'ModelResponseError')
     error = ModelResponseError(message)
     error.record = record
     raise error
@@ -408,8 +463,11 @@ def respond(*, role, instructions, messages, tool_definitions=None,
             tool_calls = extract_tool_calls(output)
         except ModelResponseError as exc:
             exc.record = record
+            _emit_failure(record, 'ModelResponseError')
             raise
         duration_s = time.monotonic() - started
+        _emit_success(role=role, model_id=model_id, usage=record_usage,
+                      duration_s=duration_s, request_id=record['request_id'])
         return ModelResponse(
             text=text, tool_calls=tool_calls, output_items=output,
             usage=record_usage, request_id=record['request_id'], model=model_id,
@@ -562,9 +620,15 @@ def transcribe(*, wav_bytes):
                               if isinstance(data, dict) else {},
                               attempts=attempts, started=started)
         try:
-            return Transcript(parse_transcript(data),
-                                extract_usage(data)
-                                if isinstance(data, dict) else {})
+            transcript = Transcript(parse_transcript(data),
+                                    extract_usage(data)
+                                    if isinstance(data, dict) else {})
         except ModelResponseError as exc:
             exc.record = record
+            _emit_failure(record, 'ModelResponseError')
             raise
+        _emit_success(role='transcribe', model_id=model_id,
+                      usage=record['usage'],
+                      duration_s=time.monotonic() - started,
+                      request_id=record['request_id'])
+        return transcript

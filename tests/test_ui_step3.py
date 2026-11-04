@@ -82,6 +82,9 @@ class TranscribeClientTests(unittest.TestCase):
         waiter.start()
         self.addCleanup(waiter.stop)
         self.addCleanup(lambda: LAST_REPLY.unlink(missing_ok=True))
+        quiet = redirect_stdout(io.StringIO())
+        quiet.__enter__()
+        self.addCleanup(quiet.__exit__, None, None, None)
 
     def test_multipart_has_request_and_audio_parts(self):
         self.session.post.return_value = make_http(
@@ -208,6 +211,24 @@ class TranscribeClientTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             client.transcribe(wav_bytes=b'')
         self.session.post.assert_not_called()
+
+    def test_console_line_reports_transcribe(self):
+        self.session.post.return_value = make_http(
+            200, {'transcript': 'hello circuit'},
+            headers={'x-request-id': 'req-9'})
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            with patch.dict(os.environ, {
+                    'TRANSCRIBE_MODEL': 'muse-voice-transcribe-1.0'}):
+                client.transcribe(wav_bytes=b'RIFF' + b'\x00' * 10)
+        line = buf.getvalue().strip()
+        self.assertIn('[Meta API] Muse Voice '
+                      '(muse-voice-transcribe-1.0)', line)
+        self.assertIn('· transcribe ·', line)
+        self.assertRegex(line, r'\d+\.\d s')
+        self.assertIn('request req-9', line)
+        self.assertNotIn('tokens', line)
+        self.assertNotIn('test-key-123', line)
 
 
 class Step3Case(unittest.TestCase):

@@ -1,8 +1,10 @@
 """Offline tests for the Meta model adapter. No network: the HTTP session is mocked."""
+import io
 import json
 import os
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -70,6 +72,9 @@ class ClientTests(unittest.TestCase):
         waiter = patch.object(client, '_wait')
         self.mock_wait = waiter.start()
         self.addCleanup(waiter.stop)
+        quiet = redirect_stdout(io.StringIO())
+        quiet.__enter__()
+        self.addCleanup(quiet.__exit__, None, None, None)
 
     def respond(self, **kwargs):
         params = {'role': 'agent', 'instructions': 'be brief',
@@ -310,6 +315,36 @@ class ClientTests(unittest.TestCase):
         record_text = json.dumps(self.respond(messages=messages).log_record())
         self.assertNotIn('test-key-123', record_text)
         self.assertNotIn(fake_b64, record_text)
+
+    def test_console_line_reports_call(self):
+        self.session.post.return_value = make_http(
+            200, text_payload('ok', usage={'total_tokens': 8412}),
+            headers={'x-request-id': 'req-1'})
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            with patch.dict(os.environ, {'AGENT_MODEL': 'muse-spark-1.3'}):
+                self.respond()
+        line = buf.getvalue().strip()
+        self.assertIn('[Meta API] Muse Spark (muse-spark-1.3)', line)
+        self.assertIn('· agent ·', line)
+        self.assertIn('8,412 tokens', line)
+        self.assertRegex(line, r'\d+\.\d s')
+        self.assertIn('request req-1', line)
+        self.assertNotIn('test-key-123', line)
+        self.assertNotIn('Bearer', line)
+
+    def test_console_line_reports_failure_once(self):
+        self.session.post.return_value = make_http(500, {})
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            with patch.dict(os.environ, {'AGENT_MODEL': 'muse-spark-1.3'}):
+                with self.assertRaises(ModelServiceError):
+                    self.respond()
+        line = buf.getvalue().strip()
+        self.assertEqual(line.count('[Meta API]'), 1)
+        self.assertIn('[Meta API] Muse Spark · agent · '
+                      'failed: ModelServiceError', line)
+        self.assertNotIn('test-key-123', line)
 
     def test_model_id_always_read_from_settings(self):
         self.session.post.return_value = make_http(200, text_payload('ok'))
