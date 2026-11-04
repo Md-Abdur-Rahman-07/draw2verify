@@ -1,0 +1,75 @@
+{
+  "alternatives": [],
+  "analysis_status": "unsupported",
+  "assumptions": [],
+  "created_at": "2026-11-04T09:59:43.632990+00:00",
+  "evidence_sha256": {
+    "E1": "22884a507bda040c556d18b3a63d8182b42c221823077f4f37a591d9eb14e95b",
+    "E2": "14e8501fd5bae97077dccacc5fd8b4009569a38d76d5d5f8eaa96773a3916451",
+    "E3": "95ebb656f42f40e9688d25e71ff7b0aca3e53f440007c51a5ec67b29d541e44d",
+    "E4": "8f3d8b352ba79acb26b9c0c764b5b497bb4bebad9fbb145bfaaa7f3bff4cc9e1",
+    "E5": "06f03f32ce4bcb9e9d7bc873b3a345d02c5c4b616061d15cc1dc7be3f8643da1",
+    "E6": "1f4863da487562cbc46b34ce14d57cd05d0060e8704edeb20eeeda568e1650bc",
+    "E7": "c928f4454a7e30ff0ac6c5f9811bf536c44bd25607a50a425138d9c00ab1639b",
+    "E8": "f5767ef84eed1dc538d690966ab7ce882134c77496e7e5b49743e07a7f6b022b"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "Drawing contains Q1 NPN transistor symbol with outward arrow lead to ground, base lead to RB junction and collector lead to Rc and OUT junction.",
+      "evidence_ids": [
+        "E8",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C1",
+        "C2"
+      ],
+      "claim": "Drawn network shows RB and Rc connected to +9V terminal, OUT terminal and ground as observed, with Q1 interposed so no supported-only DC path determines OUT.",
+      "evidence_ids": [
+        "E8",
+        "E1",
+        "E2"
+      ],
+      "id": "F2",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C4"
+      ],
+      "claim": "No numeric DC voltage at OUT can be given because OUT is the collector node of the unsupported NPN transistor and estimating it is not permitted.",
+      "evidence_ids": [
+        "E7"
+      ],
+      "id": "F3",
+      "kind": "assumption",
+      "sim_ids": []
+    }
+  ],
+  "id": "r4",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "undetermined",
+    "graph_version": 1,
+    "sim_ids": []
+  },
+  "summary": "Unsupported: Q1 NPN transistor present so no DC voltage at OUT can be reported.",
+  "unresolved": [
+    {
+      "checklist_id": "C4",
+      "text": "DC voltage at OUT for 9V supply cannot be covered with a number with units in V: it would require modeling Q1 NPN transistor action, which is an unsupported part that cannot be simulated and values cannot be estimated, so no cited simulation or shown calculation can support a value."
+    }
+  ]
+}

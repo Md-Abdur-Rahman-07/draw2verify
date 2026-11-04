@@ -1,0 +1,74 @@
+{
+  "duration_s": 24.91497469996102,
+  "image_sha256": "8087ba87e2edee81a5785ba86d37c383aac3f6769cf65a36704e01cd7b4f746e",
+  "instructions_sha256": "69c4a420b5ad5eb8f946fdca13bccf2960cd3a7467be1feb16e45480b10747da",
+  "model": "muse-wonder-1.0",
+  "reading": {
+    "components": [
+      {
+        "id": "R1",
+        "nodes": [
+          "P5V",
+          "A"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 1
+      },
+      {
+        "id": "D1",
+        "nodes": [
+          "A",
+          "GND"
+        ],
+        "type": "diode",
+        "unit": null,
+        "value": "1N4148"
+      },
+      {
+        "id": "R2",
+        "nodes": [
+          "A",
+          "GND"
+        ],
+        "type": "resistor",
+        "unit": "k\u03a9",
+        "value": 10
+      }
+    ],
+    "ground_node": "GND",
+    "nodes": [
+      {
+        "id": "P5V",
+        "labels": [
+          "+5V"
+        ]
+      },
+      {
+        "id": "A",
+        "labels": [
+          "A"
+        ]
+      },
+      {
+        "id": "GND",
+        "labels": [
+          "ground"
+        ]
+      }
+    ],
+    "uncertainties": []
+  },
+  "request_id": "8992c157-59ce-4937-a84c-3bcfddf49084",
+  "usage": {
+    "input_tokens": 1714,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 2180,
+    "output_tokens_details": {
+      "reasoning_tokens": 1990
+    },
+    "total_tokens": 3894
+  }
+}

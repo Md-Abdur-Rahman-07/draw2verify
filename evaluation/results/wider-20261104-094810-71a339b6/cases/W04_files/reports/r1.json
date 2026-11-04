@@ -1,0 +1,80 @@
+{
+  "alternatives": [],
+  "analysis_status": "complete",
+  "assumptions": [
+    "Assumption A1 (graph v1): ideal 1 V AC small-signal source V1 added between VIN and GND; required for AC sweep, not drawn."
+  ],
+  "created_at": "2026-11-04T09:55:05.721985+00:00",
+  "evidence_sha256": {
+    "E1": "3d610c0a67593450acf4db63ef3f0ee05d071c58c66542928dfaaffbc79c2070",
+    "E2": "df0ee7314607fca790e5e8e4aa58e67e4ccede5b568e007c367e4854aa1d4cfc"
+  },
+  "findings": [
+    {
+      "checklist_ids": [
+        "C1"
+      ],
+      "claim": "Drawn circuit is two-stage RC lowpass: VIN-R1(1k)-node A, A-C1(100nF)-GND, A-R2(10k)-OUT, OUT-C2(10nF)-GND.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F1",
+      "kind": "observed",
+      "sim_ids": []
+    },
+    {
+      "checklist_ids": [
+        "C2"
+      ],
+      "claim": "AC sweep 10 Hz to 100 kHz of OUT/VIN simulated with ideal 1V source; low-frequency magnitude ~1.0 (0 dB) falling to ~0.00025 at 100 kHz, i.e. lowpass response.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "F2",
+      "kind": "measured",
+      "sim_ids": [
+        "7fdbf6b4ec4f0839"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "-3 dB frequency (re 1.0 passband, 0.7071 level) is ~956 Hz for V(OUT).",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F3",
+      "kind": "measured",
+      "sim_ids": [
+        "7fdbf6b4ec4f0839"
+      ]
+    },
+    {
+      "checklist_ids": [
+        "C3"
+      ],
+      "claim": "Gain at 10 kHz is magnitude ~0.0246 (~-32.2 dB re 1V/V).",
+      "evidence_ids": [
+        "E2"
+      ],
+      "id": "F4",
+      "kind": "measured",
+      "sim_ids": [
+        "db70d47088405b62"
+      ]
+    }
+  ],
+  "id": "r1",
+  "label": "draft: not independently verified",
+  "original": {
+    "goal_status": "not_applicable",
+    "graph_version": 1,
+    "sim_ids": [
+      "7fdbf6b4ec4f0839",
+      "db70d47088405b62"
+    ]
+  },
+  "summary": "Two-stage RC lowpass simulated 10Hz-100kHz: -3dB at ~956Hz, gain at 10kHz ~0.0246 (-32.2dB). Draft only, not independently verified.",
+  "unresolved": []
+}

@@ -1,0 +1,92 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A1",
+      "text": "No voltage-source symbol is drawn; only a +5V label. An ideal 5 V source V1 from +5V to GND is added for simulation per task stating 'ideal 5 V supply'."
+    },
+    {
+      "component_ids": [
+        "D1"
+      ],
+      "id": "A2",
+      "text": "D1 drawn as 'blue diode' with LED symbol; modeled as generic blue LED LED_BLUE_GENERIC (about 3.0 V at 20 mA) per task stating 'generic blue LED', a stand-in not the datasheet model."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "n_plus",
+        "gnd"
+      ],
+      "notes": "Added ideal 5V source for simulation",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 5
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "n_plus",
+        "n_mid"
+      ],
+      "notes": "150 ohm drawn",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 150
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "D1",
+      "model": "LED_BLUE_GENERIC",
+      "nodes": [
+        "n_mid",
+        "gnd"
+      ],
+      "notes": "Blue LED, anode to R1, cathode to GND",
+      "origin": "drawn",
+      "type": "led",
+      "unit": "",
+      "value": null
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "gnd",
+  "nodes": [
+    {
+      "id": "n_plus",
+      "labels": [
+        "+5V"
+      ]
+    },
+    {
+      "id": "n_mid",
+      "labels": []
+    },
+    {
+      "id": "gnd",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "Series loop +5V-R1-D1-GND v1",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

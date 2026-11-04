@@ -1,0 +1,123 @@
+{
+  "assumptions": [
+    {
+      "component_ids": [
+        "V1"
+      ],
+      "id": "A1",
+      "text": "Ideal 1 V AC small-signal source added between VIN and GND; not drawn, required for AC sweep OUT/VIN."
+    }
+  ],
+  "components": [
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R1",
+      "model": null,
+      "nodes": [
+        "n_vin",
+        "n_a"
+      ],
+      "notes": "1k series",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 1000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C1",
+      "model": null,
+      "nodes": [
+        "n_a",
+        "n_gnd"
+      ],
+      "notes": "100n to gnd",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-07
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "R2",
+      "model": null,
+      "nodes": [
+        "n_a",
+        "n_out"
+      ],
+      "notes": "10k series",
+      "origin": "drawn",
+      "type": "resistor",
+      "unit": "ohm",
+      "value": 10000.0
+    },
+    {
+      "evidence_ids": [
+        "E1"
+      ],
+      "id": "C2",
+      "model": null,
+      "nodes": [
+        "n_out",
+        "n_gnd"
+      ],
+      "notes": "10n to gnd",
+      "origin": "drawn",
+      "type": "capacitor",
+      "unit": "F",
+      "value": 1e-08
+    },
+    {
+      "evidence_ids": [],
+      "id": "V1",
+      "model": null,
+      "nodes": [
+        "n_vin",
+        "n_gnd"
+      ],
+      "notes": "ideal AC source",
+      "origin": "assumed",
+      "type": "voltage_source",
+      "unit": "V",
+      "value": 1.0
+    }
+  ],
+  "created_by": "agent",
+  "ground_node": "n_gnd",
+  "nodes": [
+    {
+      "id": "n_vin",
+      "labels": [
+        "VIN"
+      ]
+    },
+    {
+      "id": "n_a",
+      "labels": [
+        "A"
+      ]
+    },
+    {
+      "id": "n_out",
+      "labels": [
+        "OUT"
+      ]
+    },
+    {
+      "id": "n_gnd",
+      "labels": [
+        "GND"
+      ]
+    }
+  ],
+  "note": "Two-stage RC lowpass R1-C1 R2-C2, source added for AC",
+  "parent_version": null,
+  "uncertainties": [],
+  "version": 1
+}

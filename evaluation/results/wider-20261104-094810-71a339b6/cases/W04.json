@@ -1,0 +1,67 @@
+{
+  "alternative_graph_versions": {},
+  "case_id": "W04",
+  "clarification": null,
+  "correction_rounds": 0,
+  "duration_s": 104.55136870004935,
+  "errors": [],
+  "final_report_id": "r1",
+  "final_status": "verified",
+  "final_verification": "passed",
+  "finished": true,
+  "first_verification": "passed",
+  "graph_versions": [
+    1
+  ],
+  "initial_report_id": "r1",
+  "live_case_id": "e7c361da4bb1418793e8e77bc63822bf",
+  "original_graph_version": 1,
+  "outcome": "completed",
+  "questions_asked": [],
+  "report_graphs": {
+    "copied_versions": [
+      1
+    ],
+    "final": {
+      "alternatives": {},
+      "original": 1
+    },
+    "final_report_id": "r1",
+    "initial": {
+      "alternatives": {},
+      "original": 1
+    },
+    "initial_report_id": "r1"
+  },
+  "sim_ids": [
+    "7fdbf6b4ec4f0839",
+    "db70d47088405b62"
+  ],
+  "split": "wider",
+  "usage_by_model": {
+    "muse-spark-1.3": {
+      "cached_input_tokens": 68744,
+      "calls": 9,
+      "duration_s": 80.85601719998522,
+      "input_tokens": 83047,
+      "output_tokens": 5003,
+      "total_tokens": 88050
+    },
+    "muse-wonder-1.0": {
+      "cached_input_tokens": 0,
+      "calls": 2,
+      "duration_s": 22.66721059998963,
+      "input_tokens": 7387,
+      "output_tokens": 2159,
+      "total_tokens": 9546
+    }
+  },
+  "usage_total": {
+    "cached_input_tokens": 68744,
+    "duration_s": 103.52322779997485,
+    "input_tokens": 90434,
+    "output_tokens": 7162,
+    "total_tokens": 97596,
+    "turns": 11
+  }
+}
