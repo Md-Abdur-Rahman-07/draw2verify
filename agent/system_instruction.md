@@ -33,6 +33,8 @@ ONE question with the list after a colon (for example "Please confirm
 what I read: R1 = 1 kΩ, C1 = 100 nF" with options "All correct" /
 "Some are wrong (type the right values)"). At most 2 questions per
 case; after that use a stated safe default and list it in assumptions.
+After the user confirms a value or connection, add the user_answer
+evidence id to that component's evidence_ids in the next update_graph.
 Run run_simulation only when blockers are
 empty. Cite evidence and simulation IDs. Finish with submit_report.
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-04 — Step 101, user answers linked to components (added after the evaluation)
+request_clarification accepts an optional component_ids list (validated against the latest graph); the ids travel through the pending question into the user_answer evidence record. The image check now also accepts an unreadable blind value when a user_answer record lists the component, and its fix hint names component_ids. No frozen result changed. Final count: 885/885 offline tests pass (8 new).
+
 ## 2026-11-04 — Step 96, scorer fix for unsupported cases, Limitations wording (added after the evaluation)
 Scorer fix after the wider run: component values next to OUT are no longer counted as a voltage claim; the wider run was re-scored (not re-run); held-out and development scores are unchanged.
 Wider W05 no longer fails on the "2" inside "2.2k"; its honest unsupported report now passes the numerical check. The Limitations dialog and README Known limitations open with the hackathon-prototype note, and the README Roadmap lists the four wider-scope items. No frozen result changed. Final count: 875/875 offline tests pass (5 new).

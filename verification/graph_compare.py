@@ -232,8 +232,8 @@ def _compare_pair(agent, reader, mapping, differences, notes, exempt):
                 'location': cid, 'kind': 'reader_null',
                 'message': f'Value differs: agent {cid}={_display(agent)}, '
                            'blind reading is unreadable.',
-                'requested_action': f'Inspect the {cid} label with '
-                                    'inspect_image or ask the user.',
+                'requested_action': f'Ask the user to confirm {cid} '
+                                    '(include component_ids)',
             })
     elif agent_value is not None and reader_value is not None \
             and not _values_close(reader_value, agent_value):

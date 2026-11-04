@@ -547,12 +547,15 @@ def graph_version(case_id, version):
 
 
 def _user_answered_ids(case_id, graph):
-    """Component ids citing user_answer evidence (read-only scan)."""
+    """Component ids with user answers (cited or listed)."""
     found = set()
     try:
         ctx = ToolContext(case_id)
     except (ValueError, ToolError):
         return found
+    graph_ids = {entry.get('id')
+                 for entry in graph.get('components') or []
+                 if isinstance(entry, dict)}
     for entry in graph.get('components') or []:
         if not isinstance(entry, dict):
             continue
@@ -566,6 +569,20 @@ def _user_answered_ids(case_id, graph):
                 continue
             if isinstance(data, dict) and data.get('kind') == 'user_answer':
                 found.add(entry.get('id'))
+    evidence_dir = ctx.case_dir / 'evidence'
+    if evidence_dir.is_dir():
+        for path in sorted(evidence_dir.glob('*.json')):
+            try:
+                data = json.loads(path.read_text(encoding='utf-8'))
+            except (ValueError, OSError):
+                continue
+            if not isinstance(data, dict):
+                continue
+            if data.get('kind') != 'user_answer':
+                continue
+            for cid in data.get('component_ids') or []:
+                if isinstance(cid, str) and cid in graph_ids:
+                    found.add(cid)
     return found
 
 

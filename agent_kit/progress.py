@@ -112,7 +112,8 @@ def answer_clarification(case_id, question_id, answer):
     evidence_id, sha256 = write_evidence(
         ctx.case_dir, kind='user_answer', source_image='original', region=None,
         observation=answer, confidence='high', uncertainty=None,
-        extra={'question_id': question_id, 'question': pending.get('question')})
+        extra={'question_id': question_id, 'question': pending.get('question'),
+              'component_ids': pending.get('component_ids')})
     case['pending_question'] = None
     case['last_answer'] = {'question_id': question_id, 'evidence_id': evidence_id,
                            'answer': answer, 'created_at': now()}

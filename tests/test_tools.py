@@ -303,12 +303,50 @@ class ToolTests(unittest.TestCase):
         self.assertEqual(case['question_counter'], 2)
         self.assertEqual(case['pending_question']['id'], 'Q2')
 
+    def test_clarification_component_ids_roundtrip(self):
+        self.dispatch('update_graph', {'graph': make_graph()})
+        result = self.dispatch(
+            'request_clarification',
+            {'question': 'What is the R1 value?',
+             'options': ['1 k\u03a9', '10 k\u03a9'],
+             'component_ids': ['R1']})
+        self.assertEqual(result,
+                         {'question_id': 'Q1', 'status': 'needs_input'})
+        pending = progress.load(self.case['id'])['pending_question']
+        self.assertEqual(pending['component_ids'], ['R1'])
+        answered = progress.answer_clarification(self.case['id'], 'Q1',
+                                                 '1 k\u03a9.')
+        stored = json.loads((self.ctx.case_dir / 'evidence'
+                         / f"{answered['evidence_id']}.json").read_text())
+        self.assertEqual(stored['kind'], 'user_answer')
+        self.assertEqual(stored['component_ids'], ['R1'])
+
+    def test_clarification_unknown_component_refused(self):
+        self.dispatch('update_graph', {'graph': make_graph()})
+        with self.assertRaises(ToolError) as raised:
+            self.dispatch(
+                'request_clarification',
+                {'question': 'What is the R9 value?',
+                 'options': ['1 k\u03a9', '10 k\u03a9'],
+                 'component_ids': ['R9']})
+        self.assertEqual(raised.exception.code, 'invalid_question')
+
+    def test_clarification_component_ids_without_graph(self):
+        result = self.dispatch(
+            'request_clarification',
+            {'question': 'What is the R1 value?',
+             'options': ['1 k\u03a9', '10 k\u03a9'],
+             'component_ids': ['R1']})
+        self.assertEqual(result['question_id'], 'Q1')
+
+
     def test_clarification_description_mentions_options(self):
         by_name = {item['name']: item['description']
                    for item in registry.definitions()}
         description = by_name['request_clarification']
         self.assertIn('ONE short question', description)
         self.assertIn('2-5 short options', description)
+        self.assertIn('list the component ids', description)
 
     def test_path_escape_rejected(self):
         with self.assertRaises(ToolError):

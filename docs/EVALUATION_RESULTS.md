@@ -326,3 +326,5 @@ Step 95 taught the verifier to accept honest unsupported reports (structure and 
 Scorer fix after the wider run: component values next to OUT are no longer counted as a voltage claim; the wider run was re-scored (not re-run); held-out and development scores are unchanged.
 
 Wider results (run wider-20261104-103439-9dfc60a1, frozen, commit 9361bcc): 4 of 4 supported cases verified with correct parts, connections and numbers (W02's tested R1 proposal meets the 15 mA goal; W04 needed no question after the photo was retaken); W05 correctly reported as unsupported with no number for OUT; 0 wrong answers let through. Behaviour wording is scored strictly (1 pass, 1 fail on wording, 3 need human review).
+
+Step 101 links user answers to components (added after the evaluation): clarification questions carry component_ids into the user_answer evidence, and the image check accepts an unreadable blind value for a listed component. No score above changed.

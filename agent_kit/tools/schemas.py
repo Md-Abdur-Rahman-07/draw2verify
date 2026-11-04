@@ -250,13 +250,17 @@ SCHEMAS = {
                         'case until they answer. Never ask about anything '
                         'the task already states; confirm several unclear '
                         'values in one question with the list after a colon. '
-                        'At most 2 questions per case.'),
+                        'At most 2 questions per case. When asking about '
+                        'a component value or connection, list the '
+                        'component ids.'),
         'parameters': _parameters(
             ['question'],
             {'question': {'type': 'string', 'minLength': 1},
              'options': {'type': ['array', 'null'],
                          'items': {'type': 'string', 'minLength': 1}},
              'checklist_ids': {'type': ['array', 'null'],
+                               'items': {'type': 'string'}},
+             'component_ids': {'type': ['array', 'null'],
                                'items': {'type': 'string'}}}),
     },
     'test_alternative': {

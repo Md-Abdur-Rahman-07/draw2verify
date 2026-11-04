@@ -792,6 +792,51 @@ class BlindImageTests(ModelCase):
                                   progress.load(self.case['id']))
         self.assertEqual(result['status'], 'pass')
 
+    def test_reader_null_ok_via_evidence_component_ids(self):
+        registry.dispatch('record_evidence', self.ctx,
+                          {'evidence': evidence_obs('R1 reads 10k')})
+        registry.dispatch('set_checklist', self.ctx,
+                          {'items': checklist_supported()})
+        registry.dispatch('update_graph', self.ctx,
+                          {'graph': divider_graph()})
+        registry.dispatch('request_clarification', self.ctx,
+                          {'question': 'What is the R2 value?',
+                           'options': ['10k', '1k'],
+                           'component_ids': ['R2']})
+        progress.answer_clarification(self.case['id'], 'Q1',
+                                      'R2 is 10k.')
+        report = divider_report()
+        report['original'] = {'graph_version': 1,
+                              'goal_status': 'not_applicable', 'sim_ids': []}
+        report['alternatives'] = []
+        report['findings'] = [{
+            'id': 'F1', 'claim': 'R2 is 10k per the user.',
+            'kind': 'observed', 'evidence_ids': ['E1'], 'sim_ids': [],
+            'checklist_ids': ['C1']}]
+        registry.dispatch('submit_report', self.ctx, {'report': report})
+        record = json.loads((self.ctx.case_dir / 'reports' / 'r1.json')
+                            .read_text(encoding='utf-8'))
+        reading = divider_reading(nulls=('R2',))
+        self.fake.script = [self.reading_response(reading)]
+        result = verify_image.run(self.ctx, record,
+                                  progress.load(self.case['id']))
+        self.assertEqual(result['status'], 'pass')
+        self.assertIn('R2 value supplied by the user',
+                      ' '.join(result['notes']))
+
+    def test_reader_null_hint_names_component_ids(self):
+        record, case = self.draft_record()
+        reading = divider_reading(nulls=('R2',))
+        self.fake.script = [self.reading_response(reading)]
+        result = verify_image.run(self.ctx, record, case)
+        self.assertEqual(result['status'], 'fail')
+        hints = [issue['requested_action']
+                 for issue in result['issues']
+                 if issue['location'] == 'R2']
+        self.assertIn('Ask the user to confirm R2 '
+                      '(include component_ids)', hints)
+
+
     def test_assumed_source_ignored(self):
         registry.dispatch('record_evidence', self.ctx,
                           {'evidence': evidence_obs('R1 reads 1k')})

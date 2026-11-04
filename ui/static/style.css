@@ -1717,8 +1717,12 @@ svg.plot-bars {
 }
 
 #step-analysis-report {
-  font-size: 1.08rem;
-  color: var(--text);
+    font-size: 1.08rem;
+    color: var(--text);
+    background: rgb(197, 255, 183,0.5);
+    font-weight: 600;
+    border-radius: 5px;
+    padding: 5px 10px;
 }
 
 #step-design-thumbs {
@@ -1861,7 +1865,7 @@ button.proof-chip {
   font-size: 14px;
   white-space: nowrap;
   cursor: pointer;
-      max-width: 250px;
+      max-width: 275px;
 }
 
 .design-opt.selected {

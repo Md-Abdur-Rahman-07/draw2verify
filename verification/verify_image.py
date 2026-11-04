@@ -140,6 +140,9 @@ def _write_cache(ctx, image_sha, model, instructions_sha, reading, response):
 
 def _user_answered(ctx, graph):
     found = set()
+    graph_ids = {entry.get('id')
+                 for entry in graph.get('components') or []
+                 if isinstance(entry, dict)}
     for entry in graph.get('components') or []:
         if not isinstance(entry, dict):
             continue
@@ -155,6 +158,17 @@ def _user_answered(ctx, graph):
             if (error is None and isinstance(data, dict)
                     and data.get('kind') == 'user_answer'):
                 found.add(cid)
+    evidence_dir = ctx.case_dir / 'evidence'
+    if evidence_dir.is_dir():
+        for path in sorted(evidence_dir.glob('*.json')):
+            data, error = load_json(path)
+            if error is not None or not isinstance(data, dict):
+                continue
+            if data.get('kind') != 'user_answer':
+                continue
+            for cid in data.get('component_ids') or []:
+                if isinstance(cid, str) and cid in graph_ids:
+                    found.add(cid)
     return found
 
 
