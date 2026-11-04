@@ -63,8 +63,8 @@ class ReadmeStep90Tests(unittest.TestCase):
                        '| Case | What it tries | Expected result |',
                        '| W01 |', '| W02 |', '| W03 |', '| W04 |', '| W05 |',
                        'Run them from the Evaluation page: choose Wider scope.',
-                       'Results: see the Evaluation page '
-                       '(Wider scope result).'):
+                       'Run wider-20261104-103439-9dfc60a1 (frozen, '
+                       'commit 9361bcc)'):
             self.assertIn(marker, readme)
         self.assertNotIn('A second physics check for LED/diode circuits.',
                          readme)

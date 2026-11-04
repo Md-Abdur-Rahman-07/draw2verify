@@ -427,8 +427,8 @@ class TryItDocsTests(unittest.TestCase):
                        '| W05 |',
                        'Run them from the Evaluation page: choose Wider '
                        'scope.',
-                       'Results: see the Evaluation page '
-                       '(Wider scope result).'):
+                       'Run wider-20261104-103439-9dfc60a1 (frozen, '
+                       'commit 9361bcc)'):
             self.assertIn(marker, section)
         self.assertNotIn('not scored against answer keys', readme)
 

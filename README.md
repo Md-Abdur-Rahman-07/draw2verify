@@ -99,6 +99,7 @@ Headline numbers, copied from the results document:
 - Operational re-run of E14 and E17 with the same code: both completed and verified (numerical 2/2, verification 2/2).
 - Combined view (main run plus re-run, labelled as such): all 20 cases scored; components 18/18, connectivity 18/18, numerical 15/17, verification 15/17, wrongly accepted 2.
 - Behaviour wording is the weakest measured point: most behaviour items need human review (16 of 20 combined) because the scorer matches exact wording and number strings.
+- Wider scope (5 extra cases added on 4 Nov, after the frozen test): 4 of 4 supported cases correct and verified; the transistor case was correctly reported as unsupported; 0 wrong answers let through.
 
 Limitations of the evaluation:
 
@@ -110,17 +111,17 @@ Limitations of the evaluation:
 
 ## Extra tests after the evaluation (W01–W05)
 
-| Case | What it tries | Expected result |
-| --- | --- | --- |
-| W01 | Blue LED current with a generic model | I(D1) about 13.57 mA, V(R1) about 2.04 V |
-| W02 | White LED too dim; choose R1 for about 15 mA | R1 about 390 ohm tested, I(D1) about 15.31 mA |
-| W03 | Diode with a load resistor | V(A) about 0.652 V, I(D1) about 4.28 mA |
-| W04 | Two-stage RC filter | -3 dB about 956 Hz, gain at 10 kHz about 0.0246 |
-| W05 | Transistor stage (outside the supported scope) | Reported as unsupported, no OUT value |
+| Case | What it tries | Expected result | Result |
+| --- | --- | --- | --- |
+| W01 | Blue LED current with a generic model | I(D1) about 13.57 mA, V(R1) about 2.04 V | verified · parts, connections and numbers correct |
+| W02 | White LED too dim; choose R1 for about 15 mA | R1 about 390 ohm tested, I(D1) about 15.31 mA | verified · parts, connections and numbers correct, tested R1 proposal meets the 15 mA goal |
+| W03 | Diode with a load resistor | V(A) about 0.652 V, I(D1) about 4.28 mA | verified · parts, connections and numbers correct |
+| W04 | Two-stage RC filter | -3 dB about 956 Hz, gain at 10 kHz about 0.0246 | verified · parts, connections and numbers correct (no question needed after the photo was retaken) |
+| W05 | Transistor stage (outside the supported scope) | Reported as unsupported, no OUT value | unsupported, confirmed by the verifier · no number given for OUT (correct behaviour) |
 
 Run them from the Evaluation page: choose Wider scope.
 
-Results: see the Evaluation page (Wider scope result).
+Run wider-20261104-103439-9dfc60a1 (frozen, commit 9361bcc): 4 of 4 supported cases verified with correct parts, connections and numbers; W05 correctly reported as unsupported; 0 wrong answers let through. As in the held-out test, behaviour wording is scored strictly and mostly needs human review.
 
 W04's photo was retaken on 4 Nov because the first photo was too unclear (R1 was misread); the circuit and values are unchanged.
 
