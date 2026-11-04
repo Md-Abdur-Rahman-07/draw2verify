@@ -613,7 +613,19 @@ button.busy {
 .eval-report-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0 24px;
+  gap: 16px;
+}
+
+.eval-report-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.eval-report-box h3 {
+  font-weight: 700;
+  margin: 0 0 8px;
 }
 
 .eval-report-row {

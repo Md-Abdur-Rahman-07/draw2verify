@@ -292,7 +292,7 @@ class EvalReportCardTests(Step75Page):
                        'class="eval-report-grid"',
                        'id="eval-report-a"',
                        'id="eval-report-b"',
-                       '5 extra cases (LEDs, diode, filter, transistor)'):
+                       'Wider scope</strong> — 5 extra cases</span>'):
             self.assertIn(marker, page)
         self.assertNotIn('id="eval-final"', page)
         self.assertNotIn('id="eval-wider"', page)

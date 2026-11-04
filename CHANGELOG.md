@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-04 — Step 94, evaluation polish, W04 photo retaken (added after the evaluation)
+W04's photo was retaken on 4 Nov because the first photo was too unclear (R1 was misread); the circuit and values are unchanged.
+Suite option shortened to "Wider scope — 5 extra cases"; the Evaluation
+report boxes are now separate white cards. 855/855 offline tests pass (5 new).
+
 ## 2026-11-04 — Step 93, fewer questions, unsupported parts, eval auto-continue, compact report (added after the evaluation)
 Agent: drawings with unsupported parts (transistor, MOSFET, op-amp, IC,
 microcontroller, transformer, relay, logic gate) are reported as unsupported

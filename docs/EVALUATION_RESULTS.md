@@ -309,6 +309,7 @@ as unsupported (a verified report with a numerical OUT claim counts
 as wrongly accepted). Wider runs use the same clean-tree freeze rule
 as held-out runs and appear on the Evaluation page under their own
 result card; the frozen numbers above are unchanged.
+W04's photo was retaken on 4 Nov because the first photo was too unclear (R1 was misread); the circuit and values are unchanged.
 
 Step 93 tightened the agent after that wider run: unsupported parts
 are reported as unsupported (no questions, no estimates), task-stated

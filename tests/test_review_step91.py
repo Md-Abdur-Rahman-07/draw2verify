@@ -353,7 +353,7 @@ class WiderUiTests(Step75Page):
         page = self.page('/evaluation')
         for marker in ('<input type="radio" name="split" value="wider">',
                        'Wider scope',
-                       '5 extra cases (LEDs, diode, filter, transistor)',
+                       'Wider scope</strong> — 5 extra cases</span>',
                        'Wider scope (W01\u2013W05): 5 extra hand-drawn '
                        'circuits added on 4 Nov, after the frozen '
                        'held-out test to try blue/white LEDs, diodes and '
@@ -366,6 +366,7 @@ class WiderUiTests(Step75Page):
             self.assertIn(marker, page)
         self.assertNotIn('Final held-out result', page)
         self.assertNotIn('Wider scope result (after the evaluation)', page)
+        self.assertNotIn('(LEDs, diode, filter, transistor)', page)
 
     def test_app_js_wider_labels_and_card(self):
         script = self.asset('app.js')

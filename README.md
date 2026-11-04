@@ -122,6 +122,8 @@ Run them from the Evaluation page: choose Wider scope.
 
 Results: see the Evaluation page (Wider scope result).
 
+W04's photo was retaken on 4 Nov because the first photo was too unclear (R1 was misread); the circuit and values are unchanged.
+
 ## Setup
 
 ### What you need
