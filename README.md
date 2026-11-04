@@ -3,6 +3,7 @@
 You sketch or photograph a circuit and ask a question by text or voice. Muse Spark investigates and grounds every claim in evidence and ngspice simulations checked by an independent solver. Muse Wonder independently re-reads the drawing without seeing the agent's answer and reviews every claim. If anything is unsupported it goes back for correction, and it asks you instead of guessing.
 
 New here? Try the ready-made cases in [docs/TRY_IT.md](docs/TRY_IT.md).
+**Quick links:** [Setup](#setup) · [Try it](docs/TRY_IT.md) · [How it works](#how-it-works) · [Evaluation](#evaluation-summary) · [Scope and limitations](#scope-and-limitations) · [Built during the hackathon](#built-during-the-hackathon) · [How Muse Code was used](#how-muse-code-was-used)
 
 ## Screenshots
 
@@ -305,18 +306,26 @@ Draw2Verify/
 2. The blind second reading is done by a different Meta model (Muse Wonder), which never sees the task, the agent's graph, or its report.
 3. SAM 3.1 was evaluated in the Meta playground; it did not reliably segment thin hand-drawn lines and resistor symbols, so the design uses Muse Spark crop inspection plus a blind Muse Wonder reading instead.
 
-## Known limitations
+## Scope and limitations
 
-Same list as the Limitations button in the app:
+Same list as the Scope button in the app:
 
-- Draw2Verify is a hackathon prototype, not a production tool. The circuit scope was kept deliberately small, so that every supported answer can be checked twice (simulator and independent solver) and verified before you see it. Wider scope (transistors, op-amps, ICs) is on the roadmap.
-- No transistors, op-amps, ICs (for example 555), microcontrollers, transformers or digital logic: the agent says the circuit is unsupported.
-- Diodes and LEDs use 5 generic models (1N4148, red, green, blue, white LED). Results are close, not exact for a specific part. Reverse breakdown is not checked by the second solver.
-- Drawings must be readable. Clear hand drawings were tested; messy photos are less tested. When unsure, the agent asks you.
-- Small circuits work best; very large circuits make the blind-reading comparison slow.
-- "Verified" means evidence and simulations agree. It is not a hardware measurement.
-- Needs internet and a Meta Model API key; runs locally on your computer.
-- The evaluation is small: 30 hand-drawn circuits, answer keys reviewed by the author.
+### Supported
+
+- Circuits: resistors, capacitors, inductors, voltage and current sources, diodes (1N4148) and LEDs (red, green, blue, white; generic models).
+- Analyses: DC voltages and currents, DC sweeps, time response (step), frequency response, and testing a proposed change.
+
+### Not supported yet
+
+- Transistors, op-amps, ICs (for example 555), microcontrollers, transformers and digital logic. These are reported as unsupported, without numbers.
+
+### Good to know
+
+- Diode and LED results use generic models: close, not exact, for a specific part.
+- Clear drawings work best. When a value or connection is unclear, the agent asks.
+- "Verified" means the evidence and two independent calculations agree. It is not a hardware measurement.
+- Needs internet and a Meta Model API key; runs on your computer.
+- Tested on 35 hand-drawn circuits; answer keys reviewed by the author.
 
 ## Roadmap
 

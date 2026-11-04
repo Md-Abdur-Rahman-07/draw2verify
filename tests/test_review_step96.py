@@ -11,12 +11,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-BULLET = ('Draw2Verify is a hackathon prototype, not a production tool. '
-          'The circuit scope was kept deliberately small, so that every '
-          'supported answer can be checked twice (simulator and '
-          'independent solver) and verified before you see it. Wider '
-          'scope (transistors, op-amps, ICs) is on the roadmap.')
-
 FIX_LINE = ('Scorer fix after the wider run: component values next to '
             'OUT are no longer counted as a voltage claim; the wider run '
             'was re-scored (not re-run); held-out and development scores '
@@ -72,21 +66,14 @@ class FrozenScoresTests(unittest.TestCase):
 
 
 class LimitationsWordingTests(unittest.TestCase):
-    def test_first_bullet_in_sync(self):
+    def test_prototype_sentence_removed(self):
         page = (ROOT / 'ui' / 'templates' / 'index.html').read_text(
             encoding='utf-8')
-        dialog = page[page.index('id="limitations-title"'):]
-        first_li = dialog[dialog.index('<li>') + len('<li>'):]
-        first_li = first_li[:first_li.index('</li>')]
-        self.assertEqual(first_li, BULLET)
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-        section = readme[readme.index('## Known limitations'):]
-        section = section[:section.index('## Roadmap')]
-        bullets = [line[2:] for line in section.splitlines()
-                   if line.startswith('- ')]
-        self.assertGreaterEqual(len(bullets), 2)
-        self.assertEqual(bullets[0], BULLET)
-        self.assertEqual(bullets[0], first_li)
+        self.assertNotIn('hackathon prototype', page)
+        self.assertNotIn('hackathon prototype', readme)
+        self.assertIn('<h3>Supported</h3>', page)
+        self.assertIn('### Supported', readme)
 
     def test_roadmap_lists_wider_scope(self):
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')

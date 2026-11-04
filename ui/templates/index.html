@@ -11,7 +11,7 @@
 <a class="brand" href="/">Draw2Verify</a>
 <nav><a href="/">Analysis</a><a href="/evaluation">Evaluation</a></nav>
 <button id="how-btn" type="button">How it works</button>
-<button id="limitations-btn" type="button">Limitations</button>
+<button id="limitations-btn" type="button">Scope</button>
 </header>
 <main>
 <div id="message" role="status" aria-live="polite"></div>
@@ -392,16 +392,23 @@
 <p><button type="button" id="how-analysis-close" class="primary">Close</button></p>
 </dialog>
 <dialog id="limitations" aria-labelledby="limitations-title">
-<h2 id="limitations-title">What Draw2Verify cannot do (yet)</h2>
+<h2 id="limitations-title">Scope and limitations</h2>
+<h3>Supported</h3>
 <ul>
-<li>Draw2Verify is a hackathon prototype, not a production tool. The circuit scope was kept deliberately small, so that every supported answer can be checked twice (simulator and independent solver) and verified before you see it. Wider scope (transistors, op-amps, ICs) is on the roadmap.</li>
-<li>No transistors, op-amps, ICs (for example 555), microcontrollers, transformers or digital logic: the agent says the circuit is unsupported.</li>
-<li>Diodes and LEDs use 5 generic models (1N4148, red, green, blue, white LED). Results are close, not exact for a specific part. Reverse breakdown is not checked by the second solver.</li>
-<li>Drawings must be readable. Clear hand drawings were tested; messy photos are less tested. When unsure, the agent asks you.</li>
-<li>Small circuits work best; very large circuits make the blind-reading comparison slow.</li>
-<li>"Verified" means evidence and simulations agree. It is not a hardware measurement.</li>
-<li>Needs internet and a Meta Model API key; runs locally on your computer.</li>
-<li>The evaluation is small: 30 hand-drawn circuits, answer keys reviewed by the author.</li>
+<li>Circuits: resistors, capacitors, inductors, voltage and current sources, diodes (1N4148) and LEDs (red, green, blue, white; generic models).</li>
+<li>Analyses: DC voltages and currents, DC sweeps, time response (step), frequency response, and testing a proposed change.</li>
+</ul>
+<h3>Not supported yet</h3>
+<ul>
+<li>Transistors, op-amps, ICs (for example 555), microcontrollers, transformers and digital logic. These are reported as unsupported, without numbers.</li>
+</ul>
+<h3>Good to know</h3>
+<ul>
+<li>Diode and LED results use generic models: close, not exact, for a specific part.</li>
+<li>Clear drawings work best. When a value or connection is unclear, the agent asks.</li>
+<li>"Verified" means the evidence and two independent calculations agree. It is not a hardware measurement.</li>
+<li>Needs internet and a Meta Model API key; runs on your computer.</li>
+<li>Tested on 35 hand-drawn circuits; answer keys reviewed by the author.</li>
 </ul>
 <p><button type="button" id="limitations-close" class="primary">Close</button></p>
 </dialog>

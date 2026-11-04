@@ -4,33 +4,37 @@ import unittest
 from tests.test_review_step75 import Step75Page
 
 BULLETS = (
-    'No transistors, op-amps, ICs (for example 555), '
-    'microcontrollers, transformers or digital logic: the agent says '
-    'the circuit is unsupported.',
-    'Diodes and LEDs use 5 generic models (1N4148, red, green, blue, '
-    'white LED). Results are close, not exact for a specific part. '
-    'Reverse breakdown is not checked by the second solver.',
-    'Drawings must be readable. Clear hand drawings were tested; '
-    'messy photos are less tested. When unsure, the agent asks you.',
-    'Small circuits work best; very large circuits make the '
-    'blind-reading comparison slow.',
-    '"Verified" means evidence and simulations agree. It is not a '
-    'hardware measurement.',
-    'Needs internet and a Meta Model API key; runs locally on your '
-    'computer.',
-    'The evaluation is small: 30 hand-drawn circuits, answer keys '
-    'reviewed by the author.',
+    'Circuits: resistors, capacitors, inductors, voltage and current '
+    'sources, diodes (1N4148) and LEDs (red, green, blue, white; '
+    'generic models).',
+    'Analyses: DC voltages and currents, DC sweeps, time response '
+    '(step), frequency response, and testing a proposed change.',
+    'Transistors, op-amps, ICs (for example 555), microcontrollers, '
+    'transformers and digital logic. These are reported as '
+    'unsupported, without numbers.',
+    'Diode and LED results use generic models: close, not exact, for '
+    'a specific part.',
+    'Clear drawings work best. When a value or connection is unclear, '
+    'the agent asks.',
+    '"Verified" means the evidence and two independent calculations '
+    'agree. It is not a hardware measurement.',
+    'Needs internet and a Meta Model API key; runs on your computer.',
+    'Tested on 35 hand-drawn circuits; answer keys reviewed by the '
+    'author.',
 )
 
 
 class LimitationsDialogTests(Step75Page):
     def test_dialog_present(self):
         page = self.page('/')
-        for marker in ('id="limitations-btn"', '>Limitations</button>',
+        for marker in ('id="limitations-btn"', '>Scope</button>',
                        'id="limitations"',
                        'aria-labelledby="limitations-title"',
                        'id="limitations-title"',
-                       'What Draw2Verify cannot do (yet)',
+                       'Scope and limitations',
+                       '<h3>Supported</h3>',
+                       '<h3>Not supported yet</h3>',
+                       '<h3>Good to know</h3>',
                        'id="limitations-close"'):
             self.assertIn(marker, page)
         for bullet in BULLETS:
@@ -45,17 +49,28 @@ class LimitationsDialogTests(Step75Page):
             self.assertIn(marker, script)
         self.assertNotIn('innerHTML', script)
 
+    def test_compact_styling(self):
+        css = self.asset('style.css')
+        self.assertIn('#limitations h3', css)
+        self.assertIn('font-size: 15px', css)
+        self.assertIn('#limitations ul', css)
+        self.assertIn('#limitations p:last-child', css)
+
 
 class ReadmeStep90Tests(unittest.TestCase):
     def test_updates(self):
         import pathlib
         readme = (pathlib.Path(__file__).resolve().parent.parent
                   / 'README.md').read_text(encoding='utf-8')
-        self.assertIn('## Known limitations', readme)
+        self.assertIn('## Scope and limitations', readme)
+        for heading in ('### Supported',
+                        '### Not supported yet',
+                        '### Good to know'):
+            self.assertIn(heading, readme)
         for bullet in BULLETS:
             self.assertIn(bullet, readme)
-        for marker in ('5 generic models (1N4148, red, green, blue, '
-                       'white LED)',
+        for marker in ('diodes (1N4148) and LEDs (red, green, blue, '
+                       'white; generic models)',
                        'DC results with diodes/LEDs are also '
                        'cross-checked by the independent solver (added '
                        'after the evaluation)',
